@@ -2,6 +2,12 @@
 
 Sebastian Raschka의 *Build a Large Language Model (From Scratch)* 2·3·5·7장을 공부한 독자를 위한 후속 연구와 실습입니다. 이 저장소는 원저자의 공식 자료가 아닌 독립적인 학습 자료입니다. 원서·그림·가중치는 포함하지 않습니다.
 
+## 발표: 용어 정의와 방법 시각화
+
+[발표자료: 정의 → 그림 → 코드](slides/multimodal-attention-method-visuals-v3.pptx) · [시각화 미리보기](slides/method-preview.png) · [한국어 발표 대본](docs/용어와방법-발표대본.md)
+
+멀티모달 용어를 정의한 뒤 이미지 패치, 프로젝터, 영상 프레임, FlashAttention 타일, Linear Attention 상태 갱신을 그림과 코드로 설명합니다. 본문 33장과 백업 2장이며 남색·청록 레이아웃을 유지합니다. 도식과 실행 코드는 교육용이고 실제 상용 모델 전체의 재현이 아닙니다.
+
 ## 발표: 코드 구현과 연구 흐름
 
 [발표자료: 남색·청록 레이아웃](slides/multimodal-attention-navy-teal.pptx) · [레이아웃 미리보기](slides/layout-preview.png) · [이전 가을색 버전](slides/multimodal-attention-unoh-style-v2.pptx) · [한국어 발표 대본](docs/스타일-발표대본.md) · [글꼴 설치 안내](slides/fonts/README.md)
