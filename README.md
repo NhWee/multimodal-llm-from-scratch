@@ -2,7 +2,13 @@
 
 Sebastian Raschka의 *Build a Large Language Model (From Scratch)* 2·3·5·7장을 공부한 독자를 위한 후속 연구와 실습입니다. 이 저장소는 원저자의 공식 자료가 아닌 독립적인 학습 자료입니다. 원서·그림·가중치는 포함하지 않습니다.
 
-## 먼저 실행하기
+## 심화 발표와 PyTorch 실습
+
+[심화 발표자료](slides/심화-멀티모달-어텐션-v2.pptx) · [심화 발표 대본](docs/심화-발표대본.md) · [심화 해설](docs/심화해설.md) · [설치와 실행](advanced/README.md)
+
+`advanced/`에는 직접 학습하는 작은 Vision Transformer + GPT형 디코더, 실제 이미지·비디오 파일을 읽는 전처리 예제, FlashAttention의 online softmax, PyTorch SDPA 및 커널 기반 Linear Attention 비교가 있습니다. **심화 실습은 PyTorch 설치가 필요합니다.** 실제 사진 이해나 CUDA FlashAttention 성능을 재현한다는 뜻은 아닙니다.
+
+## 기존 기초 실습 먼저 실행하기
 
 Python 3.9 이상, 표준 라이브러리만 필요합니다. GPU, API 키, 인터넷, 모델 다운로드는 필요하지 않습니다.
 
