@@ -13,6 +13,7 @@ python -m pip install --upgrade pip
 python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
 python -m pip install numpy  # 일부 PyTorch 버전의 NumPy 초기화 경고 방지
 python advanced/tiny_vlm.py --steps 250
+python advanced/collect_evidence.py  # 발표에 사용한 140-step 결과 재현
 python advanced/attention_lab.py
 python advanced/video_tokens.py
 python advanced/flash_cuda.py

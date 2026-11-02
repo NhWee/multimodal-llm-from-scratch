@@ -1,0 +1,44 @@
+{
+  "torch_version": "2.14.1+cpu",
+  "device": "cpu",
+  "seed": 7,
+  "batch_size": 32,
+  "steps": 140,
+  "validation": "256 freshly generated in-distribution synthetic samples",
+  "answer_accuracy": 1.0,
+  "controlled_prediction": [
+    "왼쪽",
+    "오른쪽"
+  ],
+  "training_history": [
+    {
+      "step": 1,
+      "training_loss": 2.12103
+    },
+    {
+      "step": 10,
+      "training_loss": 0.406863
+    },
+    {
+      "step": 20,
+      "training_loss": 0.235021
+    },
+    {
+      "step": 40,
+      "training_loss": 0.018976
+    },
+    {
+      "step": 70,
+      "training_loss": 0.007825
+    },
+    {
+      "step": 100,
+      "training_loss": 0.005178
+    },
+    {
+      "step": 140,
+      "training_loss": 0.003512
+    }
+  ],
+  "scope": "This does not test understanding of real images or out-of-distribution generalization."
+}

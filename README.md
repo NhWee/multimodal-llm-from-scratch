@@ -2,6 +2,12 @@
 
 Sebastian Raschka의 *Build a Large Language Model (From Scratch)* 2·3·5·7장을 공부한 독자를 위한 후속 연구와 실습입니다. 이 저장소는 원저자의 공식 자료가 아닌 독립적인 학습 자료입니다. 원서·그림·가중치는 포함하지 않습니다.
 
+## 발표: 코드 구현과 연구 흐름
+
+[발표자료: Unoh 스타일](slides/multimodal-attention-unoh-style-final.pptx) · [한국어 발표 대본](docs/스타일-발표대본.md) · [글꼴 설치 안내](slides/fonts/README.md)
+
+영어 본문 17장과 백업 6장으로, 시각 입력·학습 결과·FlashAttention·Linear Attention을 하나의 이야기로 묶었습니다. 학습 결과는 [재현 스크립트](advanced/collect_evidence.py)와 [실행 결과](advanced/results/toy_training.json)에서 확인할 수 있습니다. 이 실험은 합성 데이터에 한정되며 CUDA FlashAttention은 해당 컴퓨터에서 검증하지 못했습니다.
+
 ## 심화 발표와 PyTorch 실습
 
 [심화 발표자료](slides/심화-멀티모달-어텐션-v2.pptx) · [심화 발표 대본](docs/심화-발표대본.md) · [심화 해설](docs/심화해설.md) · [설치와 실행](advanced/README.md)
