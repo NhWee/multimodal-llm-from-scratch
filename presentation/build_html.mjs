@@ -60,7 +60,7 @@ const [serif,sans,sansBold,mono]=await Promise.all([
 const json=JSON.stringify(slides.map(s=>({title:s.title,topic:s.topic,note:s.note,source:s.source,backup:s.backup}))).replace(/</g,'\\u003c');
 const html=`<!doctype html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Multimodal LLMs and Efficient Attention</title>
+<title>Multimodal LLMs and Efficient Attention</title><link rel="icon" href="data:,">
 <style>
 @font-face{font-family:'Source Serif 4';font-weight:400 800;src:url(data:font/ttf;base64,${serif}) format('truetype')}
 @font-face{font-family:'IBM Plex Sans';font-weight:400;src:url(data:font/ttf;base64,${sans}) format('truetype')}
