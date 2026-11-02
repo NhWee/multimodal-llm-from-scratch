@@ -1,0 +1,125 @@
+import fs from 'node:fs/promises';
+import path from 'node:path';
+export async function buildScene(root,data,p){
+const C={navy:'#102A43',body:'#344E5C',muted:'#587183',bg:'#F7FAFC',teal:'#007D82',line:'#B3CED3',light:'#E8F2F5',mid:'#C4E2E4',white:'#FFFFFF',gray:'#E4EAEE',blue:'#BCD3E2',dark:'#1A5266'};
+const titleFont='Source Serif 4',font='IBM Plex Sans',mono='IBM Plex Mono';
+function rect(s,x,y,w,h,fill,stroke='none',sw=0){return s.shapes.add({geometry:'rect',position:{left:x,top:y,width:w,height:h},fill,line:{style:'solid',fill:stroke,width:sw}})}
+function text(s,t,x,y,w,h,size=20,color=C.navy,bold=false,f=font,align='left'){
+ const a=s.shapes.add({geometry:'textbox',position:{left:x,top:y,width:w,height:h},fill:'none',line:{fill:'none',width:0}});
+ a.text=t;a.text.style={typeface:f,fontSize:size,color,bold,verticalAlignment:'middle',alignment:align,wrap:true};return a;
+}
+function block(s,label,x,y,w,h,fill=C.light,sz=20,color=C.navy){rect(s,x,y,w,h,fill,C.line,1);text(s,label,x+4,y+2,w-8,h-4,sz,color,true,font,'center')}
+function arr(s,x,y,dir='→'){text(s,dir,x,y,38,38,28,C.teal,true,font,'center')}
+function tag(s,t,x,y,w=240){text(s,t,x,y,w,28,15,C.muted,true)}
+async function pic(s,file,x,y,w,h){let b=await fs.readFile(path.join(root,'presentation/assets',file));s.images.add({blob:new Uint8Array(b),contentType:'image/png',position:{left:x,top:y,width:w,height:h},fit:'contain',alt:file})}
+function diagram(s,id){
+ switch(id){
+ case 'roadmap':
+  tag(s,'QUESTION 1',65,182);block(s,'IMAGE / VIDEO',65,218,185,62,C.light);arr(s,260,230);block(s,'VISUAL TOKENS',305,218,190,62,C.mid);arr(s,510,230);block(s,'GPT INPUT',555,218,165,62,C.blue);
+  tag(s,'QUESTION 2',65,335);block(s,'LONG SEQUENCE',65,370,185,62,C.light);arr(s,260,380);block(s,'ATTENTION',305,370,190,62,C.mid);arr(s,510,380);block(s,'OUTPUT',555,370,165,62,C.blue);break;
+ case 'modalities':
+  block(s,'IMAGE',75,185,150,62,C.mid);block(s,'TEXT',75,292,150,62,C.light);block(s,'VIDEO',75,399,150,62,C.blue);
+  arr(s,242,199);arr(s,242,306);arr(s,242,413);block(s,'MULTIMODAL\nMODEL',310,260,225,132,C.white,23);arr(s,548,305);block(s,'TEXT\nANSWER',595,280,130,86,C.mid);break;
+ case 'token_types':
+  tag(s,'TEXT PATH',65,190);block(s,'TOKEN ID',65,230,145,65,C.light);arr(s,220,242);block(s,'EMBEDDING',270,230,170,65,C.white);arr(s,450,242);block(s,'VECTOR',500,230,165,65,C.mid);
+  tag(s,'VISUAL PATH',65,340);block(s,'PATCH',65,380,145,65,C.blue);arr(s,220,392);block(s,'ENCODER +\nPROJECTOR',270,372,170,80,C.white,18);arr(s,450,392);block(s,'VECTOR',500,380,165,65,C.mid);break;
+ case 'patch_def':
+  tag(s,'8 × 8 PIXEL IMAGE',82,174,300);for(let y=0;y<2;y++)for(let x=0;x<2;x++)block(s,'PATCH '+(y*2+x+1),82+x*132,215+y*115,128,110,(x+y)%2?C.mid:C.blue,17);
+  arr(s,370,288);block(s,'FOUR\nPATCHES',430,255,205,115,C.white,25);tag(s,'4 × 4 pixels per patch',85,462,350);break;
+ case 'patch_embed':
+  tag(s,'IMAGE PATCHES',70,178);for(let y=0;y<2;y++)for(let x=0;x<2;x++)block(s,'P'+(y*2+x+1),70+x*90,214+y*90,84,84,(x+y)%2?C.mid:C.blue,19);
+  arr(s,265,286);block(s,'SHARED\nPROJECTION',310,250,155,98,C.white,18);arr(s,475,286);
+  for(let i=0;i<4;i++)block(s,'V'+(i+1),525,207+i*55,126,46,C.mid,18);tag(s,'width 32',535,447,140);break;
+ case 'encoder':
+  tag(s,'PATCH VECTORS',64,190);for(let i=0;i<4;i++)block(s,'P'+(i+1),68+i*68,235,59,56,C.blue,17);
+  arr(s,353,245);block(s,'VISION\nTRANSFORMER',398,210,174,106,C.white,18);arr(s,584,245);
+  for(let i=0;i<4;i++)block(s,'H'+(i+1),642,200+i*50,68,40,C.mid,16);text(s,'bidirectional attention',355,365,300,34,19,C.body,true);break;
+ case 'projector':
+  tag(s,'VISION FEATURES',70,184);block(s,'4 vectors\nwidth 32',70,233,170,103,C.blue,21);arr(s,250,263);block(s,'MLP\nPROJECTOR',300,233,175,103,C.white,20);arr(s,484,263);block(s,'4 vectors\nwidth 48',532,233,170,103,C.mid,21);tag(s,'vision width',80,362);tag(s,'decoder width',540,362);break;
+ case 'concat':
+  tag(s,'ONE DECODER INPUT SEQUENCE',68,195,500);
+  for(let i=0;i<7;i++){let labels=['V1','V2','V3','V4','BOS','Q','A'];block(s,labels[i],66+i*91,252,84,67,i<4?C.mid:C.gray,19)}
+  text(s,'visual prefix',100,352,250,37,20,C.teal,true,font,'center');text(s,'text embeddings',470,352,245,37,20,C.body,true,font,'center');
+  text(s,'All vectors have the same feature width.',70,425,630,39,20,C.body,false);break;
+ case 'loss_mask':
+  tag(s,'PREDICTION POSITIONS',67,178,440);
+  {let labs=['V1','V2','V3','V4','BOS','Q','A'], targets=['—','—','—','—','—','A','EOS'];
+  text(s,'INPUT',65,225,85,40,17,C.body,true);text(s,'TARGET',65,315,85,40,17,C.body,true);
+  for(let i=0;i<7;i++){let x=155+i*75;block(s,labs[i],x,214,69,60,i<4?C.mid:C.gray,17);block(s,targets[i],x,304,69,60,i>4?C.mid:C.white,17)}}
+  text(s,'—  ignored by cross-entropy',156,410,435,32,18,C.body);break;
+ case 'video':
+  tag(s,'SAMPLED FRAMES',65,176);for(let i=0;i<3;i++){block(s,'FRAME '+(i+1),70+i*165,230,135,105,[C.blue,C.mid,C.gray][i],18);text(s,['EARLIER','MIDDLE','LATER'][i],70+i*165,350,135,30,15,C.muted,true,font,'center');if(i<2)arr(s,207+i*165,266)}
+  text(s,'sampled from a time-ordered video',70,420,570,35,20,C.body);break;
+ case 'video_patches':
+  tag(s,'3 FRAMES × 4 PATCHES',65,175,440);
+  for(let j=0;j<3;j++){let x=70+j*205;block(s,'FRAME '+(j+1),x,215,165,53,[C.blue,C.mid,C.gray][j],17);text(s,'↓',x+66,270,35,35,24,C.teal,true,font,'center');for(let i=0;i<4;i++)block(s,String(i+1),x+i*40,314,36,46,C.white,15)}
+  text(s,'4 + 4 + 4 visual tokens',75,425,570,38,22,C.navy,true);break;
+ case 'qkv':
+  tag(s,'CURRENT POSITION',65,180,300);block(s,'QUERY',65,220,135,58,C.mid,18);arr(s,208,230);block(s,'SCORE\n+ SOFTMAX',255,212,162,75,C.white,18);arr(s,427,230);block(s,'WEIGHTS',475,220,145,58,C.blue,18);
+  tag(s,'EARLIER POSITIONS',65,438,300);block(s,'KEYS',65,365,135,58,C.light,18);rect(s,132,325,2,40,C.teal);rect(s,132,325,205,2,C.teal);rect(s,335,305,2,20,C.teal);text(s,'↑',318,289,34,34,24,C.teal,true,font,'center');
+  block(s,'VALUES',255,365,162,58,C.light,18);arr(s,427,375);text(s,'↓',525,299,38,38,26,C.teal,true,font,'center');block(s,'WEIGHTED\nOUTPUT',475,355,165,78,C.mid,18);break;
+ case 'causal':
+  tag(s,'KEY POSITIONS →',193,176,300);text(s,'QUERY',65,290,80,35,16,C.muted,true);
+  for(let r=0;r<5;r++)for(let c=0;c<5;c++){let active=c<=r;rect(s,158+c*72,220+r*53,67,48,active?(r===3?C.teal:C.mid):C.gray,C.bg,2);text(s,active?'✓':'×',158+c*72,220+r*53,67,48,19,active&&r===3?C.white:C.body,true,font,'center')}
+  text(s,'past / present',535,258,150,35,19,C.teal,true);text(s,'future: masked',535,306,150,35,19,C.body,true);break;
+ case 'flash_tiles':
+  tag(s,'CONCEPTUAL SCORE GRID',64,175,440);
+  for(let r=0;r<4;r++)for(let c=0;c<4;c++){let col=(r===2&&c===1)?C.teal:((c<=r)?C.mid:C.gray);rect(s,70+c*70,218+r*65,65,60,col,C.bg,2)}
+  arr(s,365,310);block(s,'ONE TILE\nON-CHIP',415,275,180,95,C.white,21);arr(s,605,305);text(s,'update\noutput',650,286,82,75,18,C.navy,true);
+  text(s,'full grid is not stored',70,490,325,27,16,C.muted);break;
+ case 'online':
+  block(s,'OLD STATE\nm, ℓ, u',65,240,175,100,C.blue,21);arr(s,247,270);block(s,'COMBINE\nCURRENT TILE',295,240,190,100,C.white,19);arr(s,495,270);block(s,'NEW STATE\nm′, ℓ′, u′',545,240,175,100,C.mid,21);
+  text(s,'repeat for each tile',190,405,430,35,21,C.body,true,font,'center');break;
+ case 'kernel':
+  block(s,'QUERY q',65,195,140,60,C.blue,18);block(s,'KEY k',65,342,140,60,C.light,18);arr(s,210,205);arr(s,210,352);block(s,'FEATURE\nMAP φ',258,185,150,78,C.white,19);block(s,'FEATURE\nMAP φ',258,332,150,78,C.white,19);arr(s,418,205);arr(s,418,352);block(s,'KERNEL\nSIMILARITY',475,250,185,110,C.mid,20);break;
+ case 'state':
+  block(s,'kₜ + vₜ',66,195,145,70,C.blue,20);arr(s,218,211);block(s,'UPDATE\nS AND z\nWITH PRIOR STATE',267,178,175,104,C.white,17);arr(s,452,210);block(s,'NEW\nSTATE',505,190,165,78,C.mid,19);
+  block(s,'qₜ',66,365,145,65,C.light,21);arr(s,218,378);block(s,'READ\nSTATE',267,348,175,98,C.white,20);arr(s,452,378);block(s,'OUTPUT',505,365,165,65,C.mid,19);rect(s,586,268,2,42,C.teal);rect(s,354,309,234,2,C.teal);rect(s,354,309,2,24,C.teal);text(s,'↓',339,313,35,35,24,C.teal,true,font,'center');break;
+ case 'compare':
+  tag(s,'FLASHATTENTION',64,175,310);tag(s,'LINEAR ATTENTION',386,175,310);
+  block(s,'DENSE\nSOFTMAX',65,223,250,90,C.blue,22);block(s,'KERNEL /\nSTATE',386,223,250,90,C.mid,22);
+  text(s,'tiling + online softmax',65,344,270,60,19,C.body,true,font,'center');text(s,'feature map + recurrence',386,344,270,60,19,C.body,true,font,'center');break;
+ case 'delta':
+  block(s,'PREVIOUS\nSTATE',63,225,145,85,C.blue,19);arr(s,214,246);block(s,'GATE',260,225,115,85,C.white,19);arr(s,382,246);block(s,'DELTA\nCORRECTION',430,225,158,85,C.white,18);arr(s,590,246);block(s,'NEW\nSTATE',635,225,110,85,C.mid,17);text(s,'key + value',437,350,160,32,19,C.body,true,font,'center');text(s,'↑',488,315,35,33,24,C.teal,true,font,'center');break;
+ case 'hybrid':
+  tag(s,'ILLUSTRATIVE LAYER MIX',65,178,460);for(let i=0;i<4;i++)block(s,i===3?'ATTENTION':'GATED\nDELTA',65+i*163,238,150,98,i===3?C.blue:C.mid,18);
+  text(s,'3 state-based layers',65,370,470,35,20,C.body,true);text(s,'1 attention layer',530,370,200,35,20,C.body,true);break;
+ case 'names':
+  tag(s,'MODEL FAMILY',65,176);block(s,'GEMINI\nFLASH',65,225,250,105,C.blue,24);tag(s,'ATTENTION ALGORITHM',388,176,300);block(s,'FLASH\nATTENTION',388,225,250,105,C.mid,24);
+  text(s,'accepts multimodal input',65,365,250,45,18,C.body,false,font,'center');text(s,'computes dense softmax',388,365,250,45,18,C.body,false,font,'center');break;
+ default: throw Error('Unknown diagram '+id);
+ }
+}
+for(let i=0;i<data.length;i++){
+ const d=data[i],s=p.slides.add();s.background.fill=C.bg;
+ if(d.kind==='cover'){
+  rect(s,64,69,90,5,C.teal);text(s,'BUILD A LARGE LANGUAGE MODEL · EXTENSION',64,91,1100,35,17,C.teal,true);
+  text(s,d.title,62,190,1130,100,56,C.navy,true,titleFont);text(s,d.visual,65,320,1090,55,26,C.body);
+  rect(s,65,478,6,72,C.teal);text(s,d.take,89,474,1080,78,27,C.navy,true);
+ }else{
+  text(s,d.topic,60,16,1080,25,14,C.teal,true);
+  const hsize=d.title.length>53?37:42;
+  text(s,d.title,56,47,1150,79,hsize,C.navy,true,titleFont);
+  rect(s,59,140,1158,2,C.line);
+  if(d.kind==='diagram')diagram(s,d.visual);
+  if(d.kind==='code'){
+   rect(s,58,173,680,345,C.light);rect(s,58,173,4,345,C.teal);
+   const longest=Math.max(...d.visual.split('\n').map(v=>v.length));
+   const size=longest>47?20:(longest>40?22:24);
+   text(s,d.visual,77,182,646,320,size,C.navy,false,mono);
+  }
+  if(d.kind==='image')await pic(s,d.visual,58,173,690,330);
+  if(d.kind==='math')await pic(s,d.visual+'.png',64,230,665,132);
+  if(d.kind==='math3')for(let j=0;j<d.visual.length;j++)await pic(s,d.visual[j]+'.png',66,168+j*110,666,94);
+  if(d.kind==='conclusion'){
+   d.rows.forEach((r,j)=>{let y=157+j*82;rect(s,64,y+7,5,51,j<3?C.teal:'#A0B5C1');text(s,r[0],83,y,1120,37,26,C.navy,true);text(s,r[1],84,y+37,1120,30,20,C.body)});
+  }else{
+   d.rows.forEach((r,j)=>{let y=170+j*117;rect(s,770,y+8,4,52,C.teal);text(s,r[0],789,y,420,47,r[0].length>36?22:24,C.navy,true);text(s,r[1],789,y+49,420,54,20,C.body)});
+   if(d.take){rect(s,60,562,1158,2,C.line);text(s,d.take,65,574,1138,71,d.take.length>88?21:25,C.teal,true)}
+  }
+  text(s,(d.source||'Implementation study')+'  ·  '+String(i+1).padStart(2,'0')+' / '+data.length,61,675,1150,22,12,C.muted);
+ }
+ s.speakerNotes.text=d.note+'\n\n'+(d.source?'출처: '+d.source:'');
+}
+
+}

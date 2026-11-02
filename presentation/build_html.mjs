@@ -1,0 +1,96 @@
+// Build a standalone browser presentation from the same scene as the PPTX.
+// Usage: node presentation/build_html.mjs
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import {fileURLToPath} from 'node:url';
+import {buildScene} from './scene.mjs';
+const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
+const slides=JSON.parse(await fs.readFile(path.join(root,'presentation/slides.json'),'utf8'));
+
+class Shape {
+  constructor(spec){this.spec=spec;this.content={value:'',style:{}};}
+  set text(value){this.content.value=String(value)}
+  get text(){return this.content}
+}
+class Slide {
+  constructor(){this.elements=[];this.background={};this.speakerNotes={};
+    this.shapes={add:spec=>{const shape=new Shape(spec);this.elements.push({type:'shape',shape});return shape}};
+    this.images={add:spec=>this.elements.push({type:'image',spec})};
+  }
+}
+const built=[];
+const p={slides:{add:()=>{const s=new Slide();built.push(s);return s}}};
+await buildScene(root,slides,p);
+if(built.length!==slides.length)throw new Error('Slide count mismatch');
+const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pos=p=>`left:${p.left||0}px;top:${p.top||0}px;width:${p.width||0}px;height:${p.height||0}px;`;
+const alt={
+ 'complexity.png':'N tokens result in N squared scores',
+ 'softmax.png':'Attention of Q, K, V is the softmax of scaled Q times K transpose plus mask, multiplied by V',
+ 'flash1.png':'Updated maximum is the maximum of the old maximum and the scores in the new tile',
+ 'flash2.png':'Updated normalizer rescales the old sum and adds the new tile',
+ 'flash3.png':'Updated weighted value sum rescales the old sum and adds the new tile',
+ 'linear1.png':'S at t equals previous S plus mapped key outer product value',
+ 'linear2.png':'z at t equals previous z plus mapped key',
+ 'linear3.png':'Output equals mapped query times S divided by mapped query times z',
+ 'toy_inputs.png':'Two synthetic images and their predicted left and right answers'
+};
+function renderElement(el){
+ if(el.type==='image'){
+   const {spec}=el; const data=Buffer.from(spec.blob).toString('base64');
+   return `<img class="visual" style="${pos(spec.position)}object-fit:${esc(spec.fit||'contain')}" src="data:${esc(spec.contentType)};base64,${data}" alt="${esc(alt[spec.alt]||spec.alt||'')}" draggable="false">`;
+ }
+ const {spec,content}=el.shape; const style=pos(spec.position);
+ if(spec.geometry==='textbox'){
+   const st=content.style||{};const align=st.alignment||'left';
+   const css=`${style}font-family:'${esc(st.typeface||'IBM Plex Sans')}',sans-serif;font-size:${Number(st.fontSize)||20}px;color:${esc(st.color||'#102A43')};font-weight:${st.bold?700:400};text-align:${esc(align)};`;
+   return `<div class="textbox" style="${css}"><div>${esc(content.value)}</div></div>`;
+ }
+ const fill=spec.fill==='none'?'transparent':(spec.fill||'transparent');
+ const stroke=spec.line?.fill==='none'?'transparent':(spec.line?.fill||'transparent');
+ const border=Number(spec.line?.width)||0;
+ return `<div class="shape" aria-hidden="true" style="${style}background:${esc(fill)};border:${border}px solid ${esc(stroke)}"></div>`;
+}
+const sections=built.map((s,i)=>`<section class="slide" id="slide-${i+1}" data-number="${i+1}" aria-label="${esc(`${i+1}. ${slides[i].title}`)}"${i?' hidden':''}>${s.elements.map(renderElement).join('')}</section>`).join('\n');
+const b64=async p=>Buffer.from(await fs.readFile(path.join(root,p))).toString('base64');
+const [serif,sans,sansBold,mono]=await Promise.all([
+ b64('slides/fonts/SourceSerif4-Semibold.ttf'),b64('slides/fonts/IBMPlexSans-Regular.ttf'),
+ b64('slides/fonts/IBMPlexSans-SemiBold.ttf'),b64('slides/fonts/IBMPlexMono-Regular.ttf')
+]);
+const json=JSON.stringify(slides.map(s=>({title:s.title,topic:s.topic,note:s.note,source:s.source,backup:s.backup}))).replace(/</g,'\\u003c');
+const html=`<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Multimodal LLMs and Efficient Attention</title>
+<style>
+@font-face{font-family:'Source Serif 4';font-weight:400 800;src:url(data:font/ttf;base64,${serif}) format('truetype')}
+@font-face{font-family:'IBM Plex Sans';font-weight:400;src:url(data:font/ttf;base64,${sans}) format('truetype')}
+@font-face{font-family:'IBM Plex Sans';font-weight:600 800;src:url(data:font/ttf;base64,${sansBold}) format('truetype')}
+@font-face{font-family:'IBM Plex Mono';font-weight:400 800;src:url(data:font/ttf;base64,${mono}) format('truetype')}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#14283a;color:#edf5f7;font-family:'IBM Plex Sans',sans-serif}
+button,input{font:inherit}button{cursor:pointer}.toolbar{height:58px;display:flex;align-items:center;gap:10px;padding:8px 18px;background:#102a43;border-bottom:1px solid #365364;position:relative;z-index:10}.brand{font-size:15px;font-weight:700;white-space:nowrap;margin-right:auto;color:#f2fafb}.toolbar button{border:1px solid #65828e;border-radius:5px;background:#1d4255;color:white;padding:7px 11px;line-height:1.2;white-space:nowrap}.toolbar button:hover,.toolbar button:focus-visible{background:#076d73;outline:2px solid #8bd4d2;outline-offset:2px}.toolbar button[aria-pressed=true]{background:#007d82}.navgroup{display:flex;align-items:center;gap:7px}.counter{min-width:72px;text-align:center;font-variant-numeric:tabular-nums;font-size:14px;color:#e5f3f5}.shortcut{color:#c2d7dc;font-size:12px;white-space:nowrap}
+#viewer{position:absolute;left:0;right:0;top:58px;bottom:0;overflow:hidden}body.notes-open #viewer{right:min(430px,40vw)}.deck{position:absolute;width:1280px;height:720px;transform-origin:top left;box-shadow:0 8px 38px #0005;background:#f7fafc}.slide{position:absolute;inset:0;background:#f7fafc;color:#102a43;overflow:hidden}.slide[hidden]{display:none}.shape,.textbox,.visual{position:absolute}.textbox{display:flex;align-items:center;overflow:hidden;line-height:1.17;padding:2px 6px}.textbox>div{width:100%;white-space:pre-wrap;overflow-wrap:normal}.visual{display:block}.progress{position:fixed;z-index:15;bottom:0;left:0;height:4px;background:#4ac4bb;width:0;transition:width .15s}
+.notes{position:fixed;z-index:9;right:0;top:58px;bottom:0;width:min(430px,40vw);background:#f7fafc;color:#102a43;border-left:1px solid #a8c5cc;overflow:auto;padding:24px;display:none}.notes.open{display:block}.notes h2{font-size:18px;margin:0 0 16px;color:#007d82}.notes h3{font-size:20px;line-height:1.3;margin:0 0 18px}.notes p{font-size:16px;line-height:1.8;white-space:pre-wrap;margin:0 0 20px}.notes .source{font-size:14px;color:#465e6d;line-height:1.6;overflow-wrap:anywhere}.notes a{color:#006e75}
+#overview{border:0;border-radius:8px;padding:0;width:min(820px,92vw);max-height:80vh;box-shadow:0 15px 60px #0008;color:#102a43;background:#f7fafc}#overview::backdrop{background:#081a29bd}.overview-head{position:sticky;top:0;background:#f7fafc;padding:20px 22px;border-bottom:1px solid #cedfe4;display:flex;justify-content:space-between;align-items:center}.overview-head h2{margin:0;font-size:21px}.overview-head button{background:none;border:1px solid #90a9b3;border-radius:4px;padding:7px 10px;color:#102a43}.overview-list{padding:12px 22px 22px;display:grid;grid-template-columns:1fr 1fr;gap:8px}.overview-list button{font-size:14px;text-align:left;background:white;color:#102a43;border:1px solid #d3e0e5;border-radius:4px;padding:10px;line-height:1.3}.overview-list button:hover,.overview-list button:focus-visible{border-color:#007d82;outline:2px solid #9ad5d2}.overview-list b{color:#007d82;margin-right:8px}
+@media(max-width:780px){.toolbar{gap:5px;padding:7px}.brand,.shortcut{display:none}.toolbar button{padding:7px}.counter{min-width:58px}.notes{width:100%;top:58px}body.notes-open #viewer{right:0}.overview-list{grid-template-columns:1fr}}
+@media print{html,body{overflow:visible;background:white;height:auto} .toolbar,.notes,.progress{display:none!important}#viewer{position:static;overflow:visible}.deck{position:static!important;width:auto!important;height:auto!important;transform:none!important;box-shadow:none}.slide,.slide[hidden]{position:relative;display:block!important;width:1280px;height:720px;page-break-after:always;print-color-adjust:exact;-webkit-print-color-adjust:exact}@page{size:13.333in 7.5in;margin:0}}
+</style></head><body>
+<header class="toolbar"><div class="brand">MULTIMODAL LLM · STUDY</div><div class="navgroup"><button id="prev" aria-label="이전 슬라이드">← 이전</button><span class="counter" id="counter" aria-live="polite">1 / ${slides.length}</span><button id="next" aria-label="다음 슬라이드">다음 →</button></div><button id="contents">목차</button><button id="toggle-notes" aria-pressed="false">발표자 노트</button><button id="fullscreen">전체화면</button><span class="shortcut">← → 이동 · N 노트 · F 전체화면</span></header>
+<main id="viewer"><div id="deck" class="deck">${sections}</div></main>
+<aside class="notes" id="notes" aria-label="발표자 노트"><h2>발표자 노트</h2><h3 id="note-title"></h3><p id="note-body"></p><div class="source" id="note-source"></div></aside>
+<dialog id="overview" aria-labelledby="overview-title"><div class="overview-head"><h2 id="overview-title">슬라이드 목차</h2><button id="close-overview">닫기</button></div><div id="overview-list" class="overview-list"></div></dialog><div class="progress" id="progress"></div>
+<script>
+'use strict';
+const data=${json};
+const items=Array.from(document.querySelectorAll('.slide'));const deck=document.getElementById('deck');const viewer=document.getElementById('viewer');const counter=document.getElementById('counter');const noteTitle=document.getElementById('note-title');const noteBody=document.getElementById('note-body');const noteSource=document.getElementById('note-source');const notes=document.getElementById('notes');const notesBtn=document.getElementById('toggle-notes');const overview=document.getElementById('overview');const overviewList=document.getElementById('overview-list');const progress=document.getElementById('progress');let current=0;
+function fit(){const w=viewer.clientWidth,h=viewer.clientHeight;const scale=Math.min((w-24)/1280,(h-24)/720);deck.style.left=((w-1280*scale)/2)+'px';deck.style.top=((h-720*scale)/2)+'px';deck.style.transform='scale('+Math.max(.05,scale)+')'}
+function sourceText(s){noteSource.replaceChildren();if(!s)return;const label=document.createElement('strong');label.textContent='출처: ';noteSource.append(label);const parts=s.split(/(https?:\\/\\/[^\\s·]+)/g);for(const part of parts){if(/^https?:\\/\\//.test(part)){const a=document.createElement('a');a.href=part;a.textContent=part;a.target='_blank';a.rel='noopener noreferrer';noteSource.append(a)}else noteSource.append(document.createTextNode(part))}}
+function show(index){current=Math.max(0,Math.min(items.length-1,index));items.forEach((el,i)=>{el.hidden=i!==current});counter.textContent=(current+1)+' / '+items.length;noteTitle.textContent=(current+1)+'. '+data[current].title;noteBody.textContent=data[current].note;sourceText(data[current].source);progress.style.width=((current+1)/items.length*100)+'%';document.title=(current+1)+' / '+items.length+' · Multimodal LLM';try{history.replaceState(null,'','#slide-'+(current+1))}catch(e){};document.getElementById('prev').disabled=current===0;document.getElementById('next').disabled=current===items.length-1}
+function toggleNotes(force){const open=typeof force==='boolean'?force:!notes.classList.contains('open');notes.classList.toggle('open',open);document.body.classList.toggle('notes-open',open);notesBtn.setAttribute('aria-pressed',String(open));fit()}
+async function fullscreen(){try{if(!document.fullscreenElement)await document.documentElement.requestFullscreen();else await document.exitFullscreen()}catch(e){alert('이 브라우저에서는 전체화면을 사용할 수 없습니다.')}}
+data.forEach((s,i)=>{const b=document.createElement('button');const n=document.createElement('b');n.textContent=String(i+1).padStart(2,'0');b.append(n,document.createTextNode(s.title+(s.backup?' (Backup)':'')));b.addEventListener('click',()=>{overview.close();show(i)});overviewList.append(b)});
+document.getElementById('prev').addEventListener('click',()=>show(current-1));document.getElementById('next').addEventListener('click',()=>show(current+1));notesBtn.addEventListener('click',()=>toggleNotes());document.getElementById('fullscreen').addEventListener('click',fullscreen);document.getElementById('contents').addEventListener('click',()=>overview.showModal());document.getElementById('close-overview').addEventListener('click',()=>overview.close());
+document.addEventListener('keydown',e=>{if(overview.open)return;if(['INPUT','TEXTAREA','SELECT'].includes(document.activeElement.tagName))return;if(['ArrowRight','PageDown',' '].includes(e.key)){e.preventDefault();show(current+1)}else if(['ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();show(current-1)}else if(e.key==='Home'){e.preventDefault();show(0)}else if(e.key==='End'){e.preventDefault();show(items.length-1)}else if(e.key.toLowerCase()==='n'){e.preventDefault();toggleNotes()}else if(e.key.toLowerCase()==='f'){e.preventDefault();fullscreen()}});
+window.addEventListener('resize',fit);document.addEventListener('fullscreenchange',fit);let initial=/^#slide-(\\d+)$/.exec(location.hash);show(initial?Number(initial[1])-1:0);fit();
+</script></body></html>`;
+const output=path.join(root,'slides/multimodal-attention.html');await fs.writeFile(output,html,'utf8');
+console.log(`Built ${built.length} editable HTML slides: ${output} (${Buffer.byteLength(html)} bytes)`);
