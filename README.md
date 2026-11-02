@@ -1,2 +1,39 @@
-# multimodal-llm-from-scratch
-멀티모달 LLM과 FlashAttention, Linear Attention을 밑바닥부터 이해하는 발표와 실습
+# 텍스트를 넘어: 멀티모달 LLM과 효율적 어텐션
+
+Sebastian Raschka의 *Build a Large Language Model (From Scratch)* 2·3·5·7장을 공부한 독자를 위한 후속 연구와 실습입니다. 이 저장소는 원저자의 공식 자료가 아닌 독립적인 학습 자료입니다. 원서·그림·가중치는 포함하지 않습니다.
+
+## 먼저 실행하기
+
+Python 3.9 이상, 표준 라이브러리만 필요합니다. GPU, API 키, 인터넷, 모델 다운로드는 필요하지 않습니다.
+
+```bash
+python3 code/01_image_tokens.py
+python3 code/02_attention.py
+python3 code/03_video_budget.py
+python3 code/03_video_budget.py --seconds 30 --fps 2
+python3 code/04_train_adapter.py
+python3 -m unittest discover -s code -v
+```
+
+| 순서 | 질문 | 파일 |
+|---|---|---|
+| 1 | 픽셀은 어떻게 LLM과 같은 차원의 벡터가 될까? | [이미지 패치](code/01_image_tokens.py) |
+| 2 | Linear Attention은 무엇을 바꾸며, 순환 상태와 어떻게 같을까? | [어텐션 비교](code/02_attention.py) |
+| 3 | 영상의 길이와 샘플링은 토큰 수에 어떤 영향을 줄까? | [영상 토큰 예산](code/03_video_budget.py) |
+| 4 | 시각 특징과 답변 토큰을 연결하는 가중치는 어떻게 학습할까? | [작은 학습 루프](code/04_train_adapter.py) |
+| 5 | 발표 흐름, 수식, 한계, 논문 출처는? | [상세 해설](docs/해설.md), [발표 대본](docs/발표대본.md), [출처](docs/출처.md) |
+| 6 | 발표 | [편집 가능한 슬라이드](slides/멀티모달과-효율적-어텐션.pptx) |
+
+## 책과의 연결
+
+- **2장**: 토큰 ID → 텍스트 임베딩. 이미지에서는 패치 → 시각 인코더 → 프로젝터 → 같은 폭의 연속 벡터가 된다. 시각 벡터에 반드시 텍스트 토큰 ID가 있는 것은 아니다.
+- **3장**: Q·K·V와 causal mask. FlashAttention은 같은 softmax attention을 GPU 메모리에 맞게 계산한다. Linear Attention은 다른 유사도 커널과 누적 상태를 사용한다.
+- **5·7장**: 모델의 답변은 여전히 텍스트 다음 토큰을 예측할 수 있다. 멀티모달 학습에서는 이미지와 답변을 연결하는 데이터와 학습이 필요하다.
+
+## 실습의 범위
+
+실습 1의 선형 행렬은 임의값이고 시각 인코더나 학습된 멀티모달 모델이 아닙니다. 실습 2는 교육용 ELU+1 커널이며 softmax 또는 Gated DeltaNet의 구현이 아닙니다. 실습 3은 프레임별 독립 패치라는 단순 가정으로, 모델의 실제 청구 토큰이나 벤치마크가 아닙니다. 실습 4는 인위적인 특징 두 개와 답변 두 개를 같은 훈련 데이터에서 다시 예측하는 학습 예제입니다. 일반화 성능, 실제 이미지 인식·영상 인식을 평가하지 않습니다.
+
+‘Flash’는 여러 뜻으로 쓰입니다. Gemini Flash는 모델 계열 이름, FlashAttention은 exact softmax attention 구현, linear attention은 별도의 알고리즘 계열입니다. 이름만으로 특정 상용 모델 내부에 linear attention이 사용됐다고 판단할 수 없습니다.
+
+참고 논문과 공식 문서는 [출처](docs/출처.md)에 모았습니다. 조사 기준: 2026-11-02.
