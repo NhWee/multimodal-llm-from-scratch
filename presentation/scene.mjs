@@ -26,6 +26,10 @@ function diagram(s,id){
  case 'patch_def':
   tag(s,'8 × 8 PIXEL IMAGE',82,174,300);for(let y=0;y<2;y++)for(let x=0;x<2;x++)block(s,'PATCH '+(y*2+x+1),82+x*132,215+y*115,128,110,(x+y)%2?C.mid:C.blue,17);
   arr(s,370,288);block(s,'FOUR\nPATCHES',430,255,205,115,C.white,25);tag(s,'4 × 4 pixels per patch',85,462,350);break;
+ case 'resolution_compare':
+  tag(s,'FIXED CENTER CROP',65,176,310);tag(s,'DYNAMIC RESOLUTION',400,176,310);
+  block(s,'336 × 336',65,225,260,100,C.blue,25);block(s,'VARIABLE\nHEIGHT × WIDTH',400,225,260,100,C.mid,23);
+  text(s,'24 × 24 = 576 patches',65,355,265,60,20,C.body,true,font,'center');text(s,'patch count varies',400,355,260,60,20,C.body,true,font,'center');break;
  case 'patch_embed':
   tag(s,'IMAGE PATCHES',70,178);for(let y=0;y<2;y++)for(let x=0;x<2;x++)block(s,'P'+(y*2+x+1),70+x*90,214+y*90,84,84,(x+y)%2?C.mid:C.blue,19);
   arr(s,265,286);block(s,'SHARED\nPROJECTION',310,250,155,98,C.white,18);arr(s,475,286);
@@ -114,7 +118,7 @@ for(let i=0;i<data.length;i++){
   if(d.kind==='conclusion'){
    d.rows.forEach((r,j)=>{let y=157+j*82;rect(s,64,y+7,5,51,j<3?C.teal:'#A0B5C1');text(s,r[0],83,y,1120,37,26,C.navy,true);text(s,r[1],84,y+37,1120,30,20,C.body)});
   }else{
-   d.rows.forEach((r,j)=>{let y=170+j*117;rect(s,770,y+8,4,52,C.teal);text(s,r[0],789,y,420,47,r[0].length>36?22:24,C.navy,true);text(s,r[1],789,y+49,420,54,20,C.body)});
+   if(d.kind!=='patch_demo')d.rows.forEach((r,j)=>{let y=170+j*117;rect(s,770,y+8,4,52,C.teal);text(s,r[0],789,y,420,47,r[0].length>36?22:24,C.navy,true);text(s,r[1],789,y+49,420,54,20,C.body)});
    if(d.take){rect(s,60,562,1158,2,C.line);text(s,d.take,65,574,1138,71,d.take.length>88?21:25,C.teal,true)}
   }
   text(s,(d.source||'Implementation study')+'  ·  '+String(i+1).padStart(2,'0')+' / '+data.length,61,675,1150,22,12,C.muted);
