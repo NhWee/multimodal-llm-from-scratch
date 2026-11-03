@@ -11,7 +11,20 @@
  function attentionData(index,causal){const q=keys[index],scores=keys.map((k,i)=>causal&&i>index?-Infinity:dot(q,k)/Math.sqrt(2));const w=softmax(scores);return {q,scores,w,out:dot(w,values)}}
  function update(host){
   const id=host.dataset.lab;
-  if(id==='projection'){
+  if(id==='convolution'){
+   const img=[[0,0,1,5,6,6],[0,1,1,5,6,6],[1,1,2,6,7,7],[1,2,2,6,7,8],[2,2,3,7,8,8],[2,3,3,7,8,9]];
+   const k=+ctl(host,'kernel'),stride=+ctl(host,'stride'),filter=ctl(host,'filter'),n=Math.floor((6-k)/stride)+1;
+   const row=Math.min(+(host.dataset.row||0),n-1),col=Math.min(+(host.dataset.col||0),n-1);host.dataset.row=String(row);host.dataset.col=String(col);
+   const kernel=Array.from({length:k},()=>Array.from({length:k},(_,j)=>filter==='mean'?1:(j===0?-1:j===k-1?1:0)));
+   const divisor=filter==='mean'?k*k:1;
+   const score=(r,c)=>{let total=0;for(let y=0;y<k;y++)for(let x=0;x<k;x++)total+=img[r*stride+y][c*stride+x]*kernel[y][x];return total/divisor};
+   set(host,'image','<div class="conv-grid" style="--cols:6">'+img.flatMap((r,y)=>r.map((v,x)=>'<span class="conv-cell '+(y>=row*stride&&y<row*stride+k&&x>=col*stride&&x<col*stride+k?'in-window':'')+'" style="--shade:'+Math.round(244-v*17)+';color:'+(v>=7?'white':'#203c4d')+'">'+v+'</span>')).join('')+'</div>');
+   set(host,'kernel','<div class="conv-kernel" style="--cols:'+k+'">'+kernel.flat().map(v=>'<span class="conv-weight">'+(filter==='mean'?'1/'+divisor:v)+'</span>').join('')+'</div>');
+   let raw=score(row,col);set(host,'formula','<div class="conv-formula">Σ (pixel × weight) = <strong>'+round(raw)+'</strong></div>');
+   const maxAbs=Math.max(1,...Array.from({length:n*n},(_,i)=>Math.abs(score(Math.floor(i/n),i%n))));
+   set(host,'map','<div class="conv-grid conv-map" style="--cols:'+n+'">'+Array.from({length:n*n},(_,i)=>{let y=Math.floor(i/n),x=i%n,sel=y===row&&x===col;let v=score(y,x),strength=.10+.80*Math.abs(v)/maxAbs,color=strength>.58?'white':'#183c50',rgb=v<0?'74,66,116':'0,110,116';return '<button type="button" style="background:rgba('+rgb+','+strength+');color:'+color+'" class="conv-output '+(sel?'selected':'')+'" data-conv-row="'+y+'" data-conv-col="'+x+'" aria-label="Output row '+(y+1)+' column '+(x+1)+' value '+round(score(y,x))+'" aria-pressed="'+sel+'">'+round(score(y,x))+'</button>'}).join('')+'</div>');
+   set(host,'result','<div class="conv-formula">Output: <strong>'+n+' × '+n+'</strong> · row '+(row+1)+', col '+(col+1)+'</div>');
+  }else if(id==='projection'){
    const patches=[[.1,.3,.2,.9],[.2,.8,.2,.7],[.8,.4,.1,.1],[.9,.6,.7,.4]],idx=+ctl(host,'patch');
    const weights=ctl(host,'weights')==='edge'?[1,-1,1,-1]:[.25,.25,.25,.25];
    const features=patches.map(p=>dot(p,weights));const p=patches[idx];
@@ -53,6 +66,8 @@
   }
  }
  document.querySelectorAll('.lab').forEach(host=>{
+  if(host.dataset.lab==='convolution')host.dataset.col='1';
+  if(host.dataset.lab==='convolution')host.addEventListener('click',e=>{const b=e.target.closest('[data-conv-row]');if(!b)return;host.dataset.row=b.dataset.convRow;host.dataset.col=b.dataset.convCol;update(host);host.querySelector('[data-conv-row="'+host.dataset.row+'"][data-conv-col="'+host.dataset.col+'"]').focus()});
   host.querySelectorAll('select').forEach(c=>c.addEventListener('change',()=>update(host)));
   host.querySelectorAll('[data-action]').forEach(b=>b.addEventListener('click',()=>{let n=+(host.dataset.step||0);host.dataset.step=String(b.dataset.action==='reset'?0:b.dataset.action==='next'?Math.min(2,n+1):Math.max(0,n-1));update(host)}));
   update(host);

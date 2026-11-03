@@ -123,21 +123,12 @@
   },
   {
     "topic": "CODE · PATCH PROJECTION",
-    "title": "Convolution performs patch extraction and projection",
-    "kind": "code",
-    "visual": "conv = nn.Conv2d(3, D, kernel_size=14,\n                 stride=14)\nfeatures = conv(pixels)\ntokens = features.flatten(2).transpose(1, 2)\n# [1, D, 24, 24] → [1, 576, D]",
-    "rows": [
-      [
-        "The same weights",
-        "Each patch uses the same linear map."
-      ],
-      [
-        "Equivalence check",
-        "Unfold + linear equals Conv2d with matching weights."
-      ]
-    ],
-    "take": "Run advanced/patchify_real.py to verify the equality on a photograph",
-    "note": "Conv2d의 각 필터는 하나의 패치를 받아 한 성분을 출력합니다. 서로 다른 필터 D개는 패치별 D차원 벡터를 만듭니다. 커널과 스트라이드가 패치 크기와 같을 때 겹치지 않는 패치마다 동일한 선형 변환을 적용합니다. 구현 파일은 동일한 가중치와 bias를 사용한 unfold+linear와 convolution의 출력이 torch.testing.assert_close를 통과하는지 실제로 검증합니다. 랜덤 가중치는 의미를 학습하지 않았습니다.",
+    "title": "See how convolution creates patch features",
+    "kind": "lab",
+    "visual": "convolution",
+    "rows": [],
+    "take": "A 336 × 336 image and a 14 × 14 kernel produce 24 × 24 patches at stride 14",
+    "note": "출력 feature map의 숫자를 클릭하면 입력에서 어떤 영역을 읽는지와 사용하는 필터가 함께 강조됩니다. 커널 크기와 stride를 조절하면 출력 크기와 입력이 겹치는지 확인할 수 있습니다. 6×6 회색조 toy 입력에 단일 2×2 또는 3×3 필터 하나를 적용하고 padding과 bias를 제외했습니다. 각 값은 같은 위치의 픽셀과 가중치의 곱을 더한 값입니다. PyTorch Conv2d는 커널을 뒤집지 않는 cross-correlation을 계산합니다. 실제 예제에서는 RGB 3채널을 합산하며 D개 필터로 각 위치에 D개 특징을 만듭니다. 336×336 이미지, 14×14 커널과 stride 14에서는 공간 크기가 24×24로 [1,D,24,24]이며 이를 [1,576,D]로 바꿉니다.\n\nConv2d의 각 필터는 하나의 패치를 받아 한 성분을 출력합니다. 서로 다른 필터 D개는 패치별 D차원 벡터를 만듭니다. 커널과 스트라이드가 패치 크기와 같을 때 겹치지 않는 패치마다 동일한 선형 변환을 적용합니다. 구현 파일은 동일한 가중치와 bias를 사용한 unfold+linear와 convolution의 출력이 torch.testing.assert_close를 통과하는지 실제로 검증합니다. 랜덤 가중치는 의미를 학습하지 않았습니다.",
     "source": "advanced/patchify_real.py · https://docs.pytorch.org/docs/stable/generated/torch.nn.Unfold.html",
     "backup": false
   },

@@ -5,6 +5,11 @@ const value = key => `<div data-output="${key}"></div>`;
 const code = text => `<pre class="lab-code">${text}</pre>`;
 const shell = (id, head, body, foot) => `<div class="lab" data-lab="${id}">${head}<div class="lab-columns">${body}</div><div class="lab-foot">${foot}</div></div>`;
 export const labs = {
+ convolution: shell('convolution',controls(select('Kernel size','kernel',[['2','2 × 2'],['3','3 × 3']])+select('Stride','stride',[['2','2 pixels'],['1','1 pixel']])+select('Filter','filter',[['edge','Vertical edge'],['mean','Average']])),
+  panel('1. Input image · 6 × 6',value('image')+'<p>Highlighted pixels feed the selected output.</p>')+
+  panel('2. Shared filter',value('kernel')+value('formula')+code('y = F.conv2d(image, weight,\n             stride=stride)'))+
+  panel('3. Output feature map',value('map')+value('result')+'<p>Select an output cell · darker means larger magnitude.</p>'),
+  'Toy example: one grayscale channel, one filter, no padding or bias. PyTorch computes cross-correlation.'),
  projection: shell('projection',controls(select('Select patch','patch',[['0','Patch 1'],['1','Patch 2'],['2','Patch 3'],['3','Patch 4']])+select('Filter weights','weights',[['edge','Edge-sensitive'],['mean','Average']])),
   panel('1. 2 × 2 grayscale patch',value('pixels')+'<p>Pixel intensities are toy values from 0 to 1.</p>')+
   panel('2. Shared linear filter',value('calculation')+code('feature = (patch * weights).sum()'))+
