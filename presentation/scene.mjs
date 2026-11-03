@@ -118,7 +118,7 @@ for(let i=0;i<data.length;i++){
   if(d.kind==='conclusion'){
    d.rows.forEach((r,j)=>{let y=157+j*82;rect(s,64,y+7,5,51,j<3?C.teal:'#A0B5C1');text(s,r[0],83,y,1120,37,26,C.navy,true);text(s,r[1],84,y+37,1120,30,20,C.body)});
   }else{
-   if(d.kind!=='patch_demo')d.rows.forEach((r,j)=>{let y=170+j*117;rect(s,770,y+8,4,52,C.teal);text(s,r[0],789,y,420,47,r[0].length>36?22:24,C.navy,true);text(s,r[1],789,y+49,420,54,20,C.body)});
+   if(d.kind!=='patch_demo' && d.kind!=='lab')d.rows.forEach((r,j)=>{let y=170+j*117;rect(s,770,y+8,4,52,C.teal);text(s,r[0],789,y,420,47,r[0].length>36?22:24,C.navy,true);text(s,r[1],789,y+49,420,54,20,C.body)});
    if(d.take){rect(s,60,562,1158,2,C.line);text(s,d.take,65,574,1138,71,d.take.length>88?21:25,C.teal,true)}
   }
   text(s,(d.source||'Implementation study')+'  ·  '+String(i+1).padStart(2,'0')+' / '+data.length,61,675,1150,22,12,C.muted);

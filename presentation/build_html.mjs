@@ -4,6 +4,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {buildScene} from './scene.mjs';
+import {labs} from './labs.mjs';
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const slides=JSON.parse(await fs.readFile(path.join(root,'presentation/slides.json'),'utf8'));
 
@@ -54,12 +55,14 @@ function renderElement(el){
 const demoMarkup=`<div class="patch-demo" aria-label="Interactive image patch demo">
 <div class="patch-controls"><label>Sample image<select data-patch="source"><option value="rocket">Landscape · rocket</option><option value="astronaut">Square · astronaut</option><option value="hopper">Portrait · Hopper</option></select></label><label>Preprocessing<select data-patch="mode"><option value="crop">Center crop</option><option value="pad">Keep ratio + pad</option></select></label><label>Resolution<select data-patch="size"><option value="336">336 px</option><option value="224">224 px</option></select></label><label>Patch size<select data-patch="patch"><option value="14">14 px</option><option value="28">28 px</option><option value="16">16 px</option></select></label><label>Use your own image<input data-patch="file" type="file" accept="image/*"></label><div class="hint">Runs locally · no upload</div></div>
 <div class="patch-columns"><div class="patch-column"><h3>1. Original image</h3><div class="sub" data-patch="source-info"></div><div class="patch-frame"><canvas data-patch="original"></canvas></div><div class="patch-foot" data-patch="mode-info"></div></div><div class="patch-column"><h3>2. Resize, then split</h3><div class="sub" data-patch="grid-info"></div><div class="patch-frame"><div class="grid-wrap" tabindex="0" role="application" aria-label="Select a patch with arrow keys"><canvas data-patch="processed"></canvas><canvas data-patch="grid" class="overlay"></canvas></div></div><div class="patch-foot">Click the grid or use arrow keys to select a patch.</div></div><div class="patch-column"><h3>3. One patch → one vector</h3><div class="sub">Selected region, magnified</div><div class="patch-detail"><canvas data-patch="closeup"></canvas><div class="patch-details" data-patch="patch-info"></div></div><div class="patch-foot">RGB values are raw input; learned weights create features.</div></div></div></div>`;
-const sections=built.map((s,i)=>`<section class="slide" id="slide-${i+1}" data-number="${i+1}" aria-label="${esc(`${i+1}. ${slides[i].title}`)}"${i?' hidden':''}>${s.elements.map(renderElement).join('')}${slides[i].kind==='patch_demo'?demoMarkup:''}</section>`).join('\n');
+const sections=built.map((s,i)=>`<section class="slide" id="slide-${i+1}" data-number="${i+1}" aria-label="${esc(`${i+1}. ${slides[i].title}`)}"${i?' hidden':''}>${s.elements.map(renderElement).join('')}${slides[i].kind==='patch_demo'?demoMarkup:slides[i].kind==='lab'?(labs[slides[i].visual]||''):''}</section>`).join('\n');
 const b64=async p=>Buffer.from(await fs.readFile(path.join(root,p))).toString('base64');
 const [serif,sans,sansBold,mono]=await Promise.all([
  b64('slides/fonts/SourceSerif4-Semibold.ttf'),b64('slides/fonts/IBMPlexSans-Regular.ttf'),
  b64('slides/fonts/IBMPlexSans-SemiBold.ttf'),b64('slides/fonts/IBMPlexMono-Regular.ttf')
 ]);
+const labsCss=await fs.readFile(path.join(root,'presentation/labs.css'),'utf8');
+const labsJs=await fs.readFile(path.join(root,'presentation/labs.js'),'utf8');
 const demoCss=await fs.readFile(path.join(root,'presentation/patch_demo.css'),'utf8');
 const demoJs=await fs.readFile(path.join(root,'presentation/patch_demo.js'),'utf8');
 const patchDemoImages=Object.fromEntries(await Promise.all(['rocket.jpg','astronaut.png','hopper.jpg'].map(async name=>[name.split('.')[0],`data:image/${name.endsWith('.png')?'png':'jpeg'};base64,${await b64('presentation/assets/photos/'+name)}`])));
@@ -79,6 +82,7 @@ button,input{font:inherit}button{cursor:pointer}.toolbar{height:58px;display:fle
 #overview{border:0;border-radius:8px;padding:0;width:min(820px,92vw);max-height:80vh;box-shadow:0 15px 60px #0008;color:#102a43;background:#f7fafc}#overview::backdrop{background:#081a29bd}.overview-head{position:sticky;top:0;background:#f7fafc;padding:20px 22px;border-bottom:1px solid #cedfe4;display:flex;justify-content:space-between;align-items:center}.overview-head h2{margin:0;font-size:21px}.overview-head button{background:none;border:1px solid #90a9b3;border-radius:4px;padding:7px 10px;color:#102a43}.overview-list{padding:12px 22px 22px;display:grid;grid-template-columns:1fr 1fr;gap:8px}.overview-list button{font-size:14px;text-align:left;background:white;color:#102a43;border:1px solid #d3e0e5;border-radius:4px;padding:10px;line-height:1.3}.overview-list button:hover,.overview-list button:focus-visible{border-color:#007d82;outline:2px solid #9ad5d2}.overview-list b{color:#007d82;margin-right:8px}
 @media(max-width:780px){.toolbar{gap:5px;padding:7px}.brand,.shortcut{display:none}.toolbar button{padding:7px}.counter{min-width:58px}.notes{width:100%;top:58px}body.notes-open #viewer{right:0}.overview-list{grid-template-columns:1fr}}
 ${demoCss}
+${labsCss}
 @media print{html,body{overflow:visible;background:white;height:auto} .toolbar,.notes,.progress{display:none!important}#viewer{position:static;overflow:visible}.deck{position:static!important;width:auto!important;height:auto!important;transform:none!important;box-shadow:none}.slide,.slide[hidden]{position:relative;display:block!important;width:1280px;height:720px;page-break-after:always;print-color-adjust:exact;-webkit-print-color-adjust:exact}@page{size:13.333in 7.5in;margin:0}}
 </style></head><body>
 <header class="toolbar"><div class="brand">MULTIMODAL LLM · STUDY</div><div class="navgroup"><button id="prev" aria-label="이전 슬라이드">← 이전</button><span class="counter" id="counter" aria-live="polite">1 / ${slides.length}</span><button id="next" aria-label="다음 슬라이드">다음 →</button></div><button id="contents">목차</button><button id="toggle-notes" aria-pressed="false">발표자 노트</button><button id="fullscreen">전체화면</button><span class="shortcut">← → 이동 · N 노트 · F 전체화면</span></header>
@@ -96,9 +100,10 @@ function toggleNotes(force){const open=typeof force==='boolean'?force:!notes.cla
 async function fullscreen(){try{if(!document.fullscreenElement)await document.documentElement.requestFullscreen();else await document.exitFullscreen()}catch(e){alert('이 브라우저에서는 전체화면을 사용할 수 없습니다.')}}
 data.forEach((s,i)=>{const b=document.createElement('button');const n=document.createElement('b');n.textContent=String(i+1).padStart(2,'0');b.append(n,document.createTextNode(s.title+(s.backup?' (Backup)':'')));b.addEventListener('click',()=>{overview.close();show(i)});overviewList.append(b)});
 document.getElementById('prev').addEventListener('click',()=>show(current-1));document.getElementById('next').addEventListener('click',()=>show(current+1));notesBtn.addEventListener('click',()=>toggleNotes());document.getElementById('fullscreen').addEventListener('click',fullscreen);document.getElementById('contents').addEventListener('click',()=>overview.showModal());document.getElementById('close-overview').addEventListener('click',()=>overview.close());
-document.addEventListener('keydown',e=>{if(overview.open)return;if(['INPUT','TEXTAREA','SELECT'].includes(document.activeElement.tagName))return;if(['ArrowRight','PageDown',' '].includes(e.key)){e.preventDefault();show(current+1)}else if(['ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();show(current-1)}else if(e.key==='Home'){e.preventDefault();show(0)}else if(e.key==='End'){e.preventDefault();show(items.length-1)}else if(e.key.toLowerCase()==='n'){e.preventDefault();toggleNotes()}else if(e.key.toLowerCase()==='f'){e.preventDefault();fullscreen()}});
+document.addEventListener('keydown',e=>{if(overview.open)return;if(['INPUT','TEXTAREA','SELECT'].includes(document.activeElement.tagName))return;if(document.activeElement.closest('.lab') && e.key===' ')return;if(['ArrowRight','PageDown',' '].includes(e.key)){e.preventDefault();show(current+1)}else if(['ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();show(current-1)}else if(e.key==='Home'){e.preventDefault();show(0)}else if(e.key==='End'){e.preventDefault();show(items.length-1)}else if(e.key.toLowerCase()==='n'){e.preventDefault();toggleNotes()}else if(e.key.toLowerCase()==='f'){e.preventDefault();fullscreen()}});
 const patchDemoImages=${JSON.stringify(patchDemoImages)};
 ${demoJs}
+${labsJs}
 window.addEventListener('resize',fit);document.addEventListener('fullscreenchange',fit);let initial=/^#slide-(\\d+)$/.exec(location.hash);show(initial?Number(initial[1])-1:0);fit();
 </script></body></html>`;
 const output=path.join(root,'slides/multimodal-attention.html');await fs.writeFile(output,html,'utf8');
