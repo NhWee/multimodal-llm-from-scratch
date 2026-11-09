@@ -44,14 +44,30 @@ python advanced/patchify_real.py presentation/assets/photos/rocket.jpg
 
 **8 · 컨볼루션 실습:** 출력 feature map의 칸을 선택하면 어떤 입력 픽셀과 필터 가중치를 곱하는지 볼 수 있습니다. 커널 크기, stride, 필터를 바꿀 수 있습니다. 6×6 흑백 이미지의 단일 필터 toy 예제이며, PyTorch Conv2d처럼 커널을 뒤집지 않는 cross-correlation입니다. 실제 RGB 입력의 14×14 패치 사영과 달리 padding과 bias는 사용하지 않습니다.
 
-## 7장 연구계획 발표
+## 6장 연구 소개 발표
 
-[`slides/research-introduction.html`](../slides/research-introduction.html)은 **앞으로 무엇을, 왜, 어떻게 연구할지** 소개하는 7장 발표자료입니다. 연구 동기 → 연구 질문 → 멀티모달 입력 조사 계획 → 어텐션 비교 계획 → 진행 단계 → 예상 산출물과 범위로 이어집니다. 슬라이드 본문은 영어이며 한국어 발표자 노트를 포함합니다.
+[`slides/research-introduction.html`](../slides/research-introduction.html)은 앞으로 살펴볼 질문과 실제 모델 사례를 짧게 소개하는 6장 자료입니다. 본문은 영어 키워드, 발표자 노트는 한국어로 작성했습니다.
 
-Gemini Flash는 모델 조사 대상으로, FlashAttention과 linear attention은 계산 방법의 연구 대상으로 구분합니다. 실험 수치나 연구 결과를 미리 제시하지 않습니다. 상세한 패치·컨볼루션·어텐션 구현과 상호작용 실습은 기존 39장 자료에서 볼 수 있습니다.
+- **1 · 주제:** Multimodal inputs and efficient attention
+- **2 · 동기:** 시각 데이터의 입력 방식과 긴 입력의 비용
+- **3 · 질문:** 각 질문에 해당하는 키워드와 조사 사례
+- **4 · Linear attention:** 상태 갱신, 메모리 비용, 정보 보존
+- **5 · 실제 사례:** Mamba-2와 Qwen3-Next 코드에서 살펴볼 부분
+- **6 · Summary:** 연구할 범위의 핵심 키워드
+
+기존의 별도 멀티모달 계획 장은 질문 슬라이드로 통합했습니다. 구체적인 계산이나 실험 결과는 제시하지 않으며, 큰 모델의 학습보다 작은 상태 갱신과 key–value recall 예제에서 시작할 계획입니다.
+
+### 코드에서 살펴볼 사례
+
+- **Mamba-2:** [논문](https://arxiv.org/abs/2405.21060), [공식 최소 모듈 `mamba2_simple.py`](https://github.com/state-spaces/mamba/blob/main/mamba_ssm/modules/mamba2_simple.py). Selective SSM의 상태 갱신과 어텐션 계열과의 연결을 살펴봅니다.
+- **Qwen3-Next:** [공식 모델 카드](https://huggingface.co/Qwen/Qwen3-Next-80B-A3B-Instruct), [Transformers 구현](https://github.com/huggingface/transformers/blob/main/src/transformers/models/qwen3_next/modeling_qwen3_next.py)의 `Qwen3NextGatedDeltaNet`. Gated DeltaNet의 recurrent state와 gated attention을 결합하는 구조를 살펴봅니다.
+
+Mamba는 selective state space model 계열이고, Mamba-2 논문은 어텐션의 일부 변형과 연결되는 구조를 설명합니다. Qwen3-Next는 Gated DeltaNet을 사용하는 실제 hybrid 모델 사례입니다. 5장의 도식은 읽을 부분을 단순화한 개념도이며 실제 층 개수나 모델 전체 구조를 나타내지 않습니다. 이 사례들은 멀티모달 입력 경로와 별개로 어텐션·상태 갱신을 조사하기 위한 언어 모델 사례입니다.
+
+Gemini Flash는 멀티모달 기능·사용 방식의 사례로 질문 슬라이드에 포함하고, 공개 코드가 있는 LLaVA를 구조 조사 대상으로 둡니다. Gemini Flash의 비공개 내부 구조를 추측하거나 FlashAttention과 동일시하지 않습니다.
 
 ```bash
 node presentation/build_html.mjs --short
 ```
 
-제목, 내용, 발표자 노트는 `presentation/research_intro.json`, 연구계획 전용 도식과 배치는 `presentation/research_plan_scene.mjs`에서 편집합니다. 기존 상세 발표자료의 내용과 배치는 별도로 유지됩니다. 모델·데이터·장비와 구체적인 일정은 연구 범위를 정하는 단계에서 확정합니다.
+내용과 한국어 발표자 노트는 `presentation/research_intro.json`, 연구 소개 전용 도식과 배치는 `presentation/research_plan_scene.mjs`에서 편집합니다. 상세한 패치·컨볼루션·어텐션 실습은 39장 자료에 있습니다.

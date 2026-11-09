@@ -5,163 +5,126 @@
     "kind": "plan_cover",
     "visual": "Multimodal inputs and efficient attention",
     "rows": [],
-    "take": "I will investigate how visual inputs change an LLM’s structure and computational cost.",
+    "take": "",
     "note": "이번 발표는 앞으로 진행할 연구의 방향을 소개하는 자리입니다. 책에서 배운 텍스트 기반 GPT를 출발점으로 삼아, 이미지와 비디오를 입력받는 모델은 무엇이 달라지는지 알아보려 합니다. 동시에 시각 정보를 더 많이 넣었을 때 계산 부담을 어떻게 다루는지도 연구하겠습니다. 두 주제는 ‘입력의 확장과 그에 따른 계산 비용’이라는 하나의 목표로 연결됩니다.",
     "source": "",
     "backup": false
   },
   {
     "topic": "MOTIVATION",
-    "title": "The next step is to move beyond text",
-    "kind": "plan_diagram",
+    "title": "Beyond the text-only GPT",
+    "kind": "plan_motivation",
     "visual": "starting_point",
     "rows": [
       [
-        "The book provides a starting point",
-        "Tokenization, embeddings and GPT attention."
+        "Visual data → LLM input?",
+        ""
       ],
       [
-        "Visual inputs raise a new question",
-        "How can spatial and temporal information enter an LLM?"
-      ],
-      [
-        "Efficiency becomes part of the study",
-        "What happens to cost as visual input grows?"
+        "Longer input, lower cost?",
+        ""
       ]
     ],
-    "take": "The extension will connect multimodal representation with computational cost.",
-    "note": "책에서는 텍스트를 토큰과 임베딩으로 바꾸고 GPT에서 처리하는 흐름을 배웠습니다. 다음 단계에서는 이미지의 공간 정보와 비디오의 시간 정보를 같은 언어 모델에 어떻게 전달하는지 알아보려 합니다. 더 높은 해상도나 더 많은 프레임을 사용하려면 입력 표현과 계산 비용을 함께 생각해야 합니다. 여기서는 연구의 필요성을 제시하고, 구체적인 패치 계산이나 코드 설명은 이후 연구에서 다룰 내용으로 남깁니다.",
+    "take": "",
+    "note": "책에서 배운 텍스트 → 토큰 → GPT의 흐름을 출발점으로 삼습니다. 이번 연구에서 알아볼 것은 두 가지입니다. 이미지와 비디오를 LLM의 입력으로 어떻게 바꾸는지, 그리고 입력이 길어질 때 계산과 메모리 부담을 어떻게 줄일 수 있는지입니다. 이 두 질문으로 연구 동기를 정리합니다.",
     "source": "Sebastian Raschka, Build a Large Language Model (From Scratch), 2024 · https://github.com/rasbt/LLMs-from-scratch",
     "credit": "Starting point: Raschka (2024)",
     "backup": false
   },
   {
     "topic": "RESEARCH QUESTIONS",
-    "title": "Representation and efficiency guide the study",
+    "title": "Research questions",
     "kind": "plan_questions",
     "visual": "",
     "rows": [
       [
-        "How do images and video become LLM inputs?",
-        "I will study the path from visual data to language-model input."
+        "How do images and video enter an LLM?",
+        "Patches · visual encoder · LLM input",
+        "Examples: LLaVA · Gemini Flash"
       ],
       [
         "How can longer inputs be processed efficiently?",
-        "I will compare attention methods and their trade-offs."
+        "FlashAttention · linear attention · memory",
+        "Examples: Mamba-2 · Qwen3-Next"
       ]
     ],
-    "take": "Model survey: Gemini Flash and open multimodal models.\nMethod study: FlashAttention and linear attention.",
-    "note": "연구 질문은 두 가지입니다. 첫째는 이미지와 비디오가 어떤 과정을 거쳐 LLM의 입력이 되는가입니다. 둘째는 입력이 길어질 때 어떤 어텐션 방법을 선택할 수 있고, 무엇을 얻거나 잃는가입니다. 조사 대상은 실제 모델과 계산 방법으로 나눕니다. Gemini Flash는 모델 사례로 공개 문서와 사용 방식을 조사하고, 내부 구조를 직접 확인하기 어려운 부분은 추측하지 않겠습니다. 구현을 따라가 볼 대상으로는 공개 코드가 있는 멀티모달 모델을 고를 예정입니다. FlashAttention과 linear attention은 어텐션 계산 방법으로 연구합니다. 이름에 Flash가 들어간다는 이유로 Gemini Flash의 내부 방식과 동일시하지 않겠습니다.",
-    "source": "Planned model survey: https://ai.google.dev/gemini-api/docs/models · Method reading: https://arxiv.org/abs/2205.14135 · https://arxiv.org/abs/2006.16236",
+    "take": "",
+    "note": "첫 번째 질문은 패치, 시각 인코더, LLM 입력으로 이어지는 경로입니다. 구현을 살펴볼 공개 모델 사례는 LLaVA이고, Gemini Flash는 공개 기능과 입출력 사용 방식의 사례로 조사할 예정입니다. Gemini Flash의 비공개 내부 구조를 LLaVA와 같다고 가정하지 않습니다. 두 번째 질문은 FlashAttention과 linear attention, 그리고 메모리 비용입니다. 이후에는 linear attention에 초점을 두고, 관련된 상태 공간 모델인 Mamba-2와 실제 Gated DeltaNet 기반 모델인 Qwen3-Next의 코드를 살펴보겠습니다. Mamba-2와 linear attention은 연결되는 지점이 있지만 같은 이름의 방법은 아닙니다.",
+    "source": "LLaVA: https://arxiv.org/abs/2304.08485 · Gemini Flash: https://ai.google.dev/gemini-api/docs/models · FlashAttention: https://arxiv.org/abs/2205.14135 · Linear attention: https://arxiv.org/abs/2006.16236 · Mamba-2: https://arxiv.org/abs/2405.21060 · Qwen3-Next: https://huggingface.co/Qwen/Qwen3-Next-80B-A3B-Instruct",
     "credit": "Proposed research questions",
     "backup": false
   },
   {
-    "topic": "PLANNED STUDY · MULTIMODAL INPUTS",
-    "title": "I will trace images and video into the LLM",
+    "topic": "STUDY FOCUS",
+    "title": "Linear attention",
     "kind": "plan_diagram",
-    "visual": "multimodal_plan",
+    "visual": "linear_focus",
     "rows": [
       [
-        "I will examine public model designs",
-        "I will begin with a vision–language model such as LLaVA."
+        "State updates",
+        "Accumulation · gating · overwriting"
       ],
       [
-        "I will build a minimal input path",
-        "Small examples will connect images, video and the LLM."
+        "Memory cost",
+        "Input length · state size"
       ],
       [
-        "I will vary the input choices",
-        "I will compare image shape, resolution and frame sampling."
+        "Information retention",
+        "Retrieval · forgetting"
       ]
     ],
-    "take": "I will ask what information each input choice preserves and what it costs.",
-    "note": "첫 번째 연구에서는 실제 모델의 논문과 공개 코드를 함께 읽겠습니다. 출발 사례로는 비전 인코더와 언어 모델을 연결하는 LLaVA 같은 모델을 고려하고 있습니다. 입력에서 언어 모델까지의 전체 경로를 이해한 뒤, 그 구조를 작은 예제로 구현해 볼 계획입니다. 가로·세로 비율이 다른 이미지, 해상도, 비디오의 프레임 선택을 바꾸어 어떤 정보가 보존되거나 빠지는지와 입력 길이를 비교하겠습니다. 실제 이미지 이해 성능을 평가하는 단계에서는 사용할 사전학습 모델과 데이터, 질문 종류를 먼저 정하고 같은 조건에서 비교하겠습니다. 대규모 모델을 처음부터 학습하는 것은 이번 범위에 넣지 않습니다.",
-    "source": "Candidate reading: Liu et al., Visual Instruction Tuning (2023) · https://arxiv.org/abs/2304.08485",
-    "credit": "Planned starting case: LLaVA (Liu et al., 2023)",
+    "take": "",
+    "note": "Linear attention에서 알아볼 핵심은 과거 정보를 어떤 상태에 담고, 새 토큰으로 어떻게 갱신하며, 무엇을 기억하거나 잊는지입니다. 왼쪽은 과거 상태와 새 토큰으로 상태를 갱신한다는 개념도이며 특정 모델의 전체 구조가 아닙니다. 기본 kernel linear attention의 누적 방식에서 출발해 gating과 delta update처럼 기억을 조절하는 방법을 살펴보겠습니다. 특징 차원과 value 차원을 고정한 recurrent decoding에서는 이 상태의 크기가 문맥 길이에 따라 늘어나지 않습니다. 그렇다고 모델 전체의 학습 메모리나 모든 hybrid layer의 캐시가 고정된다는 뜻은 아닙니다. 작은 key–value recall 예제로 방해 토큰이 늘어날 때 어떤 정보가 남는지 확인하고, 입력 길이와 상태 크기에 따른 메모리 비용을 비교할 예정입니다. FlashAttention은 softmax attention의 계산을 재구성하는 비교 기준으로 둡니다.",
+    "source": "Kernel linear attention: https://arxiv.org/abs/2006.16236 · Gated DeltaNet: https://arxiv.org/abs/2412.06464 · FlashAttention: https://arxiv.org/abs/2205.14135",
+    "credit": "Reading: Katharopoulos et al. (2020); Yang et al. (2025)",
     "backup": false
   },
   {
-    "topic": "PLANNED STUDY · EFFICIENT ATTENTION",
-    "title": "I will compare the cost of longer sequences",
-    "kind": "plan_diagram",
-    "visual": "attention_plan",
-    "rows": [
-      [
-        "I will establish a reference",
-        "Standard softmax attention will anchor the comparison."
-      ],
-      [
-        "I will compare two approaches",
-        "FlashAttention and a simple linear-attention implementation."
-      ],
-      [
-        "I will measure cost and behavior",
-        "Runtime, memory use and the effect on outputs."
-      ]
-    ],
-    "take": "The goal is to identify useful conditions and trade-offs for each method.",
-    "note": "두 번째 연구에서는 입력 길이를 늘리며 어텐션의 비용이 어떻게 달라지는지 비교하겠습니다. 표준 softmax attention을 기준으로 삼고, FlashAttention과 간단한 kernel 기반 linear attention을 조사·구현할 계획입니다. FlashAttention은 dense softmax 계산을 유지하면서 계산과 메모리 접근을 재구성하고, 여기서 다룰 linear attention은 유사도 계산 자체를 바꿉니다. 따라서 같은 출력에 대한 수치 일치 여부와 방법 변경에 따른 동작 차이를 구분해서 보겠습니다. 속도와 최대 메모리는 장치, dtype, 입력 크기 등을 고정하고 반복 측정하며, GPU를 확보하고 지원 backend가 실제 사용되는지 확인한 뒤 FlashAttention 성능을 측정하겠습니다. 단순 Python 구현과 최적화된 GPU 커널의 속도 차이를 알고리즘 우열로 단정하지 않겠습니다. 모델의 품질 차이를 주장하려면 별도로 공정한 학습·평가 조건이 필요합니다.",
-    "source": "Dao et al. (2022): https://arxiv.org/abs/2205.14135 · Katharopoulos et al. (2020): https://arxiv.org/abs/2006.16236",
-    "credit": "Planned reading: Dao et al. (2022); Katharopoulos et al. (2020)",
-    "backup": false
-  },
-  {
-    "topic": "WORK PLAN",
-    "title": "The work will move from papers to experiments",
-    "kind": "plan_stages",
+    "topic": "CONCRETE CASES",
+    "title": "Mamba-2 and Qwen3-Next",
+    "kind": "plan_examples",
     "visual": "",
     "rows": [
       [
-        "Survey the\nmodels",
-        "Choose papers, models\nand public code."
+        "Mamba-2",
+        "Selective state space\nmodel",
+        "mamba2_simple.py"
       ],
       [
-        "Build small\nexamples",
-        "Implement visual inputs\nand attention methods."
-      ],
-      [
-        "Run controlled\ncomparisons",
-        "Record input size,\ncost and behavior."
-      ],
-      [
-        "Explain the\nfindings",
-        "Publish code, figures\nand limitations."
+        "Qwen3-Next",
+        "Gated DeltaNet + gated attention",
+        "Qwen3NextGatedDeltaNet"
       ]
     ],
-    "take": "Each stage will produce something that can be inspected and reproduced.",
-    "note": "진행 순서는 문헌 조사, 작은 구현, 비교 실험, 결과 정리입니다. 첫 단계에서 모델과 논문의 범위를 정하고, 공개된 사실과 확인되지 않은 내용을 구분하겠습니다. 다음 단계에서는 책에서 배운 PyTorch 구현 방식에 맞춰 작은 예제를 만들겠습니다. 비교 실험 전에 장비, 모델, 데이터와 측정 조건을 정하고 실행 설정과 원자료를 함께 저장하겠습니다. 마지막에는 그림과 코드가 연결되는 설명을 GitHub에 정리하겠습니다. 날짜는 아직 확정하지 않았으므로 여기서는 단계와 각 단계의 산출물을 제시합니다.",
-    "source": "",
-    "credit": "Proposed workflow",
+    "take": "Planned demo: key–value recall with longer distractor sequences",
+    "note": "거창한 연구 일정 대신 실제 코드에서 읽어 볼 두 사례를 정합니다. 첫 번째는 Mamba-2입니다. 원래 Mamba는 selective state space model이며, Mamba-2 논문은 structured state space duality를 통해 일부 어텐션 계열과의 연결을 설명합니다. 공식 저장소의 mamba2_simple.py에서 입력에 따른 상태 갱신 경로를 읽어 보겠습니다. 두 번째는 Qwen3-Next입니다. 공식 모델 카드에서 Gated DeltaNet과 gated attention을 결합한 hybrid 구조를 확인할 수 있습니다. Transformers의 Qwen3NextGatedDeltaNet에서 recurrent state가 갱신되는 부분과 attention layer가 선택되는 부분을 살펴볼 예정입니다. 그림은 두 종류의 층을 간략히 보여 주며 실제 층 개수나 전체 모델 구조를 표현하지 않습니다. 전체 대형 모델을 학습하는 대신, 원리를 뽑은 작은 state-update 예제에 key–value 쌍을 넣고 방해 토큰의 수를 늘리며 회상을 확인하려 합니다. 작은 예제의 결과를 대형 모델 전체의 성능으로 해석하지 않습니다.",
+    "source": "Mamba-2 paper: https://arxiv.org/abs/2405.21060 · Official minimal module: https://github.com/state-spaces/mamba/blob/main/mamba_ssm/modules/mamba2_simple.py · Qwen3-Next model card: https://huggingface.co/Qwen/Qwen3-Next-80B-A3B-Instruct · Model implementation: https://github.com/huggingface/transformers/blob/main/src/transformers/models/qwen3_next/modeling_qwen3_next.py",
+    "credit": "Sources: Mamba-2 paper and official code; Qwen3-Next model card and Transformers code",
     "backup": false
   },
   {
-    "topic": "EXPECTED OUTCOME AND SCOPE",
-    "title": "The outcome will be a reproducible study",
-    "kind": "plan_outcome",
+    "topic": "RESEARCH PLAN",
+    "title": "Summary",
+    "kind": "plan_summary",
     "visual": "",
     "rows": [
       [
-        "I will connect the concepts to working code",
-        "The study will explain how a text LLM can receive visual information."
+        "Multimodal inputs",
+        "Patches · visual features · token budget"
       ],
       [
-        "I will document the attention trade-offs",
-        "Controlled comparisons will show the conditions behind each observation."
+        "Linear attention",
+        "State updates · memory cost · recall"
       ],
       [
-        "The initial scope will stay small",
-        "Selected models and small experiments will precede broader evaluation."
-      ],
-      [
-        "The next step is to define the experiment setup",
-        "I will choose the models, data and hardware before benchmarking."
+        "Concrete examples",
+        "Mamba-2 · Qwen3-Next · small implementations"
       ]
     ],
-    "take": "Planned deliverables: an illustrated explanation, runnable code and recorded experiments.",
-    "note": "이 연구를 통해 얻고 싶은 것은 두 가지입니다. 이미지와 비디오가 LLM으로 들어가는 과정을 실제 코드와 연결해 설명하는 것, 그리고 효율적인 어텐션 방법의 적용 조건과 한계를 재현 가능한 비교로 정리하는 것입니다. 아직 어느 방법이 더 좋다는 결론이나 속도 향상 수치를 약속하는 단계는 아닙니다. 초기에는 선택한 공개 모델과 작은 실험에 집중하고, 더 넓은 데이터나 실제 응용으로의 확장은 결과를 확인한 뒤 진행하겠습니다. 바로 다음 단계는 조사할 모델과 데이터, 사용할 장비를 정해 실험 범위를 구체화하는 것입니다. 최종 산출물은 그림 중심 설명, 실행 가능한 코드, 설정과 원자료를 포함한 실험 기록입니다.",
+    "take": "",
+    "note": "앞으로 살펴볼 내용은 세 가지 키워드로 정리합니다. 이미지와 비디오를 LLM의 입력으로 바꾸는 과정, linear attention의 상태 갱신과 메모리 비용, 그리고 Mamba-2와 Qwen3-Next 코드에서 출발하는 작은 구현 예제입니다. 이 범위에서 원리와 실제 코드를 연결하는 것을 목표로 합니다.",
     "source": "",
-    "credit": "Expected outcomes · results to be established",
+    "credit": "Research plan",
     "backup": false
   }
 ]

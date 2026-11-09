@@ -30,25 +30,14 @@ export async function buildResearchPlanScene(root, data, presentation) {
       rect(s,390,421,4,92,C.teal);
       text(s,'Longer inputs',408,415,280,45,27,C.navy,true);
       text(s,'New questions about cost',408,465,285,40,20,C.body);
-    } else if(id==='multimodal_plan') {
-      caption(s,'PATH TO INVESTIGATE',65,178);
-      node(s,'Images\nand video',65,260,180,108); arrow(s,245,290);
-      node(s,'Visual\nrepresentation',293,260,200,108); arrow(s,493,290);
-      node(s,'Language\nmodel',541,260,165,108);
-      text(s,'Input choices',65,418,190,35,23,C.navy,true);
-      text(s,'Shape · resolution · sampled frames',65,458,625,40,23,C.body);
-    } else if(id==='attention_plan') {
-      caption(s,'COMPARISON TARGETS',65,178);
-      const labels=['Standard softmax','FlashAttention','Linear attention'];
-      const subs=['Reference','Same attention function','Different formulation'];
-      labels.forEach((label,i)=>{
-        const y=226+i*91;
-        rect(s,70,y+7,4,57,i===0?C.muted:C.teal);
-        text(s,label,90,y,305,66,27,C.navy,true);
-        text(s,subs[i],405,y,300,66,21,C.body);
-        if(i<2)rect(s,90,y+79,598,1,C.line);
-      });
-      text(s,'Sweep the input length under fixed conditions',65,513,650,32,21,C.body);
+    } else if(id==='linear_focus') {
+      caption(s,'STATE UPDATE · CONCEPT TO EXPLORE',65,188);
+      text(s,'New token',264,242,220,45,25,C.navy,true,font,'center');
+      text(s,'↓',349,290,48,45,30,C.teal,false,font,'center');
+      node(s,'Past state',65,350,170,92); arrow(s,235,374);
+      node(s,'Update',283,350,180,92); arrow(s,463,374);
+      node(s,'New state',511,350,190,92);
+      text(s,'Fixed-size state during recurrent decoding',65,487,650,60,24,C.body);
     } else throw new Error('Unknown proposal diagram: '+id);
   }
   for(const [index,d] of data.entries()) {
@@ -58,48 +47,68 @@ export async function buildResearchPlanScene(root, data, presentation) {
       text(s,d.topic,65,103,1100,35,18,C.teal,true);
       text(s,d.title,60,202,1150,105,61,C.navy,true,serif);
       text(s,d.visual,65,330,1120,60,32,C.body);
-      rect(s,65,484,5,100,C.teal);
-      text(s,d.take,88,477,1060,115,30,C.navy,true);
+      if(d.take) {
+        rect(s,65,484,5,100,C.teal);
+        text(s,d.take,88,477,1060,115,30,C.navy,true);
+      }
     } else {
       text(s,d.topic,60,20,1120,25,14,C.teal,true);
       text(s,d.title,56,57,1165,72,d.title.length>54?39:42,C.navy,true,serif);
       rect(s,60,145,1158,2,C.line);
-      if(d.kind==='plan_diagram') {
+      if(d.kind==='plan_motivation') {
         diagram(s,d.visual);
         d.rows.forEach((r,j)=>{
-          const y=179+j*124;
+          const y=221+j*172;
+          rect(s,757,y+9,4,82,C.teal);
+          text(s,r[0],777,y,435,102,32,C.navy,true);
+        });
+      } else if(d.kind==='plan_diagram') {
+        diagram(s,d.visual);
+        caption(s,'TO EXPLORE',777,188,435);
+        d.rows.forEach((r,j)=>{
+          const y=246+j*113;
           rect(s,757,y+9,4,57,C.teal);
           text(s,r[0],777,y,435,57,24,C.navy,true);
           text(s,r[1],777,y+61,435,58,21,C.body);
         });
       } else if(d.kind==='plan_questions') {
         d.rows.forEach((r,j)=>{
-          const y=190+j*173;
-          rect(s,66,y+7,5,119,C.teal);
+          const y=196+j*217;
+          rect(s,66,y+7,5,150,C.teal);
           text(s,r[0],90,y,1100,60,33,C.navy,true);
-          text(s,r[1],90,y+64,1080,60,25,C.body);
+          text(s,r[1],90,y+64,1080,48,27,C.body);
+          if(r[2])text(s,r[2],90,y+115,1080,36,21,C.muted);
         });
-      } else if(d.kind==='plan_stages') {
-        const w=264,gap=26;
+      } else if(d.kind==='plan_examples') {
         d.rows.forEach((r,j)=>{
-          const x=65+j*(w+gap);
-          rect(s,x,250,w,3,C.line);
-          rect(s,x,240,5,24,C.teal);
-          text(s,r[0],x-6,285,w,90,29,C.navy,true);
-          text(s,r[1],x-6,386,w,95,23,C.body);
-          if(j<3)arrow(s,x+w-13,224,47);
+          const y=186+j*190;
+          rect(s,65,y+9,4,105,C.teal);
+          text(s,r[0],85,y,295,52,32,C.navy,true);
+          text(s,r[1],85,y+58,270,68,22,C.body);
+          text(s,r[2],85,y+133,1070,33,19,C.muted,false,'IBM Plex Mono');
+          if(j===0) {
+            node(s,'Token',397,y+15,145,80); arrow(s,542,y+33);
+            node(s,'SSM state',590,y+15,205,80); arrow(s,795,y+33);
+            node(s,'Output',843,y+15,160,80);
+            text(s,'State update',1031,y+7,180,90,25,C.navy,true);
+          } else {
+            node(s,'Gated\nDeltaNet',397,y+15,230,80); arrow(s,627,y+33);
+            node(s,'Gated\nattention',675,y+15,230,80);
+            text(s,'Hybrid layers',946,y+7,265,90,25,C.navy,true);
+          }
         });
-        caption(s,'PLANNED WORKFLOW',65,186,1050);
-      } else if(d.kind==='plan_outcome') {
+      } else if(d.kind==='plan_summary') {
         d.rows.forEach((r,j)=>{
-          const y=176+j*94;
-          rect(s,65,y+7,5,60,j<2?C.teal:C.muted);
-          text(s,r[0],86,y,1110,39,28,C.navy,true);
-          text(s,r[1],86,y+41,1110,37,23,C.body);
+          const y=205+j*137;
+          rect(s,65,y+7,5,79,C.teal);
+          text(s,r[0],86,y,1110,45,32,C.navy,true);
+          text(s,r[1],86,y+50,1110,45,27,C.body);
         });
       } else throw new Error('Unknown proposal layout: '+d.kind);
-      rect(s,60,579,1158,2,C.line);
-      text(s,d.take,65,590,1148,65,d.kind==='plan_questions'?23:25,C.teal,true);
+      if(d.take) {
+        rect(s,60,579,1158,2,C.line);
+        text(s,d.take,65,590,1148,65,25,C.teal,true);
+      }
     }
     text(s,d.credit||'Research proposal',65,675,1040,23,13,C.muted);
     text(s,String(index+1).padStart(2,'0')+' / '+data.length,1115,675,100,23,14,C.muted,false,font,'right');
