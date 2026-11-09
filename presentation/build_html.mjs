@@ -4,6 +4,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {buildScene} from './scene.mjs';
+import {buildResearchPlanScene} from './research_plan_scene.mjs';
 import {labs} from './labs.mjs';
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const short=process.argv.includes('--short');
@@ -23,7 +24,7 @@ class Slide {
 }
 const built=[];
 const p={slides:{add:()=>{const s=new Slide();built.push(s);return s}}};
-await buildScene(root,slides,p);
+await (short?buildResearchPlanScene:buildScene)(root,slides,p);
 if(built.length!==slides.length)throw new Error('Slide count mismatch');
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pos=p=>`left:${p.left||0}px;top:${p.top||0}px;width:${p.width||0}px;height:${p.height||0}px;`;
@@ -87,7 +88,7 @@ ${demoCss}
 ${labsCss}
 @media print{html,body{overflow:visible;background:white;height:auto} .toolbar,.notes,.progress{display:none!important}#viewer{position:static;overflow:visible}.deck{position:static!important;width:auto!important;height:auto!important;transform:none!important;box-shadow:none}.slide,.slide[hidden]{position:relative;display:block!important;width:1280px;height:720px;page-break-after:always;print-color-adjust:exact;-webkit-print-color-adjust:exact}@page{size:13.333in 7.5in;margin:0}}
 </style></head><body>
-<header class="toolbar"><div class="brand">MULTIMODAL LLM · STUDY</div><div class="navgroup"><button id="prev" aria-label="이전 슬라이드">← 이전</button><span class="counter" id="counter" aria-live="polite">1 / ${slides.length}</span><button id="next" aria-label="다음 슬라이드">다음 →</button></div><button id="contents">목차</button><button id="toggle-notes" aria-pressed="false">발표자 노트</button><button id="fullscreen">전체화면</button><span class="shortcut">← → 이동 · N 노트 · F 전체화면</span></header>
+<header class="toolbar"><div class="brand">MULTIMODAL LLM · ${short?'RESEARCH PLAN':'STUDY'}</div><div class="navgroup"><button id="prev" aria-label="이전 슬라이드">← 이전</button><span class="counter" id="counter" aria-live="polite">1 / ${slides.length}</span><button id="next" aria-label="다음 슬라이드">다음 →</button></div><button id="contents">목차</button><button id="toggle-notes" aria-pressed="false">발표자 노트</button><button id="fullscreen">전체화면</button><span class="shortcut">← → 이동 · N 노트 · F 전체화면</span></header>
 <main id="viewer"><div id="deck" class="deck">${sections}</div></main>
 <aside class="notes" id="notes" aria-label="발표자 노트"><h2>발표자 노트</h2><h3 id="note-title"></h3><p id="note-body"></p><div class="source" id="note-source"></div></aside>
 <dialog id="overview" aria-labelledby="overview-title"><div class="overview-head"><h2 id="overview-title">슬라이드 목차</h2><button id="close-overview">닫기</button></div><div id="overview-list" class="overview-list"></div></dialog><div class="progress" id="progress"></div>

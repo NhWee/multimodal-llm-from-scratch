@@ -1,122 +1,167 @@
 [
   {
-    "topic": "OBJECTIVE",
-    "title": "From Pixels to LLMs",
-    "kind": "cover",
-    "visual": "A research introduction to multimodal inputs and efficient attention",
+    "topic": "RESEARCH PLAN",
+    "title": "Beyond text-only LLMs",
+    "kind": "plan_cover",
+    "visual": "Multimodal inputs and efficient attention",
     "rows": [],
-    "take": "How can GPT process visual data as sequences grow?",
-    "note": "연구 질문은 책에서 구현한 GPT를 이미지와 비디오 입력으로 확장하고, 늘어나는 시퀀스를 어떻게 처리할지 이해하는 것입니다. 발표의 흐름은 이미지 패치, vision encoder와 projector, 비디오 토큰 예산, FlashAttention과 선형 어텐션입니다. 뒤의 toy 실험과 실제 최신 모델의 성능을 구분합니다.",
+    "take": "I will investigate how visual inputs change an LLM’s structure and computational cost.",
+    "note": "이번 발표는 앞으로 진행할 연구의 방향을 소개하는 자리입니다. 책에서 배운 텍스트 기반 GPT를 출발점으로 삼아, 이미지와 비디오를 입력받는 모델은 무엇이 달라지는지 알아보려 합니다. 동시에 시각 정보를 더 많이 넣었을 때 계산 부담을 어떻게 다루는지도 연구하겠습니다. 두 주제는 ‘입력의 확장과 그에 따른 계산 비용’이라는 하나의 목표로 연결됩니다.",
     "source": "",
     "backup": false
   },
   {
-    "topic": "INTERACTIVE · IMAGE PATCHES",
-    "title": "See exactly which pixels become a patch",
-    "kind": "patch_demo",
-    "visual": "",
-    "rows": [],
-    "take": "Choose an image, change the preprocessing, and click a patch",
-    "note": "실제 사진을 가로, 정사각형, 세로 중 선택하고 직접 이미지를 올릴 수도 있습니다. 가운데 사진의 패치를 클릭하거나 키보드 방향키로 움직여 보세요. 노란 테두리는 실제 모델의 표시가 아니라 교육용 시각화입니다. 중심 자르기는 짧은 변을 목표 크기로 조정한 뒤 가운데를 정사각형으로 자르며 어두운 주변은 버려집니다. 비율 유지 방식은 긴 변을 목표 크기로 조정하고 오른쪽과 아래에 회색을 채워 패치 크기의 배수로 맞춘 교육용 예시입니다. 모델마다 실제 리사이즈, 정규화, 패딩, 패치 병합이 다르며 이 예시는 Qwen2-VL의 정확한 전처리 구현이 아닙니다. 로컬 파일은 이 브라우저 안에서만 읽으며 서버에 전송하지 않습니다.",
-    "source": "LLaVA processor: https://huggingface.co/llava-hf/llava-1.5-7b-hf/blob/main/preprocessor_config.json · Image credits: presentation/assets/photos/README.md",
+    "topic": "MOTIVATION",
+    "title": "The next step is to move beyond text",
+    "kind": "plan_diagram",
+    "visual": "starting_point",
+    "rows": [
+      [
+        "The book provides a starting point",
+        "Tokenization, embeddings and GPT attention."
+      ],
+      [
+        "Visual inputs raise a new question",
+        "How can spatial and temporal information enter an LLM?"
+      ],
+      [
+        "Efficiency becomes part of the study",
+        "What happens to cost as visual input grows?"
+      ]
+    ],
+    "take": "The extension will connect multimodal representation with computational cost.",
+    "note": "책에서는 텍스트를 토큰과 임베딩으로 바꾸고 GPT에서 처리하는 흐름을 배웠습니다. 다음 단계에서는 이미지의 공간 정보와 비디오의 시간 정보를 같은 언어 모델에 어떻게 전달하는지 알아보려 합니다. 더 높은 해상도나 더 많은 프레임을 사용하려면 입력 표현과 계산 비용을 함께 생각해야 합니다. 여기서는 연구의 필요성을 제시하고, 구체적인 패치 계산이나 코드 설명은 이후 연구에서 다룰 내용으로 남깁니다.",
+    "source": "Sebastian Raschka, Build a Large Language Model (From Scratch), 2024 · https://github.com/rasbt/LLMs-from-scratch",
+    "credit": "Starting point: Raschka (2024)",
     "backup": false
   },
   {
-    "topic": "CODE · PATCH PROJECTION",
-    "title": "See how convolution creates patch features",
-    "kind": "lab",
-    "visual": "convolution",
-    "rows": [],
-    "take": "A 336 × 336 image and a 14 × 14 kernel produce 24 × 24 patches at stride 14",
-    "note": "출력 feature map의 숫자를 클릭하면 입력에서 어떤 영역을 읽는지와 사용하는 필터가 함께 강조됩니다. 커널 크기와 stride를 조절하면 출력 크기와 입력이 겹치는지 확인할 수 있습니다. 6×6 회색조 toy 입력에 단일 2×2 또는 3×3 필터 하나를 적용하고 padding과 bias를 제외했습니다. 각 값은 같은 위치의 픽셀과 가중치의 곱을 더한 값입니다. PyTorch Conv2d는 커널을 뒤집지 않는 cross-correlation을 계산합니다. 실제 예제에서는 RGB 3채널을 합산하며 D개 필터로 각 위치에 D개 특징을 만듭니다. 336×336 이미지, 14×14 커널과 stride 14에서는 공간 크기가 24×24로 [1,D,24,24]이며 이를 [1,576,D]로 바꿉니다.\n\nConv2d의 각 필터는 하나의 패치를 받아 한 성분을 출력합니다. 서로 다른 필터 D개는 패치별 D차원 벡터를 만듭니다. 커널과 스트라이드가 패치 크기와 같을 때 겹치지 않는 패치마다 동일한 선형 변환을 적용합니다. 구현 파일은 동일한 가중치와 bias를 사용한 unfold+linear와 convolution의 출력이 torch.testing.assert_close를 통과하는지 실제로 검증합니다. 랜덤 가중치는 의미를 학습하지 않았습니다.",
-    "source": "advanced/patchify_real.py · https://docs.pytorch.org/docs/stable/generated/torch.nn.Unfold.html",
-    "backup": false
-  },
-  {
-    "topic": "METHOD · VISION TO LANGUAGE",
-    "title": "A vision encoder connects image patches to GPT",
-    "kind": "lab",
-    "visual": "pipeline_intro",
-    "rows": [],
-    "take": "A projector aligns feature width; training connects image and language",
-    "note": "이미지 패치 임베딩 [1,4,32]에 위치 임베딩을 더하고 비전 Transformer로 패치 사이의 문맥을 반영합니다. projector는 32차원 시각 특징을 48차원 언어 입력으로 바꿉니다. visual과 text 임베딩을 시퀀스 축으로 이어 붙입니다. 학습 중에는 BOS, QUESTION, ANSWER 세 텍스트 위치를 넣고 추론 중에는 BOS, QUESTION 두 위치만 넣습니다. 숫자와 구조는 advanced/tiny_vlm.py의 합성 8×8 이미지 모델이며, 4개 패치와 32/48차원은 실제 상용 모델의 설정이 아닙니다. 랜덤 초기화된 모델은 이미지-텍스트 학습 없이는 의미를 알지 못합니다.",
-    "source": "advanced/tiny_vlm.py · https://arxiv.org/abs/2304.08485",
-    "backup": false
-  },
-  {
-    "topic": "METHOD",
-    "title": "Frame sampling multiplies the visual token count",
-    "kind": "lab",
-    "visual": "video",
-    "rows": [],
-    "take": "More sampled frames or more patches produce more visual positions",
-    "note": "움직이는 점이 표시된 6개 프레임은 직접 만든 합성 예제입니다. stride는 0번부터 몇 프레임 간격으로 선택할지 정합니다. 여기서는 프레임마다 독립적으로 정해진 수의 토큰을 만든다는 단순 가정으로 프레임 수 × 패치 수를 계산합니다. 실제 모델은 공간·시간 패치나 토큰 병합을 이용할 수 있습니다.\n\n실제 예제 코드는 [B,T,C,H,W]를 [B*T,C,H,W]로 바꾼 뒤 이미지 인코더를 호출하고 결과를 시간축과 패치축으로 복원합니다.",
-    "source": "advanced/video_tokens.py",
-    "backup": false
-  },
-  {
-    "topic": "DEFINITION",
-    "title": "Attention combines information from earlier tokens",
-    "kind": "lab",
-    "visual": "attention",
-    "rows": [],
-    "take": "Longer visual sequences increase dense pairwise attention work",
-    "note": "비디오로 늘어난 시각 토큰이 GPT의 어텐션 입력에 추가됩니다. 가능한 query–key 쌍은 길이 N이 증가할 때 대략 N²로 커집니다. 다음 슬라이드에서는 이 dense softmax를 그대로 유지하면서 메모리 이동을 줄이는 FlashAttention을 봅니다.\n\n각 토큰의 2차원 q와 k를 고정하고 내적을 sqrt(2)로 나눈 다음 softmax를 계산합니다. 값 v는 시각적 이해를 위해 스칼라로 설정했습니다. causal mask에서는 query보다 미래인 key를 softmax 전에 음의 무한대로 가려 확률이 0이 됩니다. No mask는 비교를 위한 양방향 설정입니다.\n\n책 3장의 Q, K, V를 복습합니다. Q는 현재 위치, K는 참조되는 각 위치의 특성, V는 가중 합에 들어갈 정보입니다. 학습 가능한 가중치로 Q, K, V를 생성하므로 세 단어는 은유이지 정적인 의미 라벨이 아닙니다.",
-    "source": "Raschka (2024), ch. 3",
-    "backup": false
-  },
-  {
-    "topic": "METHOD",
-    "title": "FlashAttention computes one tile at a time",
-    "kind": "lab",
-    "visual": "flash",
-    "rows": [],
-    "take": "FlashAttention preserves dense softmax using tiled computation",
-    "note": "마지막 query 행 하나의 네 score를 두 타일로 나누어 계산합니다. Next tile을 누르면 최대값 m, 정규화 분모 l, 가중 value 합 u가 업데이트됩니다. 최대값이 바뀌면 이전 상태를 exp(old_m-new_m)으로 다시 조정합니다. 두 타일을 모두 처리하면 직접 softmax의 결과와 같습니다. 브라우저에서 실행되는 이 계산은 GPU FlashAttention 커널이나 성능 측정이 아닙니다.\n\n이 그림의 score matrix는 어떤 블록이 계산되는지 보여 주는 개념도입니다. 실제 FlashAttention은 전체 행렬을 HBM에 만드는 대신 query와 key/value 타일을 사용하고 각 query 블록의 output과 정규화 통계를 갱신합니다. GPU kernel의 자세한 스케줄은 버전과 구현마다 다릅니다.",
-    "source": "https://arxiv.org/abs/2205.14135",
-    "backup": false
-  },
-  {
-    "topic": "METHOD",
-    "title": "A recurrent state summarizes past keys and values",
-    "kind": "lab",
-    "visual": "linear",
-    "rows": [],
-    "take": "Linear attention changes the similarity and reads a fixed-size state",
-    "note": "양의 2차원 φ(k)와 scalar v를 toy 예제로 제시합니다. t를 바꾸면 S에 φ(k)v를, z에 φ(k)를 누적해 φ(q)S/φ(q)z를 계산합니다. 이 결과는 같은 kernel similarity를 사용한 직접 pairwise 계산과 같습니다. 일반 softmax attention의 출력과 같다는 의미는 아닙니다. 실제 구현은 advanced/attention_lab.py의 kernel_recurrent를 참조합니다.\n\n각 시점의 φ(k)와 v의 외적을 S에 더하고 φ(k)를 z에 더합니다. 현재 φ(q)는 S를 읽고 φ(q)ᵀz로 나누어 출력합니다. 특징 폭과 value 폭을 고정하면 순차 decode 시 S와 z의 크기는 입력 길이에 의존하지 않습니다.",
-    "source": "https://arxiv.org/abs/2006.16236",
-    "backup": false
-  },
-  {
-    "topic": "CONCLUSION",
-    "title": "What we built and what remains",
-    "kind": "conclusion",
+    "topic": "RESEARCH QUESTIONS",
+    "title": "Representation and efficiency guide the study",
+    "kind": "plan_questions",
     "visual": "",
     "rows": [
       [
-        "A toy VLM learns to use visual input",
-        "One run: 256 / 256 fresh synthetic examples, from the same distribution."
+        "How do images and video become LLM inputs?",
+        "I will study the path from visual data to language-model input."
       ],
       [
-        "FlashAttention retains dense softmax",
-        "Tiling and online normalization reorganize the computation."
-      ],
-      [
-        "Linear attention uses a different formulation",
-        "A recurrent state accumulates key–value information."
-      ],
-      [
-        "Real-image understanding remains untested",
-        "Next: evaluate a pretrained vision encoder on real data."
-      ],
-      [
-        "GPU performance remains unmeasured",
-        "Next: profile attention backends under controlled conditions."
+        "How can longer inputs be processed efficiently?",
+        "I will compare attention methods and their trade-offs."
       ]
     ],
-    "take": "",
-    "note": "이 프로젝트의 실제 결과와 문헌에 근거한 방법 설명을 구분합니다. seed 7, 140 training steps로 학습한 단순 모델은 같은 합성 분포에서 새로 만든 256개 예제를 모두 맞췄습니다. 이는 학습된 장난감 문제에 대한 단일 실행 결과이며 실사진 이해나 일반화를 입증하지 않습니다. 교육용 tiled online softmax는 직접 softmax와, 선형 attention의 recurrent 방식은 동일한 kernel의 pairwise 계산과 각각 수치적으로 일치함을 확인했습니다. 이는 FlashAttention CUDA 커널의 성능 검증은 아닙니다. 다음은 사전학습 vision encoder를 연결해 실제 데이터를 평가하고, 지원 GPU에서 같은 입력 조건으로 backends를 프로파일링하는 것입니다.",
-    "source": "advanced/results/toy_training.json · advanced/attention_lab.py",
+    "take": "Model survey: Gemini Flash and open multimodal models.\nMethod study: FlashAttention and linear attention.",
+    "note": "연구 질문은 두 가지입니다. 첫째는 이미지와 비디오가 어떤 과정을 거쳐 LLM의 입력이 되는가입니다. 둘째는 입력이 길어질 때 어떤 어텐션 방법을 선택할 수 있고, 무엇을 얻거나 잃는가입니다. 조사 대상은 실제 모델과 계산 방법으로 나눕니다. Gemini Flash는 모델 사례로 공개 문서와 사용 방식을 조사하고, 내부 구조를 직접 확인하기 어려운 부분은 추측하지 않겠습니다. 구현을 따라가 볼 대상으로는 공개 코드가 있는 멀티모달 모델을 고를 예정입니다. FlashAttention과 linear attention은 어텐션 계산 방법으로 연구합니다. 이름에 Flash가 들어간다는 이유로 Gemini Flash의 내부 방식과 동일시하지 않겠습니다.",
+    "source": "Planned model survey: https://ai.google.dev/gemini-api/docs/models · Method reading: https://arxiv.org/abs/2205.14135 · https://arxiv.org/abs/2006.16236",
+    "credit": "Proposed research questions",
+    "backup": false
+  },
+  {
+    "topic": "PLANNED STUDY · MULTIMODAL INPUTS",
+    "title": "I will trace images and video into the LLM",
+    "kind": "plan_diagram",
+    "visual": "multimodal_plan",
+    "rows": [
+      [
+        "I will examine public model designs",
+        "I will begin with a vision–language model such as LLaVA."
+      ],
+      [
+        "I will build a minimal input path",
+        "Small examples will connect images, video and the LLM."
+      ],
+      [
+        "I will vary the input choices",
+        "I will compare image shape, resolution and frame sampling."
+      ]
+    ],
+    "take": "I will ask what information each input choice preserves and what it costs.",
+    "note": "첫 번째 연구에서는 실제 모델의 논문과 공개 코드를 함께 읽겠습니다. 출발 사례로는 비전 인코더와 언어 모델을 연결하는 LLaVA 같은 모델을 고려하고 있습니다. 입력에서 언어 모델까지의 전체 경로를 이해한 뒤, 그 구조를 작은 예제로 구현해 볼 계획입니다. 가로·세로 비율이 다른 이미지, 해상도, 비디오의 프레임 선택을 바꾸어 어떤 정보가 보존되거나 빠지는지와 입력 길이를 비교하겠습니다. 실제 이미지 이해 성능을 평가하는 단계에서는 사용할 사전학습 모델과 데이터, 질문 종류를 먼저 정하고 같은 조건에서 비교하겠습니다. 대규모 모델을 처음부터 학습하는 것은 이번 범위에 넣지 않습니다.",
+    "source": "Candidate reading: Liu et al., Visual Instruction Tuning (2023) · https://arxiv.org/abs/2304.08485",
+    "credit": "Planned starting case: LLaVA (Liu et al., 2023)",
+    "backup": false
+  },
+  {
+    "topic": "PLANNED STUDY · EFFICIENT ATTENTION",
+    "title": "I will compare the cost of longer sequences",
+    "kind": "plan_diagram",
+    "visual": "attention_plan",
+    "rows": [
+      [
+        "I will establish a reference",
+        "Standard softmax attention will anchor the comparison."
+      ],
+      [
+        "I will compare two approaches",
+        "FlashAttention and a simple linear-attention implementation."
+      ],
+      [
+        "I will measure cost and behavior",
+        "Runtime, memory use and the effect on outputs."
+      ]
+    ],
+    "take": "The goal is to identify useful conditions and trade-offs for each method.",
+    "note": "두 번째 연구에서는 입력 길이를 늘리며 어텐션의 비용이 어떻게 달라지는지 비교하겠습니다. 표준 softmax attention을 기준으로 삼고, FlashAttention과 간단한 kernel 기반 linear attention을 조사·구현할 계획입니다. FlashAttention은 dense softmax 계산을 유지하면서 계산과 메모리 접근을 재구성하고, 여기서 다룰 linear attention은 유사도 계산 자체를 바꿉니다. 따라서 같은 출력에 대한 수치 일치 여부와 방법 변경에 따른 동작 차이를 구분해서 보겠습니다. 속도와 최대 메모리는 장치, dtype, 입력 크기 등을 고정하고 반복 측정하며, GPU를 확보하고 지원 backend가 실제 사용되는지 확인한 뒤 FlashAttention 성능을 측정하겠습니다. 단순 Python 구현과 최적화된 GPU 커널의 속도 차이를 알고리즘 우열로 단정하지 않겠습니다. 모델의 품질 차이를 주장하려면 별도로 공정한 학습·평가 조건이 필요합니다.",
+    "source": "Dao et al. (2022): https://arxiv.org/abs/2205.14135 · Katharopoulos et al. (2020): https://arxiv.org/abs/2006.16236",
+    "credit": "Planned reading: Dao et al. (2022); Katharopoulos et al. (2020)",
+    "backup": false
+  },
+  {
+    "topic": "WORK PLAN",
+    "title": "The work will move from papers to experiments",
+    "kind": "plan_stages",
+    "visual": "",
+    "rows": [
+      [
+        "Survey the\nmodels",
+        "Choose papers, models\nand public code."
+      ],
+      [
+        "Build small\nexamples",
+        "Implement visual inputs\nand attention methods."
+      ],
+      [
+        "Run controlled\ncomparisons",
+        "Record input size,\ncost and behavior."
+      ],
+      [
+        "Explain the\nfindings",
+        "Publish code, figures\nand limitations."
+      ]
+    ],
+    "take": "Each stage will produce something that can be inspected and reproduced.",
+    "note": "진행 순서는 문헌 조사, 작은 구현, 비교 실험, 결과 정리입니다. 첫 단계에서 모델과 논문의 범위를 정하고, 공개된 사실과 확인되지 않은 내용을 구분하겠습니다. 다음 단계에서는 책에서 배운 PyTorch 구현 방식에 맞춰 작은 예제를 만들겠습니다. 비교 실험 전에 장비, 모델, 데이터와 측정 조건을 정하고 실행 설정과 원자료를 함께 저장하겠습니다. 마지막에는 그림과 코드가 연결되는 설명을 GitHub에 정리하겠습니다. 날짜는 아직 확정하지 않았으므로 여기서는 단계와 각 단계의 산출물을 제시합니다.",
+    "source": "",
+    "credit": "Proposed workflow",
+    "backup": false
+  },
+  {
+    "topic": "EXPECTED OUTCOME AND SCOPE",
+    "title": "The outcome will be a reproducible study",
+    "kind": "plan_outcome",
+    "visual": "",
+    "rows": [
+      [
+        "I will connect the concepts to working code",
+        "The study will explain how a text LLM can receive visual information."
+      ],
+      [
+        "I will document the attention trade-offs",
+        "Controlled comparisons will show the conditions behind each observation."
+      ],
+      [
+        "The initial scope will stay small",
+        "Selected models and small experiments will precede broader evaluation."
+      ],
+      [
+        "The next step is to define the experiment setup",
+        "I will choose the models, data and hardware before benchmarking."
+      ]
+    ],
+    "take": "Planned deliverables: an illustrated explanation, runnable code and recorded experiments.",
+    "note": "이 연구를 통해 얻고 싶은 것은 두 가지입니다. 이미지와 비디오가 LLM으로 들어가는 과정을 실제 코드와 연결해 설명하는 것, 그리고 효율적인 어텐션 방법의 적용 조건과 한계를 재현 가능한 비교로 정리하는 것입니다. 아직 어느 방법이 더 좋다는 결론이나 속도 향상 수치를 약속하는 단계는 아닙니다. 초기에는 선택한 공개 모델과 작은 실험에 집중하고, 더 넓은 데이터나 실제 응용으로의 확장은 결과를 확인한 뒤 진행하겠습니다. 바로 다음 단계는 조사할 모델과 데이터, 사용할 장비를 정해 실험 범위를 구체화하는 것입니다. 최종 산출물은 그림 중심 설명, 실행 가능한 코드, 설정과 원자료를 포함한 실험 기록입니다.",
+    "source": "",
+    "credit": "Expected outcomes · results to be established",
     "backup": false
   }
 ]

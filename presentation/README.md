@@ -44,12 +44,14 @@ python advanced/patchify_real.py presentation/assets/photos/rocket.jpg
 
 **8 · 컨볼루션 실습:** 출력 feature map의 칸을 선택하면 어떤 입력 픽셀과 필터 가중치를 곱하는지 볼 수 있습니다. 커널 크기, stride, 필터를 바꿀 수 있습니다. 6×6 흑백 이미지의 단일 필터 toy 예제이며, PyTorch Conv2d처럼 커널을 뒤집지 않는 cross-correlation입니다. 실제 RGB 입력의 14×14 패치 사영과 달리 padding과 bias는 사용하지 않습니다.
 
-## 9장 연구 소개 버전
+## 7장 연구계획 발표
 
-[`slides/research-introduction.html`](../slides/research-introduction.html)은 기존 39장 발표자료에서 연구 질문, 핵심 구현과 한계 중심으로 별도 구성한 짧은 버전입니다. 기존 발표자료는 그대로 유지합니다. 이미지 패치·컨볼루션·비디오·어텐션 실습과 한국어 발표자 노트도 포함되어 있습니다.
+[`slides/research-introduction.html`](../slides/research-introduction.html)은 **앞으로 무엇을, 왜, 어떻게 연구할지** 소개하는 7장 발표자료입니다. 연구 동기 → 연구 질문 → 멀티모달 입력 조사 계획 → 어텐션 비교 계획 → 진행 단계 → 예상 산출물과 범위로 이어집니다. 슬라이드 본문은 영어이며 한국어 발표자 노트를 포함합니다.
+
+Gemini Flash는 모델 조사 대상으로, FlashAttention과 linear attention은 계산 방법의 연구 대상으로 구분합니다. 실험 수치나 연구 결과를 미리 제시하지 않습니다. 상세한 패치·컨볼루션·어텐션 구현과 상호작용 실습은 기존 39장 자료에서 볼 수 있습니다.
 
 ```bash
 node presentation/build_html.mjs --short
 ```
 
-짧은 버전의 제목, 내용, 발표자 노트는 `presentation/research_intro.json`에서 편집합니다. 슬라이드 4의 tensor 크기는 `advanced/tiny_vlm.py`의 8×8 합성 이미지 모델에 해당합니다. 마지막 장의 정확도는 동일한 합성 분포에서 새로 만든 256개 샘플에 대한 단일 실행이며 실사진 평가가 아닙니다.
+제목, 내용, 발표자 노트는 `presentation/research_intro.json`, 연구계획 전용 도식과 배치는 `presentation/research_plan_scene.mjs`에서 편집합니다. 기존 상세 발표자료의 내용과 배치는 별도로 유지됩니다. 모델·데이터·장비와 구체적인 일정은 연구 범위를 정하는 단계에서 확정합니다.
