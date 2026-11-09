@@ -43,3 +43,13 @@ python advanced/patchify_real.py presentation/assets/photos/rocket.jpg
 모두 브라우저에서 직접 계산하는 작은 교육용 예제입니다. 가중치는 학습된 실제 모델이 아니고, 비디오 프레임은 합성 이미지이며 FlashAttention 화면은 GPU 커널이나 속도 측정이 아닙니다. 숫자 예제와 UI의 소스는 `labs.mjs`, `labs.js`, `labs.css`에 있습니다. 관련 PyTorch 구현은 `advanced/tiny_vlm.py`, `advanced/video_tokens.py`, `advanced/attention_lab.py`에 있습니다.
 
 **8 · 컨볼루션 실습:** 출력 feature map의 칸을 선택하면 어떤 입력 픽셀과 필터 가중치를 곱하는지 볼 수 있습니다. 커널 크기, stride, 필터를 바꿀 수 있습니다. 6×6 흑백 이미지의 단일 필터 toy 예제이며, PyTorch Conv2d처럼 커널을 뒤집지 않는 cross-correlation입니다. 실제 RGB 입력의 14×14 패치 사영과 달리 padding과 bias는 사용하지 않습니다.
+
+## 9장 연구 소개 버전
+
+[`slides/research-introduction.html`](../slides/research-introduction.html)은 기존 39장 발표자료에서 연구 질문, 핵심 구현과 한계 중심으로 별도 구성한 짧은 버전입니다. 기존 발표자료는 그대로 유지합니다. 이미지 패치·컨볼루션·비디오·어텐션 실습과 한국어 발표자 노트도 포함되어 있습니다.
+
+```bash
+node presentation/build_html.mjs --short
+```
+
+짧은 버전의 제목, 내용, 발표자 노트는 `presentation/research_intro.json`에서 편집합니다. 슬라이드 4의 tensor 크기는 `advanced/tiny_vlm.py`의 8×8 합성 이미지 모델에 해당합니다. 마지막 장의 정확도는 동일한 합성 분포에서 새로 만든 256개 샘플에 대한 단일 실행이며 실사진 평가가 아닙니다.

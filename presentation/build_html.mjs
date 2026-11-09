@@ -6,7 +6,9 @@ import {fileURLToPath} from 'node:url';
 import {buildScene} from './scene.mjs';
 import {labs} from './labs.mjs';
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
-const slides=JSON.parse(await fs.readFile(path.join(root,'presentation/slides.json'),'utf8'));
+const short=process.argv.includes('--short');
+if(process.argv.slice(2).some(arg=>arg!=='--short'))throw new Error('Usage: node presentation/build_html.mjs [--short]');
+const slides=JSON.parse(await fs.readFile(path.join(root,short?'presentation/research_intro.json':'presentation/slides.json'),'utf8'));
 
 class Shape {
   constructor(spec){this.spec=spec;this.content={value:'',style:{}};}
@@ -106,5 +108,5 @@ ${demoJs}
 ${labsJs}
 window.addEventListener('resize',fit);document.addEventListener('fullscreenchange',fit);let initial=/^#slide-(\\d+)$/.exec(location.hash);show(initial?Number(initial[1])-1:0);fit();
 </script></body></html>`;
-const output=path.join(root,'slides/multimodal-attention.html');await fs.writeFile(output,html,'utf8');
+const output=path.join(root,short?'slides/research-introduction.html':'slides/multimodal-attention.html');await fs.writeFile(output,html,'utf8');
 console.log(`Built ${built.length} editable HTML slides: ${output} (${Buffer.byteLength(html)} bytes)`);

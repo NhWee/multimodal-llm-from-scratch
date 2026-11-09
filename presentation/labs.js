@@ -11,7 +11,12 @@
  function attentionData(index,causal){const q=keys[index],scores=keys.map((k,i)=>causal&&i>index?-Infinity:dot(q,k)/Math.sqrt(2));const w=softmax(scores);return {q,scores,w,out:dot(w,values)}}
  function update(host){
   const id=host.dataset.lab;
-  if(id==='convolution'){
+  if(id==='pipeline_intro'){
+   const t=+ctl(host,'text_length');
+   set(host,'image_shape','<div class="lab-big">[1, 1, 8, 8] → <strong>[1, 4, 32]</strong></div>');
+   set(host,'vision_shape','<div class="lab-big">[1, 4, 32] → <strong>[1, 4, 48]</strong></div>');
+   set(host,'decoder_shape','<div class="lab-big">4 visual + '+t+' text<br>→ <strong>[1, '+(4+t)+', 48]</strong></div>');
+  }else if(id==='convolution'){
    const img=[[0,0,1,5,6,6],[0,1,1,5,6,6],[1,1,2,6,7,7],[1,2,2,6,7,8],[2,2,3,7,8,8],[2,3,3,7,8,9]];
    const k=+ctl(host,'kernel'),stride=+ctl(host,'stride'),filter=ctl(host,'filter'),n=Math.floor((6-k)/stride)+1;
    const row=Math.min(+(host.dataset.row||0),n-1),col=Math.min(+(host.dataset.col||0),n-1);host.dataset.row=String(row);host.dataset.col=String(col);

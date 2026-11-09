@@ -5,6 +5,11 @@ const value = key => `<div data-output="${key}"></div>`;
 const code = text => `<pre class="lab-code">${text}</pre>`;
 const shell = (id, head, body, foot) => `<div class="lab" data-lab="${id}">${head}<div class="lab-columns">${body}</div><div class="lab-foot">${foot}</div></div>`;
 export const labs = {
+ pipeline_intro: shell('pipeline_intro',controls(select('Text input','text_length',[['2','Question · inference'],['3','Question + answer · training']])),
+  panel('1. Image → patch features',value('image_shape')+code('patches = self.patch(image)\npatches = patches.flatten(2)\npatches = patches.transpose(1, 2)')+'<p>One 8 × 8 synthetic grayscale image.</p>')+
+  panel('2. Encoder → projector',value('vision_shape')+code('encoded = self.encoder(patches + self.pos)\nvisual = self.projector(encoded)')+'<p>Contextualize patches, then match GPT width.</p>')+
+  panel('3. GPT input sequence',value('decoder_shape')+code('text = self.tok(text_ids)\nx = torch.cat([visual, text], dim=1)')+'<p>Visual positions precede text positions.</p>'),
+  'Shapes are from the trainable tiny_vlm.py example; its vision encoder is not pretrained.'),
  convolution: shell('convolution',controls(select('Kernel size','kernel',[['2','2 × 2'],['3','3 × 3']])+select('Stride','stride',[['2','2 pixels'],['1','1 pixel']])+select('Filter','filter',[['edge','Vertical edge'],['mean','Average']])),
   panel('1. Input image · 6 × 6',value('image')+'<p>Highlighted pixels feed the selected output.</p>')+
   panel('2. Shared filter',value('kernel')+value('formula')+code('y = F.conv2d(image, weight,\n             stride=stride)'))+
