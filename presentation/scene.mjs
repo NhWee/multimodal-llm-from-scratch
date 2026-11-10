@@ -195,7 +195,7 @@ async function diagram(s,id){
    rect(s,65,224+j*200/24,200,.7,C.white);
   }
   rect(s,65+10*200/24,224+8*200/24,200/24,200/24,'none',C.teal,3);
-  text(s,'24 × 24 patch grid',65,432,244,35,20,C.body);
+  text(s,'336 × 336 px image\n24 × 24 = 576 patches',65,429,265,64,20,C.body);
   arr(s,282,301);
   for(const [x,y,fill] of [[376,237,blue],[358,255,green],[340,273,red]]){
    rect(s,x,y,108,108,fill,C.line,1);
@@ -204,13 +204,13 @@ async function diagram(s,id){
   text(s,'G',467,257,32,34,20,C.navy,true);
   text(s,'R',346,280,40,34,23,C.navy,true);
   text(s,'14 × 14',347,329,94,36,20,C.navy,true,font,'center');
-  text(s,'3 channels × 196',332,410,210,48,21,C.body);
+  text(s,'14 × 14 = 196 px\nper color channel',332,404,210,72,20,C.body);
   arr(s,499,301);
   for(let j=0;j<3;j++){
    rect(s,551+j*91,285,88,54,[red,green,blue][j],C.line,1);
    text(s,['R: 196','G: 196','B: 196'][j],552+j*91,292,86,40,18,C.navy,true,font,'center');
   }
-  text(s,'588 raw pixel values',548,363,295,54,23,C.navy,true);
+  text(s,'3 × 196 = 588 values',548,363,295,54,23,C.navy,true);
   text(s,'channel → row → column',548,417,300,38,19,C.body);
   arr(s,850,301);
   const matrixX=961,matrixW=245;
