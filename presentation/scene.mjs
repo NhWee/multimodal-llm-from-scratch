@@ -16,7 +16,7 @@ async function diagram(s,id){
  switch(id){
  case 'shared_patch_filters': {
   text(s,'Pixel values',65,170,310,43,27,C.navy,true);
-  text(s,'Two measurements',465,170,400,43,27,C.navy,true);
+  text(s,'Two example filters',465,170,400,43,27,C.navy,true);
   text(s,'Feature vectors',920,170,295,43,27,C.navy,true);
   const grid=(values,x,y,fill)=>values.forEach((v,i)=>block(s,String(v),x+(i%2)*48,y+Math.floor(i/2)*48,44,44,fill,21));
   text(s,'A',65,252,40,43,23,C.navy,true);grid([1,3,0,4],118,242,C.blue);
@@ -33,30 +33,34 @@ async function diagram(s,id){
   text(s,'A',920,268,38,43,23,C.navy,true);block(s,'8',968,260,95,58,C.blue,25);block(s,'6',1072,260,95,58,C.mid,25);
   text(s,'B',920,411,38,43,23,C.navy,true);block(s,'20',968,403,95,58,C.light,25);block(s,'0',1072,403,95,58,C.mid,25);
   text(s,'Uniform patch → no left/right difference',904,476,305,68,21,C.body,false,font,'center');
+  text(s,'Example weights; actual filters are learned.',440,514,445,36,19,C.muted);
   break;
  }
  case 'conv_tensor_flow': {
-  text(s,'RGB image',65,170,225,43,26,C.navy,true);
-  text(s,'32 trainable filters',348,170,290,43,26,C.navy,true);
-  text(s,'Feature maps',705,170,235,43,26,C.navy,true);
-  text(s,'Patch sequence',1000,170,215,43,25,C.navy,true);
-  await pic(s,'photos/astronaut.png',65,235,150,150);
-  rect(s,65+50,235+56,150/24,150/24,'none',C.teal,3);arr(s,255,282);
-  for(let j=2;j>=0;j--){rect(s,377+j*18,248-j*13,106,106,j===0?C.mid:C.light,C.line,1);}
-  text(s,'3 × 14 × 14 per filter',330,365,300,45,22,C.body,false,font,'center');arr(s,624,282);
-  for(let j=2;j>=0;j--){const x=711+j*15,y=247-j*12;rect(s,x,y,129,129,j===0?C.mid:C.light,C.line,1);if(j===0)for(let k=1;k<6;k++){rect(s,x+k*129/6,y,.7,129,C.white);rect(s,x,y+k*129/6,129,.7,C.white);}}
-  arr(s,912,282);
-  for(let r=0;r<5;r++)for(let c=0;c<12;c++)rect(s,1008+c*15,240+r*27,13,23,r%2?C.light:C.mid);
-  text(s,'⋮',1080,369,45,43,28,C.muted,false,font,'center');
-  text(s,'[1, 3, 336, 336]',58,414,255,43,21,C.navy,true,mono);
-  text(s,'kernel = stride = 14',328,414,315,43,21,C.navy,true,mono);
-  text(s,'[1, 32, 24, 24]',675,414,290,43,21,C.navy,true,mono);
-  text(s,'[1, 576, 32]',983,414,232,43,21,C.navy,true,mono);
-  text(s,'batch · channels · height · width',58,449,275,27,17,C.muted);
-  text(s,'batch · features · rows · cols',675,449,300,27,17,C.muted);
-  text(s,'batch · patches · features',983,449,232,27,17,C.muted);
-  rect(s,61,478,1155,74,C.light);
-  text(s,'patch = nn.Conv2d(3, 32, kernel_size=14, stride=14)\nx = patch(pixels).flatten(2).transpose(1, 2)',76,481,1120,67,22,C.navy,false,mono);
+  text(s,'RGB image',65,165,235,43,26,C.navy,true);
+  text(s,'Conv2d',365,165,245,43,26,C.navy,true);
+  text(s,'flatten(2)',673,165,245,43,25,C.navy,true,mono);
+  text(s,'transpose(1,2)',980,165,235,43,23,C.navy,true,mono);
+  await pic(s,'photos/astronaut.png',65,225,158,158);
+  rect(s,65+53,225+59,158/24,158/24,'none',C.teal,3);arr(s,274,281);
+  for(let j=2;j>=0;j--){const x=370+j*14,y=241-j*12;rect(s,x,y,134,134,j===0?C.mid:C.light,C.line,1);if(j===0)for(let k=1;k<6;k++){rect(s,x+k*134/6,y,.7,134,C.white);rect(s,x,y+k*134/6,134,.7,C.white);}}
+  arr(s,588,281);
+  for(let r=0;r<3;r++)for(let c=0;c<8;c++)rect(s,678+c*25,248+r*37,22,32,[C.blue,C.mid,C.gray][r]);
+  arr(s,902,281);
+  for(let r=0;r<8;r++)for(let c=0;c<3;c++)rect(s,1014+c*46,222+r*21,41,18,[C.blue,C.mid,C.gray][c]);
+  text(s,'32 filters → 32 maps',358,383,260,34,20,C.body);
+  text(s,'24 × 24 → N = 576',667,383,260,34,20,C.body);
+  text(s,'One row per patch',980,396,235,32,20,C.body);
+  text(s,'[1, 3, 336, 336]',58,422,270,34,21,C.navy,true,mono);
+  text(s,'[1, 32, 24, 24]',358,422,270,34,21,C.navy,true,mono);
+  text(s,'[1, 32, 576]',667,422,250,34,21,C.navy,true,mono);
+  text(s,'[1, 576, 32]',980,422,235,34,21,C.navy,true,mono);
+  text(s,'[B, Ch, H, W]',58,454,270,29,20,C.muted,false,mono);
+  text(s,'[B, D, H/P, W/P]',358,454,270,29,20,C.muted,false,mono);
+  text(s,'[B, D, N]',667,454,250,29,20,C.muted,false,mono);
+  text(s,'[B, N, D]',980,454,235,29,20,C.muted,false,mono);
+  rect(s,61,495,1155,59,C.light);
+  text(s,'patch = nn.Conv2d(3, 32, kernel_size=14, stride=14)\nx = patch(pixels).flatten(2).transpose(1, 2)',76,495,1120,58,20,C.navy,false,mono);
   break;
  }
  case 'vit_spatial_attention': {
