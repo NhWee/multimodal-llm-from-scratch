@@ -14,6 +14,68 @@ function tag(s,t,x,y,w=240){text(s,t,x,y,w,28,15,C.muted,true)}
 async function pic(s,file,x,y,w,h,fit='contain'){let b=await fs.readFile(path.join(root,'presentation/assets',file));s.images.add({blob:new Uint8Array(b),contentType:/\.jpe?g$/i.test(file)?'image/jpeg':'image/png',position:{left:x,top:y,width:w,height:h},fit,alt:file})}
 async function diagram(s,id){
  switch(id){
+ case 'shared_patch_filters': {
+  text(s,'Two local patches',65,170,310,43,27,C.navy,true);
+  text(s,'The same two filters',465,170,400,43,27,C.navy,true);
+  text(s,'One vector per patch',920,170,295,43,27,C.navy,true);
+  const grid=(values,x,y,fill)=>values.forEach((v,i)=>block(s,String(v),x+(i%2)*48,y+Math.floor(i/2)*48,44,44,fill,21));
+  text(s,'A',65,238,40,43,23,C.navy,true);grid([1,3,0,4],118,228,C.blue);
+  text(s,'B',65,390,40,43,23,C.navy,true);grid([5,5,5,5],118,380,C.light);
+  arr(s,310,313);
+  text(s,'Filter 1',465,222,155,35,22,C.navy,true);grid([1,1,1,1],477,268,C.light);
+  text(s,'Filter 2',665,222,155,35,22,C.navy,true);grid([-1,1,-1,1],677,268,C.mid);
+  text(s,'Multiply pixels by weights, then sum',425,383,440,70,23,C.body,false,font,'center');
+  arr(s,866,313);
+  text(s,'A',920,240,38,43,23,C.navy,true);block(s,'8',968,232,95,58,C.blue,25);block(s,'6',1072,232,95,58,C.mid,25);
+  text(s,'B',920,392,38,43,23,C.navy,true);block(s,'20',968,384,95,58,C.light,25);block(s,'0',1072,384,95,58,C.mid,25);
+  text(s,'Two filters → two features',904,466,305,62,22,C.body,false,font,'center');
+  text(s,'Patch-sized kernel + equal stride = shared linear projection',65,502,800,46,24,C.navy,true);
+  break;
+ }
+ case 'conv_tensor_flow': {
+  text(s,'RGB image',65,170,225,43,26,C.navy,true);
+  text(s,'32 trainable filters',348,170,290,43,26,C.navy,true);
+  text(s,'Feature maps',705,170,235,43,26,C.navy,true);
+  text(s,'Patch sequence',1000,170,215,43,25,C.navy,true);
+  await pic(s,'photos/astronaut.png',65,235,150,150);
+  rect(s,65+50,235+56,150/24,150/24,'none',C.teal,3);arr(s,255,282);
+  for(let j=2;j>=0;j--){rect(s,377+j*18,248-j*13,106,106,j===0?C.mid:C.light,C.line,1);}
+  text(s,'3 × 14 × 14 per filter',330,365,300,45,22,C.body,false,font,'center');arr(s,624,282);
+  for(let j=2;j>=0;j--){const x=711+j*15,y=247-j*12;rect(s,x,y,129,129,j===0?C.mid:C.light,C.line,1);if(j===0)for(let k=1;k<6;k++){rect(s,x+k*129/6,y,.7,129,C.white);rect(s,x,y+k*129/6,129,.7,C.white);}}
+  arr(s,912,282);
+  for(let r=0;r<5;r++)for(let c=0;c<12;c++)rect(s,1008+c*15,240+r*27,13,23,r%2?C.light:C.mid);
+  text(s,'⋮',1080,369,45,43,28,C.muted,false,font,'center');
+  text(s,'[1, 3, 336, 336]',58,414,255,43,21,C.navy,true,mono);
+  text(s,'kernel = stride = 14',328,414,315,43,21,C.navy,true,mono);
+  text(s,'[1, 32, 24, 24]',675,414,290,43,21,C.navy,true,mono);
+  text(s,'[1, 576, 32]',983,414,232,43,21,C.navy,true,mono);
+  rect(s,61,478,1155,74,C.light);
+  text(s,'patch = nn.Conv2d(3, 32, kernel_size=14, stride=14)\nx = patch(pixels).flatten(2).transpose(1, 2)',76,481,1120,67,22,C.navy,false,mono);
+  break;
+ }
+ case 'vit_spatial_attention': {
+  text(s,'Spatial patches',65,170,300,43,27,C.navy,true);
+  text(s,'Patch + position',420,170,360,43,27,C.navy,true);
+  text(s,'Global self-attention',875,170,340,43,27,C.navy,true);
+  await pic(s,'photos/astronaut.png',65,234,220,220);
+  rect(s,175,234,2,220,C.white);rect(s,65,344,220,2,C.white);
+  for(let i=0;i<4;i++)block(s,'P'+(i+1),75+(i%2)*110,244+Math.floor(i/2)*110,45,35,C.bg,18);
+  arr(s,330,319);
+  for(let i=0;i<4;i++){
+   const y=232+i*53;block(s,'P'+(i+1),420,y,95,43,C.blue,22);
+   text(s,'+',528,y,38,43,25,C.navy,true,font,'center');block(s,'E'+(i+1),579,y,95,43,C.mid,22);
+  }
+  text(s,'Learned position per patch',410,456,390,45,22,C.body);
+  arr(s,777,319);
+  for(let i=0;i<4;i++){
+   text(s,'P'+(i+1),903+i*64,219,58,30,17,C.muted,true,font,'center');
+   text(s,'P'+(i+1),848,259+i*43,48,35,17,C.muted,true,font,'center');
+   for(let j=0;j<4;j++)rect(s,906+j*64,260+i*43,54,35,i===0?C.teal:C.light,C.line,1);
+  }
+  text(s,'P1 can read P1, P2, P3 and P4',846,454,367,51,21,C.body);
+  text(s,'ViT: all patches visible     GPT: causal visibility',65,514,1140,39,24,C.navy,true);
+  break;
+ }
  case 'resolution_coverage': {
   text(s,'LLaVA 1.5 · fixed square',65,171,545,43,27,C.navy,true);
   text(s,'Qwen2-VL · dynamic resolution',670,171,545,43,27,C.navy,true);

@@ -30,7 +30,7 @@
     "kind": "patch_demo",
     "visual": "",
     "rows": [],
-    "take": "Choose an image, change the preprocessing, and click a patch",
+    "take": "Preprocessing sets image coverage; patch size sets the grid.",
     "note": "실제 사진을 가로, 정사각형, 세로 중 선택하고 직접 이미지를 올릴 수도 있습니다. 가운데 사진의 패치를 클릭하거나 키보드 방향키로 움직여 보세요. 노란 테두리는 실제 모델의 표시가 아니라 교육용 시각화입니다. 중심 자르기는 짧은 변을 목표 크기로 조정한 뒤 가운데를 정사각형으로 자르며 어두운 주변은 버려집니다. 비율 유지 방식은 긴 변을 목표 크기로 조정하고 오른쪽과 아래에 회색을 채워 패치 크기의 배수로 맞춘 교육용 예시입니다. 모델마다 실제 리사이즈, 정규화, 패딩, 패치 병합이 다르며 이 예시는 Qwen2-VL의 정확한 전처리 구현이 아닙니다. 로컬 파일은 이 브라우저 안에서만 읽으며 서버에 전송하지 않습니다.",
     "source": "LLaVA processor: https://huggingface.co/llava-hf/llava-1.5-7b-hf/blob/main/preprocessor_config.json · Image credits: presentation/assets/photos/README.md",
     "backup": false,
@@ -42,7 +42,7 @@
     "kind": "wide_diagram",
     "visual": "rgb_patch_tensor",
     "rows": [],
-    "take": "Each row is one patch; each column is one raw pixel component.",
+    "take": "Split the image → flatten each RGB patch → stack the vectors.",
     "note": "사진을 336×336 RGB 입력으로 처리한 예시입니다. 가로와 세로를 각각 14픽셀씩 나누면 24×24=576개 패치가 됩니다. 선택한 패치에는 R, G, B 세 채널이 있고 각 채널은 14×14=196개 값을 가집니다. 세 채널을 펼치면 패치 한 개당 588개 픽셀 성분이 됩니다. 이 과정을 모든 패치에 반복하면 [B,576,588] 텐서가 됩니다. 그림에서 행 P1과 P2, P576 사이에는 생략한 패치들이 있습니다. 색 띠는 성분의 그룹을 보여 주며 실제 픽셀값을 표시하지 않습니다. F.unfold는 [B,C×14×14,L]을 만들고 transpose가 [B,L,C×14×14]로 축을 바꿉니다. 패치 안 성분은 채널, 행, 열 순서입니다. 이것은 아직 학습된 의미 임베딩이 아니라 raw pixel tensor이며 다음 Conv2d 사영으로 이어집니다. 사진 격자는 개념도이고 336×336 입력의 픽셀 정규화는 해당 processor를 따라야 합니다. NASA 사진의 출처는 presentation/assets/photos/README.md입니다.",
     "source": "advanced/patchify_real.py · https://docs.pytorch.org/docs/stable/generated/torch.nn.Unfold.html",
     "backup": false,
@@ -50,38 +50,25 @@
   },
   {
     "topic": "PATCH PROJECTION",
-    "title": "Convolution reads the same local window",
-    "kind": "lab",
-    "visual": "convolution",
+    "title": "Convolution shares one projection across patches",
+    "kind": "wide_diagram",
+    "visual": "shared_patch_filters",
     "rows": [],
-    "take": "A 336 × 336 image and a 14 × 14 kernel produce 24 × 24 patches at stride 14",
-    "note": "출력 feature map의 숫자를 클릭하면 입력에서 어떤 영역을 읽는지와 사용하는 필터가 함께 강조됩니다. 커널 크기와 stride를 조절하면 출력 크기와 입력이 겹치는지 확인할 수 있습니다. 6×6 회색조 toy 입력에 단일 2×2 또는 3×3 필터 하나를 적용하고 padding과 bias를 제외했습니다. 각 값은 같은 위치의 픽셀과 가중치의 곱을 더한 값입니다. PyTorch Conv2d는 커널을 뒤집지 않는 cross-correlation을 계산합니다. 실제 예제에서는 RGB 3채널을 합산하며 D개 필터로 각 위치에 D개 특징을 만듭니다. 336×336 이미지, 14×14 커널과 stride 14에서는 공간 크기가 24×24로 [1,D,24,24]이며 이를 [1,576,D]로 바꿉니다.\n\nConv2d의 각 필터는 하나의 패치를 받아 한 성분을 출력합니다. 서로 다른 필터 D개는 패치별 D차원 벡터를 만듭니다. 커널과 스트라이드가 패치 크기와 같을 때 겹치지 않는 패치마다 동일한 선형 변환을 적용합니다. 구현 파일은 동일한 가중치와 bias를 사용한 unfold+linear와 convolution의 출력이 torch.testing.assert_close를 통과하는지 실제로 검증합니다. 랜덤 가중치는 의미를 학습하지 않았습니다.",
-    "source": "advanced/patchify_real.py · https://docs.pytorch.org/docs/stable/generated/torch.nn.Unfold.html",
+    "take": "One filter gives one feature; shared filters give every patch the same feature space.",
+    "note": "왜 패치 임베딩을 Conv2d로 구현하는지 설명하는 장입니다. 핵심은 locality와 weight sharing입니다. 작은 영역의 픽셀을 하나의 벡터로 압축하되, 위치마다 다른 행렬을 만들지 않고 같은 필터 집합을 반복 적용합니다. 그래서 모든 패치가 같은 특징 좌표계에 놓입니다.\n\n숫자는 학습 결과가 아닌 계산을 확인하는 고정된 회색조 예시입니다. 패치 A는 [[1,3],[0,4]], B는 [[5,5],[5,5]]입니다. 필터 1은 [[1,1],[1,1]], 필터 2는 [[-1,1],[-1,1]]이며 bias는 0입니다. 같은 위치끼리 곱해 더하면 A는 [8,6], B는 [20,0]이 됩니다. 두 번째 필터는 좌우 차이에 반응하는 예시일 뿐 실제 학습 필터가 모두 edge detector라는 뜻은 아닙니다. PyTorch Conv2d는 필터를 뒤집지 않는 cross-correlation입니다.\n\nkernel_size와 stride가 패치 크기와 같고 padding=0, dilation=1, groups=1이면 겹치지 않는 패치마다 같은 Linear를 적용하는 연산과 같습니다. 실제 RGB에서는 필터 하나가 세 채널을 모두 합산하며 D개의 필터가 D차원 벡터를 만듭니다. Conv2d가 필수인 것은 아니고 unfold + Linear로도 같은 연산을 구현할 수 있습니다. CNN의 깊은 계층이나 pooling을 여기서 추가하는 것은 아닙니다.",
+    "source": "advanced/patchify_real.py · https://docs.pytorch.org/docs/stable/generated/torch.nn.Conv2d.html",
     "backup": false,
-    "credit": "Convolution demo · untrained filters"
+    "credit": "Two fixed toy filters · grayscale · no bias"
   },
   {
     "topic": "PYTORCH IMPLEMENTATION",
-    "title": "Conv2d creates a vector at every patch",
-    "kind": "code",
-    "visual": "patch = nn.Conv2d(\n    3, 32, kernel_size=14, stride=14\n)\nx = patch(pixels)   # [1,32,24,24]\nx = x.flatten(2).transpose(1, 2)\n# x: [1,576,32]",
-    "rows": [
-      [
-        "RGB input",
-        "pixels: [1, 3, 336, 336]"
-      ],
-      [
-        "Many filters",
-        "32 output channels give 32 features per patch."
-      ],
-      [
-        "Same operation",
-        "unfold + linear uses the same weights and bias."
-      ]
-    ],
-    "take": "Flatten the spatial axes; keep the feature width.",
-    "note": "앞에서 추출한 14×14 RGB 패치 한 개는 588개 픽셀 성분입니다. Conv2d는 각 패치의 성분을 같은 필터 집합으로 사영합니다. 출력 채널 32개가 위치마다 32차원 벡터를 만듭니다. 336/14=24이므로 convolution 출력은 [1,32,24,24], flatten과 transpose 뒤에는 [1,576,32]입니다. 이 32는 shape를 보기 위한 교육용 폭이며 LLaVA의 vision hidden size가 아닙니다. advanced/patchify_real.py는 같은 가중치·bias를 이용한 unfold+linear와 Conv2d의 수치 일치를 확인합니다. 실제 CLIP의 픽셀 정규화와 사전학습 의미를 재현하는 코드는 아닙니다.",
-    "source": "advanced/patchify_real.py · https://docs.pytorch.org/docs/stable/generated/torch.nn.Unfold.html",
+    "title": "Conv2d maps pixels to a patch sequence",
+    "kind": "wide_diagram",
+    "visual": "conv_tensor_flow",
+    "rows": [],
+    "take": "Each patch becomes a 32-feature vector; 24 × 24 positions become 576 tokens.",
+    "note": "앞에서 추출한 14×14 RGB 패치 한 개는 588개 픽셀 성분입니다. Conv2d는 각 패치의 성분을 같은 필터 집합으로 사영합니다. 출력 채널 32개가 위치마다 32차원 벡터를 만듭니다. 336/14=24이므로 convolution 출력은 [1,32,24,24], flatten과 transpose 뒤에는 [1,576,32]입니다. 이 32는 shape를 보기 위한 교육용 폭이며 LLaVA의 vision hidden size가 아닙니다. advanced/patchify_real.py는 같은 가중치·bias를 이용한 unfold+linear와 Conv2d의 수치 일치를 확인합니다. 실제 CLIP의 픽셀 정규화와 사전학습 의미를 재현하는 코드는 아닙니다.\n\n그림은 코드의 shape 변화와 일대일로 대응합니다. 필터 32개는 각각 RGB 전체와 14×14 영역을 읽습니다. 출력 [B,D,H/P,W/P]에서 공간 축만 flatten하여 576개 위치로 묶고 transpose로 특징 축을 맨 뒤로 보냅니다. 따라서 픽셀을 펼치는 앞 장과 달리 이 장의 각 행은 학습 가능한 사영으로 얻은 특징 벡터입니다. 필터와 feature map은 일부만 그린 개념도이며 수치 활성값을 표시하지 않습니다. 사진 출처: presentation/assets/photos/README.md.",
+    "source": "advanced/patchify_real.py · https://docs.pytorch.org/docs/stable/generated/torch.nn.Unfold.html · https://docs.pytorch.org/docs/stable/generated/torch.nn.Conv2d.html · Image credits: presentation/assets/photos/README.md",
     "credit": "RGB shape inspection · randomly initialized projection",
     "backup": false
   },
@@ -99,15 +86,15 @@
   },
   {
     "topic": "VISION ENCODER",
-    "title": "Vision attention adds context",
-    "kind": "lab",
-    "visual": "vision",
+    "title": "ViT uses patch positions and global attention",
+    "kind": "wide_diagram",
+    "visual": "vit_spatial_attention",
     "rows": [],
-    "take": "Each output feature combines information from multiple image patches",
-    "note": "패치를 고르면 하나의 query에 대한 네 key의 유사도, softmax 가중치와 weighted sum이 바뀝니다. 입력 숫자는 학습된 특징이 아닌 고정된 toy 값입니다. 이 예제는 양방향 self-attention이므로 선택한 위치와 관계없이 네 패치를 모두 참조합니다. 여러 차원과 여러 head, 잔차 연결 등은 생략했습니다.\n\nvision encoder는 입력 이미지 또는 패치에서 시각 특징을 만드는 네트워크입니다. toy 모델은 학습 가능한 위치 임베딩을 더하고 양방향 TransformerEncoder 하나를 통과합니다. 이 예제의 인코더는 랜덤 초기화되며 CLIP 같은 사전학습 인코더가 아닙니다.",
-    "source": "advanced/tiny_vlm.py · https://arxiv.org/abs/2010.11929",
+    "take": "Position embeddings locate patches; attention connects distant image regions.",
+    "note": "vision attention만을 위한 별도의 QKV 계산식이 있는 것은 아닙니다. 표준 ViT는 텍스트 Transformer와 같은 multi-head self-attention을 사용하되 입력을 이미지 패치 임베딩으로 바꾸고 위치 정보를 더합니다. 이 장은 표준 ViT encoder를 기준으로 설명하며 모든 vision architecture가 같은 전역 attention을 쓰는 것은 아닙니다.\n\n왼쪽은 설명을 위한 2×2 패치입니다. 행 우선 순서 P1,P2,P3,P4를 정하고 각각에 학습 가능한 위치 벡터 E1,E2,E3,E4를 더합니다. 원래 ViT는 1차원 학습 위치 임베딩을 사용합니다. 2차원 좌표 자체를 두 축의 벡터로 넣는다고 설명하지 않습니다. 위치 정보가 없으면 self-attention 자체는 패치의 원래 공간 배치를 구별하지 못합니다.\n\n오른쪽은 attention weight 수치가 아니라 참조 허용 관계를 그린 행렬입니다. 행은 query, 열은 key이며 P1 행을 청록색으로 강조했습니다. 표준 ViT encoder에는 causal mask가 없으므로 P1도 P4를 참조할 수 있습니다. 이를 통해 멀리 떨어진 영역의 정보를 결합합니다. GPT의 causal decoder는 미래 텍스트 위치를 볼 수 없다는 점과 비교합니다. 양방향 attention은 vision에만 고유한 연산은 아니며 BERT 같은 text encoder도 사용합니다. CLS token, residual, LayerNorm, MLP와 여러 head는 그림에서 생략했습니다.\n\nSwin 등은 window attention을 사용하고 모델에 따라 상대 위치 bias나 RoPE를 쓰므로 이 그림을 모든 vision encoder의 구조로 일반화하지 않습니다. tiny_vlm.py는 위치 임베딩과 양방향 TransformerEncoder를 사용하지만 사전학습 CLIP이 아닌 작은 학습 예제입니다. 사진 출처: presentation/assets/photos/README.md.",
+    "source": "https://arxiv.org/html/2010.11929v2#S3.SS1 · advanced/tiny_vlm.py · Image credits: presentation/assets/photos/README.md",
     "backup": false,
-    "credit": "Bidirectional attention demo · fixed toy features"
+    "credit": "Standard ViT encoder · visibility diagram, not attention weights"
   },
   {
     "topic": "VISION–LANGUAGE CONNECTION",
