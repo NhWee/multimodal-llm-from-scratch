@@ -88,27 +88,14 @@
   {
     "topic": "MODEL PREPROCESSING",
     "title": "Resolution sets the patch budget",
-    "kind": "diagram",
-    "visual": "resolution_compare",
-    "rows": [
-      [
-        "LLaVA 1.5 example",
-        "336 × 336 center crop; patch size 14."
-      ],
-      [
-        "Qwen2-VL example",
-        "Dynamic resolution changes visual token count."
-      ],
-      [
-        "Model-dependent details",
-        "Merging and pooling can change the final count."
-      ]
-    ],
-    "take": "Preprocessing changes both coverage and sequence length.",
-    "note": "공개된 llava-hf/llava-1.5-7b-hf 설정에서 CLIP 전처리기는 짧은 변 336 리사이즈 후 336 정사각 중심 자르기, vision 설정은 패치 크기 14를 사용합니다. 따라서 patch grid는 24×24입니다. 비전 인코더의 추가 CLS 토큰, 특징 선택과 LLM에 전달되는 시각 특징 수를 혼동하지 않도록 합니다. Qwen2-VL은 다양한 종횡비와 동적 해상도를 지원하며 시각 토큰 수가 달라집니다. 하지만 데모의 패딩은 Qwen2-VL 공식 구현이 아니며 실제 토큰 병합과 픽셀 제한은 해당 모델의 processor를 확인해야 합니다.",
-    "source": "https://huggingface.co/llava-hf/llava-1.5-7b-hf/blob/main/preprocessor_config.json · https://huggingface.co/llava-hf/llava-1.5-7b-hf/blob/main/config.json · https://qwenlm.github.io/blog/qwen2-vl/",
+    "kind": "wide_diagram",
+    "visual": "resolution_coverage",
+    "rows": [],
+    "take": "Counts shown before token merging; input shape changes the patch budget.",
+    "note": "같은 가로 사진을 두 가지 입력 경로로 비교합니다. 왼쪽은 LLaVA 1.5의 336×336 center crop 예시입니다. 원본 사진의 가운데 정사각 영역만 남으므로 양쪽 가장자리가 빠지고, 14×14 패치로 나누면 24×24=576개 공간 패치가 됩니다. 오른쪽은 종횡비를 유지한 336×504 입력의 예시로 24×36=864개 공간 패치가 생깁니다. 336×504는 설명을 위해 선택한 크기이며 Qwen2-VL이 모든 이미지를 이 크기로 바꾼다는 뜻은 아닙니다. 두 수치는 ViT 입력의 공간 패치 수이며 Qwen2-VL의 시간 패치, 공간 병합, 특수 토큰을 포함한 최종 LLM 입력 토큰 수가 아닙니다. 실제 processor는 픽셀 한계와 배수 조건에 맞추어 크기를 정합니다. 사진은 SpaceX DSCOVR 발사 사진으로 출처는 presentation/assets/photos/README.md입니다.",
+    "source": "https://huggingface.co/llava-hf/llava-1.5-7b-hf/blob/main/preprocessor_config.json · https://huggingface.co/llava-hf/llava-1.5-7b-hf/blob/main/config.json · https://qwenlm.github.io/blog/qwen2-vl/ · Photo: presentation/assets/photos/README.md",
     "backup": false,
-    "credit": "LLaVA 1.5 settings; Qwen2-VL dynamic resolution"
+    "credit": "LLaVA 1.5 fixed crop; Qwen2-VL dynamic resolution · Photo: SpaceX"
   },
   {
     "topic": "VISION ENCODER",
@@ -125,59 +112,50 @@
   {
     "topic": "VISION–LANGUAGE CONNECTION",
     "title": "Projector: vision width → GPT width",
-    "kind": "diagram",
-    "visual": "projector",
-    "rows": [
-      [
-        "Projector",
-        "A learnable mapping between the vision and language widths."
-      ],
-      [
-        "Alignment",
-        "Training teaches the connected model to use visual features."
-      ]
-    ],
-    "take": "Matching width enables the connection; training supplies alignment.",
-    "note": "projector는 vision 특징 폭을 언어 모델이 받는 폭으로 바꾸는 학습 가능한 함수입니다. 예제는 32→48→48 MLP입니다. 같은 차원이라고 자동으로 의미가 정렬되는 것은 아니며 적절한 이미지·텍스트 학습이 필요합니다. LLaVA류의 연결을 축약한 구조입니다.",
+    "kind": "wide_diagram",
+    "visual": "projector_rows",
+    "rows": [],
+    "take": "The number of visual tokens stays 4; only the feature width changes.",
+    "note": "이 장의 핵심은 projector가 벡터 개수를 늘리는 것이 아니라 각 벡터의 feature width를 바꾼다는 점입니다. 왼쪽 네 행은 서로 다른 네 패치의 32차원 특징이고 오른쪽은 같은 네 위치의 48차원 특징입니다. 막대의 칸은 feature component의 수를 나타내며 실제 계산된 값이나 학습 결과를 표시하지 않습니다. 가운데 MLP는 모든 위치에 같은 가중치로 적용됩니다. advanced/tiny_vlm.py의 Linear(32,48), GELU, Linear(48,48)과 대응합니다. GPT의 입력 폭이 48이므로 이 연결이 필요하며 의미 정렬은 이미지와 텍스트를 함께 학습해야 얻어집니다. 이 폭은 작은 합성 모델의 예시이고 LLaVA의 실제 hidden size가 아닙니다.",
     "source": "https://arxiv.org/abs/2304.08485",
     "backup": false,
     "credit": "advanced/tiny_vlm.py · toy widths 32 → 48"
   },
   {
     "topic": "GPT INPUT",
-    "title": "Visual and text embeddings share one sequence",
-    "kind": "lab",
-    "visual": "sequence",
+    "title": "Give GPT the image and the question",
+    "kind": "wide_diagram",
+    "visual": "image_question_sequence",
     "rows": [],
-    "take": "Concatenation increases the number of positions, not vector width",
-    "note": "시각 벡터 수를 2, 4, 6으로 바꾸면 concat 결과의 sequence 길이가 달라지는 모습을 봅니다. 4개가 실제 tiny_vlm.py 예제이며 2개와 6개는 shape를 설명하는 가상 예시입니다. 이 세 가지를 같은 모델에서 동적으로 지원한다는 뜻은 아닙니다. 모델의 시퀀스 길이와 위치 임베딩 설정에 따라 제약이 있습니다.\n\n이미지 특징 네 개와 BOS, QUESTION, ANSWER 임베딩 세 개를 길이 축에서 연결해 [B,7,48]을 만듭니다. 텍스트 토큰의 인과 어텐션은 앞의 시각 prefix를 볼 수 있습니다. 이는 대표적인 한 설계이고 모든 VLM이 이 방식만 쓰는 것은 아닙니다.",
+    "take": "GPT reads the image prefix while predicting the answer to the question.",
+    "note": "이 장은 추론할 때 실제로 GPT에 무엇을 넣는가를 보여 줍니다. 이미지에서 만든 네 시각 임베딩을 먼저 두고, 뒤에 BOS와 질문 임베딩을 붙입니다. 작은 예제는 질문 전체를 QUESTION이라는 하나의 전용 토큰으로 표현하므로 텍스트 위치가 두 개입니다. 실제 자연어 질문이 항상 두 토큰이라는 뜻은 아닙니다. 추론에서는 정답 토큰을 아직 주지 않습니다. 여섯 벡터는 모두 폭이 48이고 concat은 길이 축에서 수행합니다. 실제 입력 shape는 [B,6,48]입니다. decoder가 질문 뒤의 다음 토큰을 예측할 때 앞의 이미지 특징을 볼 수 있습니다. 이후 답변을 생성하는 내용으로 이어지며, 다음 장은 정답이 있는 학습 입력을 보여 줍니다.",
     "source": "advanced/tiny_vlm.py · https://arxiv.org/abs/2304.08485",
     "backup": false,
-    "credit": "advanced/tiny_vlm.py · concatenate along the sequence axis"
+    "credit": "Inference: 4 visual positions + BOS + QUESTION · toy vocabulary"
   },
   {
     "topic": "LEARNING THE CONNECTION",
-    "title": "Visual context and the training target",
-    "kind": "lab",
-    "visual": "loss",
+    "title": "Train the answer after the question",
+    "kind": "wide_diagram",
+    "visual": "answer_training",
     "rows": [],
-    "take": "Ignored targets can still provide context to later predictions",
-    "note": "예제의 Q 위치는 answer를, A 위치는 EOS를 예측합니다. 시각 prefix의 target은 -100으로 설정되어 교차 엔트로피 손실에서 무시되지만, 이후 위치에서 attention으로 볼 수 있습니다. 이 마스크는 어텐션 마스크와 다릅니다. 실제 코드는 advanced/tiny_vlm.py를 참고합니다.\n\nloss mask는 어느 출력 위치의 정답에 손실을 거는지 선택합니다. toy 예제는 Q 위치에서 answer를, answer 위치에서 EOS를 예측하고 나머지 위치를 -100으로 무시합니다. ignore_index는 attention을 가리는 것이 아닙니다. targets는 이미 이동된 형태이므로 학습 시 한 번 더 shift하면 안 됩니다.",
+    "take": "Training connects the image context to the answer token.",
+    "note": "바로 앞 장의 추론 입력과 달리, 학습에서는 정답 LEFT도 입력에 넣는 teacher forcing을 사용합니다. 이 작은 모델의 입력은 네 시각 위치, BOS, QUESTION, LEFT이고 target은 QUESTION 위치에서 LEFT, LEFT 위치에서 EOS입니다. causal attention 때문에 QUESTION 위치는 뒤의 LEFT 입력을 미리 볼 수 없습니다. 그림의 화살표가 가리키는 두 위치에만 cross-entropy loss를 겁니다. 앞의 다섯 target은 -100으로 무시하지만 이미지와 prompt가 attention 문맥에서 사라지는 것은 아닙니다. 무시한 시각 위치도 뒤의 답변 예측을 통해 gradient를 받을 수 있습니다. EOS는 답변 종료를 뜻합니다. targets는 이미 다음 토큰을 예측하도록 맞춰져 있으므로 실제 코드에서는 다시 shift하지 않습니다.",
     "source": "advanced/tiny_vlm.py",
     "backup": false,
-    "credit": "advanced/tiny_vlm.py · loss mask and attention mask differ"
+    "credit": "Training example: QUESTION predicts LEFT; LEFT predicts EOS"
   },
   {
     "topic": "VIDEO INPUT",
-    "title": "Video: sampling and token count",
-    "kind": "lab",
-    "visual": "video",
+    "title": "Video frames → visual tokens",
+    "kind": "wide_diagram",
+    "visual": "video_pipeline",
     "rows": [],
-    "take": "More sampled frames or more patches produce more visual positions",
-    "note": "움직이는 점이 표시된 6개 프레임은 직접 만든 합성 예제입니다. stride는 0번부터 몇 프레임 간격으로 선택할지 정합니다. 여기서는 프레임마다 독립적으로 정해진 수의 토큰을 만든다는 단순 가정으로 프레임 수 × 패치 수를 계산합니다. 실제 모델은 공간·시간 패치나 토큰 병합을 이용할 수 있습니다.\n\n예제 그림은 프레임 세 개, 프레임당 시각 패치 네 개이므로 시각 토큰 열두 개를 만듭니다. 실제 코드는 [B,T,C,H,W]를 [B*T,C,H,W]로 바꾼 뒤 이미지 인코더를 호출하고, 결과를 시간축과 패치축으로 복원합니다.",
+    "take": "A video starts as frames; the model must retain where and when they appear.",
+    "note": "비디오 파트는 전체 처리 흐름을 먼저 봅니다. 왼쪽 여섯 합성 프레임에서 0, 2, 4번을 고르고 순서대로 같은 이미지 인코더에 넣습니다. 인코더를 프레임마다 따로 학습하는 것이 아니라 가중치를 공유합니다. 프레임당 네 패치를 만든다는 단순한 baseline에서는 세 프레임×네 패치=열두 시각 위치가 됩니다. 프레임 사이 간격이 커지면 짧은 사건을 놓칠 수 있고, 어디의 패치인지와 언제의 프레임인지 구분하는 신호도 필요합니다. 다음 장에서 frame batch 코드를 보고 공간·시간 위치 신호로 이어갑니다. 점이 움직이는 프레임은 구조를 설명하는 합성 도식이며 실제 영상이 아닙니다. 실제 모델의 시공간 패치와 병합은 16장에서 구분합니다.",
     "source": "advanced/video_tokens.py",
     "backup": false,
-    "credit": "Frame-sampling demo · synthetic video"
+    "credit": "Framewise baseline · shared image encoder · synthetic frame sequence"
   },
   {
     "topic": "VIDEO IMPLEMENTATION",

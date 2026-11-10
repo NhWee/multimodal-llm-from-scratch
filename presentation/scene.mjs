@@ -11,9 +11,98 @@ function text(s,t,x,y,w,h,size=20,color=C.navy,bold=false,f=font,align='left'){
 function block(s,label,x,y,w,h,fill=C.light,sz=20,color=C.navy){rect(s,x,y,w,h,fill,C.line,1);text(s,label,x+4,y+2,w-8,h-4,sz,color,true,font,'center')}
 function arr(s,x,y,dir='→'){text(s,dir,x,y,38,38,28,C.teal,true,font,'center')}
 function tag(s,t,x,y,w=240){text(s,t,x,y,w,28,15,C.muted,true)}
-async function pic(s,file,x,y,w,h){let b=await fs.readFile(path.join(root,'presentation/assets',file));s.images.add({blob:new Uint8Array(b),contentType:'image/png',position:{left:x,top:y,width:w,height:h},fit:'contain',alt:file})}
+async function pic(s,file,x,y,w,h,fit='contain'){let b=await fs.readFile(path.join(root,'presentation/assets',file));s.images.add({blob:new Uint8Array(b),contentType:/\.jpe?g$/i.test(file)?'image/jpeg':'image/png',position:{left:x,top:y,width:w,height:h},fit,alt:file})}
 async function diagram(s,id){
  switch(id){
+ case 'resolution_coverage': {
+  text(s,'LLaVA 1.5 · fixed square',65,171,545,43,27,C.navy,true);
+  text(s,'Qwen2-VL · dynamic resolution',670,171,545,43,27,C.navy,true);
+  await pic(s,'photos/rocket.jpg',65,276,140,94);
+  rect(s,88,276,94,94,'none',C.teal,2);arr(s,236,300);
+  await pic(s,'photos/rocket.jpg',310,222,200,200,'cover');
+  for(let j=1;j<24;j++){
+   rect(s,310+j*200/24,222,.5,200,C.white);
+   rect(s,310,222+j*200/24,200,.5,C.white);
+  }
+  await pic(s,'photos/rocket.jpg',670,276,140,94);arr(s,835,300);
+  await pic(s,'photos/rocket.jpg',905,222,300,200);
+  for(let j=1;j<36;j++)rect(s,905+j*300/36,222,.5,200,C.white);
+  for(let j=1;j<24;j++)rect(s,905,222+j*200/24,300,.5,C.white);
+  text(s,'Crop → 336 × 336',65,440,545,40,25,C.navy,true);
+  text(s,'24 × 24 = 576 spatial patches',65,483,545,40,24,C.body);
+  text(s,'Example: 336 × 504',670,440,545,40,25,C.navy,true);
+  text(s,'24 × 36 = 864 spatial patches',670,483,545,40,24,C.body);
+  break;
+ }
+ case 'projector_rows': {
+  text(s,'Vision features',65,171,330,42,27,C.navy,true);
+  text(s,'The same MLP for every patch',428,171,365,60,24,C.navy,true,font,'center');
+  text(s,'GPT-width vectors',835,171,375,42,27,C.navy,true);
+  for(let r=0;r<4;r++){
+   const y=255+r*48;
+   text(s,'P'+(r+1),65,y,42,36,19,C.muted,true);
+   for(let k=0;k<32;k++)rect(s,113+k*7.5,y,6.5,36,r%2?C.light:C.blue);
+   for(let k=0;k<48;k++)rect(s,839+k*7.5,y,6.5,36,r%2?C.light:C.mid);
+  }
+  arr(s,370,316);block(s,'MLP\n32 → 48 → 48',445,264,290,150,C.white,28);arr(s,770,316);
+  text(s,'4 vectors × 32 features',65,453,330,45,24,C.body);
+  text(s,'4 vectors × 48 features',835,453,375,45,24,C.body);
+  text(s,'Linear(32,48) → GELU → Linear(48,48)',65,512,1140,40,23,C.navy,false,mono);
+  break;
+ }
+ case 'image_question_sequence': {
+  text(s,'Image: four visual embeddings',65,171,650,43,27,C.navy,true);
+  text(s,'Text: BOS + question',820,171,390,43,27,C.navy,true);
+  for(let i=0;i<4;i++)block(s,'V'+(i+1),65+i*120,236,110,63,C.mid,23);
+  block(s,'BOS',820,236,110,63,C.gray,22);block(s,'Question',940,236,140,63,C.gray,22);
+  text(s,'Four patches from the image',65,307,650,40,22,C.body);
+  text(s,'“Which side is bright?”',820,307,390,40,21,C.body);
+  text(s,'Concatenate → one decoder input',65,365,780,43,28,C.teal,true);
+  const labels=['V1','V2','V3','V4','BOS','Question'];
+  labels.forEach((label,i)=>block(s,label,65+i*132,431,120,63,i<4?C.mid:C.gray,22));
+  arr(s,873,443);block(s,'GPT\nDECODER',940,419,265,87,C.white,25);
+  text(s,'4 visual + 2 text = 6 positions',65,511,640,43,25,C.navy,true);
+  text(s,'Every vector has width 48',750,511,460,43,24,C.body);
+  break;
+ }
+ case 'answer_training': {
+  text(s,'Training example: the bright side is LEFT',65,171,1140,43,27,C.navy,true);
+  const inputs=['V1','V2','V3','V4','BOS','Question','LEFT'];
+  text(s,'INPUT',65,249,120,60,23,C.navy,true);
+  inputs.forEach((label,i)=>block(s,label,200+i*135,248,124,63,i<4?C.mid:C.gray,22));
+  text(s,'Context positions: no target loss',200,330,640,43,24,C.muted);
+  for(const i of [5,6])text(s,'↓',240+i*135,330,44,43,30,C.teal,true,font,'center');
+  text(s,'TARGET',65,390,120,60,23,C.navy,true);
+  for(let i=0;i<7;i++)block(s,i===5?'LEFT':i===6?'EOS':'—',200+i*135,389,124,63,i<5?C.bg:C.teal,24,i<5?C.muted:C.white);
+  text(s,'LEFT: answer    EOS: end of answer',200,474,1000,43,25,C.navy,true);
+  text(s,'The question position predicts LEFT; LEFT predicts EOS.',200,518,1000,36,22,C.body);
+  break;
+ }
+ case 'video_pipeline': {
+  text(s,'Video clip',65,171,240,43,27,C.navy,true);
+  for(let i=0;i<6;i++){
+   const x=65+(i%3)*76,y=235+Math.floor(i/3)*83;
+   rect(s,x,y,68,57,i%2?C.gray:C.light,i%2?C.line:C.teal,i%2?1:2);
+   rect(s,x+7+i*7,y+10,10,10,i%2?C.line:C.teal);
+   text(s,'t='+i,x,y+29,68,28,16,C.body,false,font,'center');
+  }
+  arr(s,289,278);block(s,'SAMPLE\nFRAMES',338,256,170,97,C.white,24);arr(s,510,278);
+  text(s,'Sampled frames',550,171,250,43,27,C.navy,true);
+  for(const [j,i] of [0,2,4].entries()){
+   const x=555+j*70;rect(s,x,249,63,98,C.light,C.teal,1);
+   rect(s,x+6+i*8,266,10,10,C.teal);
+   text(s,'t='+i,x,305,63,33,18,C.body,false,font,'center');
+  }
+  arr(s,773,278);block(s,'SHARED\nIMAGE\nENCODER',820,241,175,127,C.white,23);arr(s,1005,278);
+  text(s,'Visual tokens',1052,171,165,70,26,C.navy,true);
+  for(let r=0;r<3;r++)for(let c=0;c<4;c++)rect(s,1065+c*35,248+r*41,28,30,r%2?C.mid:C.light,C.line,1);
+  text(s,'Select t = 0, 2, 4',322,393,212,56,21,C.body,false,font,'center');
+  text(s,'Keep frame order',550,393,245,56,21,C.body,false,font,'center');
+  text(s,'Reuse one encoder',803,393,210,56,21,C.body,false,font,'center');
+  text(s,'4 patches / frame',1040,393,177,56,20,C.body,false,font,'center');
+  text(s,'3 sampled frames × 4 patches = 12 visual tokens',65,496,1145,49,29,C.teal,true);
+  break;
+ }
  case 'visual_pipeline': {
   tag(s,'VISUAL INPUT',65,179,400);
   await pic(s,'photos/astronaut.png',65,230,135,135);
