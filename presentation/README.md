@@ -1,5 +1,19 @@
 # HTML 발표자료
 
+## 이미지·비디오 임베딩 연구 소개
+
+[`slides/image-video-embeddings.html`](../slides/image-video-embeddings.html)은 기존 상세 자료의 4–20장을 바탕으로 만든 **7장 연구 소개 발표**입니다. 이미지·비디오를 LLM 입력으로 바꾸는 과정에 집중하며, 본문은 영어 키워드, 발표자 노트는 한국어입니다.
+
+흐름은 연구 질문 → 이미지 패치와 사영 → 비전 인코더와 projector → 비디오 프레임과 시간 정보 → LLaVA·Qwen2-VL 사례 → Summary입니다. 3장에는 실제 사진 위 패치 격자를 표시했습니다. 이 격자와 벡터 도식은 원리를 설명하는 예시이며 특정 모델의 실제 설정이나 계산 결과가 아닙니다.
+
+```bash
+node presentation/build_html.mjs --embeddings
+```
+
+내용은 `presentation/image_video_embeddings.json`, 배치는 `presentation/embedding_scene.mjs`에서 편집합니다. 작은 구현을 확인할 파일은 `advanced/patchify_real.py`, `advanced/tiny_vlm.py`, `advanced/video_tokens.py`, `advanced/prepare_media.py`입니다. 임의 가중치의 출력과 실제 사전학습 모델의 이해 성능은 구분합니다. 사진 출처와 모델별 참고 링크는 해당 슬라이드의 노트에 포함되어 있습니다.
+
+## 상세 발표자료
+
 [`slides/multimodal-attention.html`](../slides/multimodal-attention.html)은 브라우저에서 여는 단일 HTML 파일입니다. 폰트, 수식 이미지, 도식, 발표자 노트가 파일 안에 포함되어 있으며, 자료를 연 뒤 화면 표시에 필요한 네트워크 요청은 없습니다. 참고문헌 링크를 클릭할 때는 인터넷이 필요합니다.
 
 - **이동:** ← / →, Page Up / Page Down 또는 화면 상단 버튼

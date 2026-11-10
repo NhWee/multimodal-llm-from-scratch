@@ -5,11 +5,15 @@ import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {buildScene} from './scene.mjs';
 import {buildResearchPlanScene} from './research_plan_scene.mjs';
+import {buildEmbeddingScene} from './embedding_scene.mjs';
 import {labs} from './labs.mjs';
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const short=process.argv.includes('--short');
-if(process.argv.slice(2).some(arg=>arg!=='--short'))throw new Error('Usage: node presentation/build_html.mjs [--short]');
-const slides=JSON.parse(await fs.readFile(path.join(root,short?'presentation/research_intro.json':'presentation/slides.json'),'utf8'));
+const embeddings=process.argv.includes('--embeddings');
+if((short&&embeddings)||process.argv.slice(2).some(arg=>!['--short','--embeddings'].includes(arg)))throw new Error('Usage: node presentation/build_html.mjs [--short | --embeddings]');
+const input=embeddings?'presentation/image_video_embeddings.json':short?'presentation/research_intro.json':'presentation/slides.json';
+const deckTitle=embeddings?'Image and Video Embeddings':'Multimodal LLMs and Efficient Attention';
+const slides=JSON.parse(await fs.readFile(path.join(root,input),'utf8'));
 
 class Shape {
   constructor(spec){this.spec=spec;this.content={value:'',style:{}};}
@@ -24,7 +28,7 @@ class Slide {
 }
 const built=[];
 const p={slides:{add:()=>{const s=new Slide();built.push(s);return s}}};
-await (short?buildResearchPlanScene:buildScene)(root,slides,p);
+await (embeddings?buildEmbeddingScene:short?buildResearchPlanScene:buildScene)(root,slides,p);
 if(built.length!==slides.length)throw new Error('Slide count mismatch');
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pos=p=>`left:${p.left||0}px;top:${p.top||0}px;width:${p.width||0}px;height:${p.height||0}px;`;
@@ -72,7 +76,7 @@ const patchDemoImages=Object.fromEntries(await Promise.all(['rocket.jpg','astron
 const json=JSON.stringify(slides.map(s=>({title:s.title,topic:s.topic,note:s.note,source:s.source,backup:s.backup}))).replace(/</g,'\\u003c');
 const html=`<!doctype html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Multimodal LLMs and Efficient Attention</title><link rel="icon" href="data:,">
+<title>${deckTitle}</title><link rel="icon" href="data:,">
 <style>
 @font-face{font-family:'Source Serif 4';font-weight:400 800;src:url(data:font/ttf;base64,${serif}) format('truetype')}
 @font-face{font-family:'IBM Plex Sans';font-weight:400;src:url(data:font/ttf;base64,${sans}) format('truetype')}
@@ -88,7 +92,7 @@ ${demoCss}
 ${labsCss}
 @media print{html,body{overflow:visible;background:white;height:auto} .toolbar,.notes,.progress{display:none!important}#viewer{position:static;overflow:visible}.deck{position:static!important;width:auto!important;height:auto!important;transform:none!important;box-shadow:none}.slide,.slide[hidden]{position:relative;display:block!important;width:1280px;height:720px;page-break-after:always;print-color-adjust:exact;-webkit-print-color-adjust:exact}@page{size:13.333in 7.5in;margin:0}}
 </style></head><body>
-<header class="toolbar"><div class="brand">MULTIMODAL LLM · ${short?'RESEARCH PLAN':'STUDY'}</div><div class="navgroup"><button id="prev" aria-label="이전 슬라이드">← 이전</button><span class="counter" id="counter" aria-live="polite">1 / ${slides.length}</span><button id="next" aria-label="다음 슬라이드">다음 →</button></div><button id="contents">목차</button><button id="toggle-notes" aria-pressed="false">발표자 노트</button><button id="fullscreen">전체화면</button><span class="shortcut">← → 이동 · N 노트 · F 전체화면</span></header>
+<header class="toolbar"><div class="brand">${embeddings?'IMAGE + VIDEO · EMBEDDINGS':"MULTIMODAL LLM · "+(short?'RESEARCH PLAN':'STUDY')}</div><div class="navgroup"><button id="prev" aria-label="이전 슬라이드">← 이전</button><span class="counter" id="counter" aria-live="polite">1 / ${slides.length}</span><button id="next" aria-label="다음 슬라이드">다음 →</button></div><button id="contents">목차</button><button id="toggle-notes" aria-pressed="false">발표자 노트</button><button id="fullscreen">전체화면</button><span class="shortcut">← → 이동 · N 노트 · F 전체화면</span></header>
 <main id="viewer"><div id="deck" class="deck">${sections}</div></main>
 <aside class="notes" id="notes" aria-label="발표자 노트"><h2>발표자 노트</h2><h3 id="note-title"></h3><p id="note-body"></p><div class="source" id="note-source"></div></aside>
 <dialog id="overview" aria-labelledby="overview-title"><div class="overview-head"><h2 id="overview-title">슬라이드 목차</h2><button id="close-overview">닫기</button></div><div id="overview-list" class="overview-list"></div></dialog><div class="progress" id="progress"></div>
@@ -98,7 +102,7 @@ const data=${json};
 const items=Array.from(document.querySelectorAll('.slide'));const deck=document.getElementById('deck');const viewer=document.getElementById('viewer');const counter=document.getElementById('counter');const noteTitle=document.getElementById('note-title');const noteBody=document.getElementById('note-body');const noteSource=document.getElementById('note-source');const notes=document.getElementById('notes');const notesBtn=document.getElementById('toggle-notes');const overview=document.getElementById('overview');const overviewList=document.getElementById('overview-list');const progress=document.getElementById('progress');let current=0;
 function fit(){const w=viewer.clientWidth,h=viewer.clientHeight;const scale=Math.min((w-24)/1280,(h-24)/720);deck.style.left=((w-1280*scale)/2)+'px';deck.style.top=((h-720*scale)/2)+'px';deck.style.transform='scale('+Math.max(.05,scale)+')'}
 function sourceText(s){noteSource.replaceChildren();if(!s)return;const label=document.createElement('strong');label.textContent='출처: ';noteSource.append(label);const parts=s.split(/(https?:\\/\\/[^\\s·]+)/g);for(const part of parts){if(/^https?:\\/\\//.test(part)){const a=document.createElement('a');a.href=part;a.textContent=part;a.target='_blank';a.rel='noopener noreferrer';noteSource.append(a)}else noteSource.append(document.createTextNode(part))}}
-function show(index){current=Math.max(0,Math.min(items.length-1,index));items.forEach((el,i)=>{el.hidden=i!==current});counter.textContent=(current+1)+' / '+items.length;noteTitle.textContent=(current+1)+'. '+data[current].title;noteBody.textContent=data[current].note;sourceText(data[current].source);progress.style.width=((current+1)/items.length*100)+'%';document.title=(current+1)+' / '+items.length+' · Multimodal LLM';try{history.replaceState(null,'','#slide-'+(current+1))}catch(e){};document.getElementById('prev').disabled=current===0;document.getElementById('next').disabled=current===items.length-1}
+function show(index){current=Math.max(0,Math.min(items.length-1,index));items.forEach((el,i)=>{el.hidden=i!==current});counter.textContent=(current+1)+' / '+items.length;noteTitle.textContent=(current+1)+'. '+data[current].title;noteBody.textContent=data[current].note;sourceText(data[current].source);progress.style.width=((current+1)/items.length*100)+'%';document.title=(current+1)+' / '+items.length+' · '+${JSON.stringify(deckTitle)};try{history.replaceState(null,'','#slide-'+(current+1))}catch(e){};document.getElementById('prev').disabled=current===0;document.getElementById('next').disabled=current===items.length-1}
 function toggleNotes(force){const open=typeof force==='boolean'?force:!notes.classList.contains('open');notes.classList.toggle('open',open);document.body.classList.toggle('notes-open',open);notesBtn.setAttribute('aria-pressed',String(open));fit()}
 async function fullscreen(){try{if(!document.fullscreenElement)await document.documentElement.requestFullscreen();else await document.exitFullscreen()}catch(e){alert('이 브라우저에서는 전체화면을 사용할 수 없습니다.')}}
 data.forEach((s,i)=>{const b=document.createElement('button');const n=document.createElement('b');n.textContent=String(i+1).padStart(2,'0');b.append(n,document.createTextNode(s.title+(s.backup?' (Backup)':'')));b.addEventListener('click',()=>{overview.close();show(i)});overviewList.append(b)});
@@ -109,5 +113,5 @@ ${demoJs}
 ${labsJs}
 window.addEventListener('resize',fit);document.addEventListener('fullscreenchange',fit);let initial=/^#slide-(\\d+)$/.exec(location.hash);show(initial?Number(initial[1])-1:0);fit();
 </script></body></html>`;
-const output=path.join(root,short?'slides/research-introduction.html':'slides/multimodal-attention.html');await fs.writeFile(output,html,'utf8');
+const output=path.join(root,embeddings?'slides/image-video-embeddings.html':short?'slides/research-introduction.html':'slides/multimodal-attention.html');await fs.writeFile(output,html,'utf8');
 console.log(`Built ${built.length} editable HTML slides: ${output} (${Buffer.byteLength(html)} bytes)`);
