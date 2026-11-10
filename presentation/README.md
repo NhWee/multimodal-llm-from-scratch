@@ -4,8 +4,8 @@
 
 [`slides/image-video-embeddings.html`](../slides/image-video-embeddings.html)은 **방법과 구현을 설명하는 17장 후속 발표**입니다. 영어 본문, 한국어 발표 노트, 브라우저에서 조작하는 실습을 포함합니다.
 
-- **1–2:** 전체 입력 경로와 작은 VLM의 텐서 크기
-- **3–7:** 실제 사진 전처리, RGB 패치, Conv2d 사영, 모델별 해상도 선택
+- **1–2:** 이미지와 질문이 GPT에 연결되는 전체 다이어그램
+- **3–7:** 실제 사진 전처리, RGB 패치가 행렬로 펼쳐지는 도식, Conv2d 사영, 모델별 해상도 선택
 - **8–11:** 비전 어텐션, projector, GPT 입력 연결과 학습 target
 - **12–15:** 프레임 샘플링, batch 처리, 공간·시간 신호와 PyTorch 구현
 - **16–17:** Qwen2-VL의 시공간 패치·병합·M-RoPE와 Summary

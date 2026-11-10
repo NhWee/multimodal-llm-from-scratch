@@ -12,8 +12,67 @@ function block(s,label,x,y,w,h,fill=C.light,sz=20,color=C.navy){rect(s,x,y,w,h,f
 function arr(s,x,y,dir='→'){text(s,dir,x,y,38,38,28,C.teal,true,font,'center')}
 function tag(s,t,x,y,w=240){text(s,t,x,y,w,28,15,C.muted,true)}
 async function pic(s,file,x,y,w,h){let b=await fs.readFile(path.join(root,'presentation/assets',file));s.images.add({blob:new Uint8Array(b),contentType:'image/png',position:{left:x,top:y,width:w,height:h},fit:'contain',alt:file})}
-function diagram(s,id){
+async function diagram(s,id){
  switch(id){
+ case 'visual_pipeline': {
+  tag(s,'VISUAL INPUT',65,179,400);
+  await pic(s,'photos/astronaut.png',65,230,135,135);
+  arr(s,216,271);
+  block(s,'PATCH\nPROJECTION',270,238,180,110,C.white,24);arr(s,466,271);
+  block(s,'VISION\nENCODER',520,238,185,110,C.white,24);arr(s,720,271);
+  block(s,'PROJECTOR',775,238,175,110,C.mid,24);arr(s,965,271);
+  block(s,'GPT\nDECODER',1020,238,185,110,C.white,24);
+  text(s,'Image',65,375,135,42,23,C.navy,true,font,'center');
+  text(s,'Local patches',270,365,180,56,21,C.body,false,font,'center');
+  text(s,'Patch relations',520,365,185,56,21,C.body,false,font,'center');
+  text(s,'LLM input width',775,365,175,56,21,C.body,false,font,'center');
+  block(s,'QUESTION',775,463,175,64,C.gray,22);arr(s,965,476);
+  block(s,'TEXT\nEMBEDDING',1020,451,185,88,C.gray,22);
+  rect(s,1111,389,2,61,C.teal);text(s,'↑',1094,352,38,42,29,C.teal,false,font,'center');
+  text(s,'Image features + question embeddings',65,469,646,57,28,C.teal,true);
+  break;
+ }
+ case 'rgb_patch_tensor': {
+  const red='#F2D7D2',green='#D9E8DE',blue='#D9E6F0';
+  text(s,'RGB image',65,171,205,40,24,C.navy,true);
+  text(s,'One patch',336,171,190,40,24,C.navy,true);
+  text(s,'Flatten RGB',548,171,295,40,24,C.navy,true);
+  text(s,'Patch matrix',932,171,278,40,24,C.navy,true);
+  await pic(s,'photos/astronaut.png',65,224,200,200);
+  for(let j=1;j<24;j++){
+   rect(s,65+j*200/24,224,.7,200,C.white);
+   rect(s,65,224+j*200/24,200,.7,C.white);
+  }
+  rect(s,65+10*200/24,224+8*200/24,200/24,200/24,'none',C.teal,3);
+  text(s,'24 × 24 patch grid',65,432,244,35,20,C.body);
+  arr(s,282,301);
+  for(const [x,y,fill] of [[376,237,blue],[358,255,green],[340,273,red]]){
+   rect(s,x,y,108,108,fill,C.line,1);
+  }
+  text(s,'B',485,234,32,34,20,C.navy,true);
+  text(s,'G',467,257,32,34,20,C.navy,true);
+  text(s,'R',346,280,40,34,23,C.navy,true);
+  text(s,'14 × 14',347,329,94,36,20,C.navy,true,font,'center');
+  text(s,'3 channels × 196',332,410,210,48,21,C.body);
+  arr(s,499,301);
+  for(let j=0;j<3;j++){
+   rect(s,551+j*91,285,88,54,[red,green,blue][j],C.line,1);
+   text(s,['R: 196','G: 196','B: 196'][j],552+j*91,292,86,40,18,C.navy,true,font,'center');
+  }
+  text(s,'588 raw pixel values',548,363,295,54,23,C.navy,true);
+  text(s,'channel → row → column',548,417,300,38,19,C.body);
+  arr(s,850,301);
+  const matrixX=961,matrixW=245;
+  for(const [label,y] of [['P1',224],['P2',270],['P576',383]]){
+   text(s,label,890,y,70,37,18,C.muted,true,font,'right');
+   for(let j=0;j<3;j++)rect(s,matrixX+j*matrixW/3,y,matrixW/3-2,37,[red,green,blue][j],C.line,1);
+  }
+  text(s,'⋮',1056,324,50,43,30,C.muted,false,font,'center');
+  text(s,'576 rows × 588 values',921,432,293,35,21,C.navy,true);
+  rect(s,61,499,1155,51,C.light);
+  text(s,'patches = F.unfold(pixels, 14, stride=14).transpose(1, 2)',76,505,1120,39,21,C.navy,false,mono);
+  break;
+ }
  case 'roadmap':
   tag(s,'QUESTION 1',65,182);block(s,'IMAGE / VIDEO',65,218,185,62,C.light);arr(s,260,230);block(s,'VISUAL TOKENS',305,218,190,62,C.mid);arr(s,510,230);block(s,'GPT INPUT',555,218,165,62,C.blue);
   tag(s,'QUESTION 2',65,335);block(s,'LONG SEQUENCE',65,370,185,62,C.light);arr(s,260,380);block(s,'ATTENTION',305,370,190,62,C.mid);arr(s,510,380);block(s,'OUTPUT',555,370,165,62,C.blue);break;
@@ -114,7 +173,7 @@ for(let i=0;i<data.length;i++){
   const hsize=d.title.length>53?37:42;
   text(s,d.title,56,47,1150,79,hsize,C.navy,true,titleFont);
   rect(s,59,140,1158,2,C.line);
-  if(d.kind==='diagram')diagram(s,d.visual);
+  if(d.kind==='diagram'||d.kind==='wide_diagram')await diagram(s,d.visual);
   if(d.kind==='code'){
    rect(s,58,173,680,345,C.light);rect(s,58,173,4,345,C.teal);
    const longest=Math.max(...d.visual.split('\n').map(v=>v.length));
@@ -127,7 +186,7 @@ for(let i=0;i<data.length;i++){
   if(d.kind==='conclusion'){
    d.rows.forEach((r,j)=>{let y=157+j*82;rect(s,64,y+7,5,51,j<3?C.teal:'#A0B5C1');text(s,r[0],83,y,1120,37,26,C.navy,true);text(s,r[1],84,y+37,1120,30,20,C.body)});
   }else{
-   if(d.kind!=='patch_demo' && d.kind!=='lab')d.rows.forEach((r,j)=>{let y=170+j*117;rect(s,770,y+8,4,52,C.teal);text(s,r[0],789,y,420,47,r[0].length>36?22:24,C.navy,true);text(s,r[1],789,y+49,420,54,20,C.body)});
+   if(d.kind!=='patch_demo' && d.kind!=='lab' && d.kind!=='wide_diagram')d.rows.forEach((r,j)=>{let y=170+j*117;rect(s,770,y+8,4,52,C.teal);text(s,r[0],789,y,420,47,r[0].length>36?22:24,C.navy,true);text(s,r[1],789,y+49,420,54,20,C.body)});
    if(d.take){rect(s,60,562,1158,2,C.line);text(s,d.take,65,574,1138,71,d.take.length>88?21:25,C.teal,true)}
   }
   text(s,(d.credit||d.source||'Implementation study')+'  ·  '+String(i+1).padStart(2,'0')+' / '+data.length,61,675,1150,22,12,C.muted);

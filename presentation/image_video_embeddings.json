@@ -15,13 +15,13 @@
   {
     "topic": "END-TO-END PATH",
     "title": "One image-to-language pipeline",
-    "kind": "lab",
-    "visual": "pipeline_intro",
+    "kind": "wide_diagram",
+    "visual": "visual_pipeline",
     "rows": [],
-    "take": "Image encoder → projector → GPT input",
-    "note": "전체 경로를 먼저 확인합니다. 8×8 흑백 합성 이미지를 네 패치의 32차원 특징으로 바꾸고, 비전 인코더가 문맥을 반영합니다. projector가 GPT의 48차원 입력 폭에 맞춥니다. selector를 바꾸면 추론 입력인 BOS+QUESTION 두 위치와 학습 입력인 BOS+QUESTION+ANSWER 세 위치에 따라 길이가 달라집니다. 수치는 advanced/tiny_vlm.py에 해당하며 LLaVA의 실제 차원이 아닙니다. 학습 전 임의 가중치로는 이미지의 의미를 알 수 없습니다.",
-    "source": "advanced/tiny_vlm.py",
-    "credit": "Trainable toy VLM · 8×8 grayscale input",
+    "take": "",
+    "note": "처음에는 코드와 텐서 수치를 읽기 전에 전체 경로를 그림으로 확인합니다. 이미지의 로컬 패치를 사영하고, 비전 인코더가 패치 사이 문맥을 반영합니다. projector는 시각 특징을 GPT가 받는 입력 폭으로 맞춥니다. 질문도 텍스트 임베딩을 거쳐 같은 decoder의 입력에 들어갑니다. 그림은 LLaVA류의 연결을 단순화한 개념도이며 사진은 입력의 종류를 보여 줍니다. 다음 장부터 실제 패치 추출과 각 연산을 살펴보고, 뒤에서 작은 모델의 32→48 폭과 concat 코드를 확인합니다. 사진은 NASA의 Eileen Collins 사진이며 출처는 presentation/assets/photos/README.md에 있습니다.",
+    "source": "advanced/tiny_vlm.py · https://arxiv.org/abs/2304.08485 · Photo: presentation/assets/photos/README.md",
+    "credit": "Visual features and text embeddings meet at the GPT decoder",
     "backup": false
   },
   {
@@ -39,20 +39,11 @@
   {
     "topic": "PATCH EXTRACTION",
     "title": "RGB patches as a tensor",
-    "kind": "code",
-    "visual": "pixels = image_tensor  # [1, 3, 336, 336]\npatches = F.unfold(pixels, kernel_size=14,\n                   stride=14)\npatches = patches.transpose(1, 2)\n# [1, 576, 588] = [B, patches, 3×14×14]",
-    "rows": [
-      [
-        "One patch",
-        "14 × 14 pixels, each with 3 color channels."
-      ],
-      [
-        "A fixed-size input",
-        "336 ÷ 14 = 24 patches along each axis."
-      ]
-    ],
-    "take": "The picture becomes 576 vectors of 588 pixel values before projection",
-    "note": "데모에서 클릭한 패치의 실제 픽셀을 텐서로 꺼내면 이 코드와 같은 구조입니다. PyTorch의 unfold는 [B,C,H,W]에서 [B,C×P×P,L]을 만들고 transpose로 [B,L,C×P×P]로 바꿉니다. 이때 값의 나열 순서는 채널, 행, 열 순서입니다. 336과 14는 다음 LLaVA 공개 설정에 등장하는 수치입니다. 여기서는 RGB를 0~1로만 변환해 설명하며, 실제 CLIP 전처리의 평균 및 표준편차 정규화나 보간의 정확한 수치 재현을 뜻하지 않습니다.",
+    "kind": "wide_diagram",
+    "visual": "rgb_patch_tensor",
+    "rows": [],
+    "take": "Each row is one patch; each column is one raw pixel component.",
+    "note": "사진을 336×336 RGB 입력으로 처리한 예시입니다. 가로와 세로를 각각 14픽셀씩 나누면 24×24=576개 패치가 됩니다. 선택한 패치에는 R, G, B 세 채널이 있고 각 채널은 14×14=196개 값을 가집니다. 세 채널을 펼치면 패치 한 개당 588개 픽셀 성분이 됩니다. 이 과정을 모든 패치에 반복하면 [B,576,588] 텐서가 됩니다. 그림에서 행 P1과 P2, P576 사이에는 생략한 패치들이 있습니다. 색 띠는 성분의 그룹을 보여 주며 실제 픽셀값을 표시하지 않습니다. F.unfold는 [B,C×14×14,L]을 만들고 transpose가 [B,L,C×14×14]로 축을 바꿉니다. 패치 안 성분은 채널, 행, 열 순서입니다. 이것은 아직 학습된 의미 임베딩이 아니라 raw pixel tensor이며 다음 Conv2d 사영으로 이어집니다. 사진 격자는 개념도이고 336×336 입력의 픽셀 정규화는 해당 processor를 따라야 합니다. NASA 사진의 출처는 presentation/assets/photos/README.md입니다.",
     "source": "advanced/patchify_real.py · https://docs.pytorch.org/docs/stable/generated/torch.nn.Unfold.html",
     "backup": false,
     "credit": "advanced/patchify_real.py"
