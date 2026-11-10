@@ -11,7 +11,14 @@
  function attentionData(index,causal){const q=keys[index],scores=keys.map((k,i)=>causal&&i>index?-Infinity:dot(q,k)/Math.sqrt(2));const w=softmax(scores);return {q,scores,w,out:dot(w,values)}}
  function update(host){
   const id=host.dataset.lab;
-  if(id==='pipeline_intro'){
+  if(id==='temporal'){
+   const frame=+ctl(host,'frame'),patch=+ctl(host,'patch'),enabled=ctl(host,'time')==='on';
+   const content=[1,2],space=[[.1,.2],[.4,-.1]][patch],time=enabled?[[0,0],[.3,-.2],[.6,-.4]][frame]:[0,0];
+   const out=content.map((v,i)=>v+space[i]+time[i]);
+   set(host,'content','<div class="lab-big">content = <strong>[1.00, 2.00]</strong></div><div class="lab-mono">frame t = '+frame+'<br>patch p = '+patch+'</div>');
+   set(host,'signals','<div class="lab-mono">space = ['+space.map(round).join(', ')+']<br>time  = ['+time.map(round).join(', ')+']</div>');
+   set(host,'positioned','<div class="lab-big">x = <strong>['+out.map(round).join(', ')+']</strong></div><p>Identical content can receive different position signals.</p>');
+  }else if(id==='pipeline_intro'){
    const t=+ctl(host,'text_length');
    set(host,'image_shape','<div class="lab-big">[1, 1, 8, 8] → <strong>[1, 4, 32]</strong></div>');
    set(host,'vision_shape','<div class="lab-big">[1, 4, 32] → <strong>[1, 4, 48]</strong></div>');

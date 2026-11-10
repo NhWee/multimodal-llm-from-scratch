@@ -54,3 +54,11 @@ FlashAttention의 타일 풀이와 normalized kernel의 순차 합은 **서로 �
 2026-11-02, Python 3.10, PyTorch 2.14.1+cpu에서 검증했습니다. 140 step의 합성 학습에서 손실 2.1210 → 0.0035, 새 합성 샘플 256개 정확도 100%가 나왔습니다. 두 장의 이미지를 좌우로 바꾸는 대조 실험도 통과했습니다. **해당 합성 분포에 한정된 단순 실험**입니다.
 
 float32 비교에서 manual/tiled online 최대 차이 3.58e-7, manual/SDPA 2.98e-7, 같은 커널의 pairwise/recurrent 3.58e-7이었습니다. 환경·난수에 따라 달라집니다. CUDA 장치가 없어 CUDA FlashAttention의 실행 및 속도는 검증하지 못했습니다.
+
+## 비디오의 공간·시간 임베딩
+
+```bash
+python advanced/temporal_embeddings.py
+```
+
+`VideoPositionEmbedding`은 patch-projected 입력 `[B,T,P,D]`에 trainable spatial lookup `[1,1,P,D]`와 temporal lookup `[1,T,1,D]`를 더합니다. 데모는 동일한 내용이 위치에 따라 다른 벡터가 되는지와 `[B,T*P,D]` 형태를 보여 줍니다. 임의 초기화 상태이므로 동작 이해를 학습한 모델이 아니며, Qwen2-VL의 M-RoPE 구현도 아닙니다. 이미 공간 위치를 더한 vision encoder 출력에 spatial term을 중복 적용하는 기본 경로로 쓰지 않습니다.

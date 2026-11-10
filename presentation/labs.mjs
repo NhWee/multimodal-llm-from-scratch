@@ -5,6 +5,11 @@ const value = key => `<div data-output="${key}"></div>`;
 const code = text => `<pre class="lab-code">${text}</pre>`;
 const shell = (id, head, body, foot) => `<div class="lab" data-lab="${id}">${head}<div class="lab-columns">${body}</div><div class="lab-foot">${foot}</div></div>`;
 export const labs = {
+ temporal: shell('temporal',controls(select('Frame index','frame',[['0','t = 0'],['1','t = 1'],['2','t = 2']])+select('Patch index','patch',[['0','p = 0'],['1','p = 1']])+select('Time signal','time',[['on','On'],['off','Off']])),
+  panel('1. Same content, different position',value('content')+'<p>Keep patch content fixed; change frame or patch index.</p>')+
+  panel('2. Spatial and temporal lookup',value('signals')+code('space = space_table[patch_id]\ntime = time_table[frame_id]'))+
+  panel('3. Position-aware vector',value('positioned')+code('x = content + space + time')),
+  'Fixed 2-D teaching values. Additive position signals are not Qwen2-VL M-RoPE or learned motion.'),
  pipeline_intro: shell('pipeline_intro',controls(select('Text input','text_length',[['2','Question · inference'],['3','Question + answer · training']])),
   panel('1. Image → patch features',value('image_shape')+code('patches = self.patch(image)\npatches = patches.flatten(2)\npatches = patches.transpose(1, 2)')+'<p>One 8 × 8 synthetic grayscale image.</p>')+
   panel('2. Encoder → projector',value('vision_shape')+code('encoded = self.encoder(patches + self.pos)\nvisual = self.projector(encoded)')+'<p>Contextualize patches, then match GPT width.</p>')+

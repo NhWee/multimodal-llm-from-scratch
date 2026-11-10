@@ -1,16 +1,30 @@
 # HTML 발표자료
 
-## 이미지·비디오 임베딩 연구 소개
+## 이미지·비디오 임베딩 후속 발표 · 17장
 
-[`slides/image-video-embeddings.html`](../slides/image-video-embeddings.html)은 기존 상세 자료의 4–20장을 바탕으로 만든 **7장 연구 소개 발표**입니다. 이미지·비디오를 LLM 입력으로 바꾸는 과정에 집중하며, 본문은 영어 키워드, 발표자 노트는 한국어입니다.
+[`slides/image-video-embeddings.html`](../slides/image-video-embeddings.html)은 **방법과 구현을 설명하는 17장 후속 발표**입니다. 영어 본문, 한국어 발표 노트, 브라우저에서 조작하는 실습을 포함합니다.
 
-흐름은 연구 질문 → 이미지 패치와 사영 → 비전 인코더와 projector → 비디오 프레임과 시간 정보 → LLaVA·Qwen2-VL 사례 → Summary입니다. 3장에는 실제 사진 위 패치 격자를 표시했습니다. 이 격자와 벡터 도식은 원리를 설명하는 예시이며 특정 모델의 실제 설정이나 계산 결과가 아닙니다.
+- **1–2:** 전체 입력 경로와 작은 VLM의 텐서 크기
+- **3–7:** 실제 사진 전처리, RGB 패치, Conv2d 사영, 모델별 해상도 선택
+- **8–11:** 비전 어텐션, projector, GPT 입력 연결과 학습 target
+- **12–15:** 프레임 샘플링, batch 처리, 공간·시간 신호와 PyTorch 구현
+- **16–17:** Qwen2-VL의 시공간 패치·병합·M-RoPE와 Summary
 
 ```bash
 node presentation/build_html.mjs --embeddings
 ```
 
-내용은 `presentation/image_video_embeddings.json`, 배치는 `presentation/embedding_scene.mjs`에서 편집합니다. 작은 구현을 확인할 파일은 `advanced/patchify_real.py`, `advanced/tiny_vlm.py`, `advanced/video_tokens.py`, `advanced/prepare_media.py`입니다. 임의 가중치의 출력과 실제 사전학습 모델의 이해 성능은 구분합니다. 사진 출처와 모델별 참고 링크는 해당 슬라이드의 노트에 포함되어 있습니다.
+내용은 `presentation/image_video_embeddings.json`, 공통 배치는 `presentation/scene.mjs`에 있습니다. `embedding_scene.mjs`는 공통 renderer를 연결합니다. 상호작용 실습은 `labs.mjs`, `labs.js`, `labs.css`, 사진 패치 실습은 `patch_demo.js`, `patch_demo.css`에서 구현합니다.
+
+다음 코드는 패치 사영과 비디오 위치 표현을 직접 확인합니다. PyTorch 설치가 필요합니다.
+
+```bash
+python advanced/patchify_real.py presentation/assets/photos/astronaut.png
+python advanced/video_tokens.py
+python advanced/temporal_embeddings.py
+```
+
+336×336 RGB 예제와 8×8 합성 VLM은 크기와 목적이 다릅니다. 14장의 위치 계산은 고정된 2차원 교육용 값이고, 15장의 lookup table은 학습 가능한 임의 초기화 파라미터입니다. 모두 실제 영상 이해 성능을 입증하지 않습니다. Qwen2-VL의 시공간 패치와 M-RoPE는 16장에서 별도 모델 설계로 설명합니다.
 
 ## 상세 발표자료
 

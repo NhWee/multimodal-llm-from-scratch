@@ -1,109 +1,307 @@
 [
   {
-    "topic": "RESEARCH INTRODUCTION",
+    "topic": "METHODS AND IMPLEMENTATION",
     "title": "Image and video embeddings",
-    "kind": "embedding_cover",
-    "visual": "Visual data as language-model input",
+    "kind": "cover",
+    "label": "IMAGE + VIDEO · METHODS AND CODE",
+    "visual": "Pixels → visual tokens → language-model input",
     "rows": [],
     "take": "",
-    "note": "책에서 배운 GPT는 토큰 임베딩을 입력으로 받습니다. 이번에 알아볼 주제는 이미지와 비디오를 어떤 벡터로 바꾸어 그 입력에 연결하는가입니다. 기존 상세 발표자료의 이미지·비디오 부분을 출발점으로, 패치 사영, 비전 인코더와 projector, 프레임 선택과 시간 정보를 살펴보겠습니다. 이 발표는 앞으로 탐구할 질문과 구현 방향을 소개합니다.",
-    "source": "Based on slides 4–20 of slides/multimodal-attention.html · Sebastian Raschka, Build a Large Language Model (From Scratch), 2024",
-    "credit": "LLM from scratch · visual inputs",
+    "note": "이번 발표는 연구 소개 다음 단계의 방법·구현 발표입니다. 실제 사진의 전처리와 패치 추출을 확인하고, Conv2d 사영, 비전 인코더와 projector, GPT 입력 연결까지 코드를 따라갑니다. 비디오는 프레임 샘플링, batch 처리, 공간·시간 임베딩으로 확장합니다. 앞부분의 336×336 RGB shape 예시와 8×8 합성 이미지 학습 모델은 구분해서 설명합니다. 각 데모의 가중치와 설정은 교육용이며 마지막에는 실제 Qwen2-VL의 입력부와 차이를 봅니다.",
+    "source": "Based on the image/video sections of slides/multimodal-attention.html",
+    "backup": false,
+    "credit": "Image/video embedding implementation"
+  },
+  {
+    "topic": "END-TO-END PATH",
+    "title": "One image-to-language pipeline",
+    "kind": "lab",
+    "visual": "pipeline_intro",
+    "rows": [],
+    "take": "Image encoder → projector → GPT input",
+    "note": "전체 경로를 먼저 확인합니다. 8×8 흑백 합성 이미지를 네 패치의 32차원 특징으로 바꾸고, 비전 인코더가 문맥을 반영합니다. projector가 GPT의 48차원 입력 폭에 맞춥니다. selector를 바꾸면 추론 입력인 BOS+QUESTION 두 위치와 학습 입력인 BOS+QUESTION+ANSWER 세 위치에 따라 길이가 달라집니다. 수치는 advanced/tiny_vlm.py에 해당하며 LLaVA의 실제 차원이 아닙니다. 학습 전 임의 가중치로는 이미지의 의미를 알 수 없습니다.",
+    "source": "advanced/tiny_vlm.py",
+    "credit": "Trainable toy VLM · 8×8 grayscale input",
     "backup": false
   },
   {
-    "topic": "RESEARCH QUESTIONS",
-    "title": "Visual data → LLM input?",
-    "kind": "embedding_diagram",
-    "visual": "input_bridge",
+    "topic": "IMAGE INPUT",
+    "title": "Real images: crop, pad and split",
+    "kind": "patch_demo",
+    "visual": "",
+    "rows": [],
+    "take": "Choose an image, change the preprocessing, and click a patch",
+    "note": "실제 사진을 가로, 정사각형, 세로 중 선택하고 직접 이미지를 올릴 수도 있습니다. 가운데 사진의 패치를 클릭하거나 키보드 방향키로 움직여 보세요. 노란 테두리는 실제 모델의 표시가 아니라 교육용 시각화입니다. 중심 자르기는 짧은 변을 목표 크기로 조정한 뒤 가운데를 정사각형으로 자르며 어두운 주변은 버려집니다. 비율 유지 방식은 긴 변을 목표 크기로 조정하고 오른쪽과 아래에 회색을 채워 패치 크기의 배수로 맞춘 교육용 예시입니다. 모델마다 실제 리사이즈, 정규화, 패딩, 패치 병합이 다르며 이 예시는 Qwen2-VL의 정확한 전처리 구현이 아닙니다. 로컬 파일은 이 브라우저 안에서만 읽으며 서버에 전송하지 않습니다.",
+    "source": "LLaVA processor: https://huggingface.co/llava-hf/llava-1.5-7b-hf/blob/main/preprocessor_config.json · Image credits: presentation/assets/photos/README.md",
+    "backup": false,
+    "credit": "Image preprocessing demo · photo credits in the notes"
+  },
+  {
+    "topic": "PATCH EXTRACTION",
+    "title": "RGB patches as a tensor",
+    "kind": "code",
+    "visual": "pixels = image_tensor  # [1, 3, 336, 336]\npatches = F.unfold(pixels, kernel_size=14,\n                   stride=14)\npatches = patches.transpose(1, 2)\n# [1, 576, 588] = [B, patches, 3×14×14]",
     "rows": [
-      ["Image representation", "Pixels · patches · learned features"],
-      ["Video representation", "Frames · spatial position · time"],
-      ["Input choices", "Resolution · sampling · token budget"]
+      [
+        "One patch",
+        "14 × 14 pixels, each with 3 color channels."
+      ],
+      [
+        "A fixed-size input",
+        "336 ÷ 14 = 24 patches along each axis."
+      ]
     ],
-    "take": "",
-    "note": "텍스트에서는 토큰 ID를 임베딩 벡터로 바꿉니다. 이미지에는 반드시 단어처럼 쓸 수 있는 ID가 있는 것은 아니므로, 시각 정보를 연속 벡터로 바꾸는 입력부가 필요합니다. 첫 질문은 이미지에서 어떤 특징 벡터를 만드는가, 두 번째는 비디오의 시간 정보를 어떻게 표현하는가입니다. 마지막으로 해상도나 프레임 선택을 바꿀 때 어떤 정보와 입력 길이가 달라지는지 알아보겠습니다. 그림의 마지막 LLM input은 같은 벡터 값이나 같은 의미를 뜻하지 않고, 언어 모델이 받는 입력 표현에 연결한다는 의미입니다.",
-    "source": "Original slides 4, 13–14, 18–20 · LLaVA: https://arxiv.org/abs/2304.08485",
-    "credit": "Starting point: text embeddings → visual embeddings",
+    "take": "The picture becomes 576 vectors of 588 pixel values before projection",
+    "note": "데모에서 클릭한 패치의 실제 픽셀을 텐서로 꺼내면 이 코드와 같은 구조입니다. PyTorch의 unfold는 [B,C,H,W]에서 [B,C×P×P,L]을 만들고 transpose로 [B,L,C×P×P]로 바꿉니다. 이때 값의 나열 순서는 채널, 행, 열 순서입니다. 336과 14는 다음 LLaVA 공개 설정에 등장하는 수치입니다. 여기서는 RGB를 0~1로만 변환해 설명하며, 실제 CLIP 전처리의 평균 및 표준편차 정규화나 보간의 정확한 수치 재현을 뜻하지 않습니다.",
+    "source": "advanced/patchify_real.py · https://docs.pytorch.org/docs/stable/generated/torch.nn.Unfold.html",
+    "backup": false,
+    "credit": "advanced/patchify_real.py"
+  },
+  {
+    "topic": "PATCH PROJECTION",
+    "title": "Convolution reads the same local window",
+    "kind": "lab",
+    "visual": "convolution",
+    "rows": [],
+    "take": "A 336 × 336 image and a 14 × 14 kernel produce 24 × 24 patches at stride 14",
+    "note": "출력 feature map의 숫자를 클릭하면 입력에서 어떤 영역을 읽는지와 사용하는 필터가 함께 강조됩니다. 커널 크기와 stride를 조절하면 출력 크기와 입력이 겹치는지 확인할 수 있습니다. 6×6 회색조 toy 입력에 단일 2×2 또는 3×3 필터 하나를 적용하고 padding과 bias를 제외했습니다. 각 값은 같은 위치의 픽셀과 가중치의 곱을 더한 값입니다. PyTorch Conv2d는 커널을 뒤집지 않는 cross-correlation을 계산합니다. 실제 예제에서는 RGB 3채널을 합산하며 D개 필터로 각 위치에 D개 특징을 만듭니다. 336×336 이미지, 14×14 커널과 stride 14에서는 공간 크기가 24×24로 [1,D,24,24]이며 이를 [1,576,D]로 바꿉니다.\n\nConv2d의 각 필터는 하나의 패치를 받아 한 성분을 출력합니다. 서로 다른 필터 D개는 패치별 D차원 벡터를 만듭니다. 커널과 스트라이드가 패치 크기와 같을 때 겹치지 않는 패치마다 동일한 선형 변환을 적용합니다. 구현 파일은 동일한 가중치와 bias를 사용한 unfold+linear와 convolution의 출력이 torch.testing.assert_close를 통과하는지 실제로 검증합니다. 랜덤 가중치는 의미를 학습하지 않았습니다.",
+    "source": "advanced/patchify_real.py · https://docs.pytorch.org/docs/stable/generated/torch.nn.Unfold.html",
+    "backup": false,
+    "credit": "Convolution demo · untrained filters"
+  },
+  {
+    "topic": "PYTORCH IMPLEMENTATION",
+    "title": "Conv2d creates a vector at every patch",
+    "kind": "code",
+    "visual": "patch = nn.Conv2d(\n    3, 32, kernel_size=14, stride=14\n)\nx = patch(pixels)   # [1,32,24,24]\nx = x.flatten(2).transpose(1, 2)\n# x: [1,576,32]",
+    "rows": [
+      [
+        "RGB input",
+        "pixels: [1, 3, 336, 336]"
+      ],
+      [
+        "Many filters",
+        "32 output channels give 32 features per patch."
+      ],
+      [
+        "Same operation",
+        "unfold + linear uses the same weights and bias."
+      ]
+    ],
+    "take": "Flatten the spatial axes; keep the feature width.",
+    "note": "앞에서 추출한 14×14 RGB 패치 한 개는 588개 픽셀 성분입니다. Conv2d는 각 패치의 성분을 같은 필터 집합으로 사영합니다. 출력 채널 32개가 위치마다 32차원 벡터를 만듭니다. 336/14=24이므로 convolution 출력은 [1,32,24,24], flatten과 transpose 뒤에는 [1,576,32]입니다. 이 32는 shape를 보기 위한 교육용 폭이며 LLaVA의 vision hidden size가 아닙니다. advanced/patchify_real.py는 같은 가중치·bias를 이용한 unfold+linear와 Conv2d의 수치 일치를 확인합니다. 실제 CLIP의 픽셀 정규화와 사전학습 의미를 재현하는 코드는 아닙니다.",
+    "source": "advanced/patchify_real.py · https://docs.pytorch.org/docs/stable/generated/torch.nn.Unfold.html",
+    "credit": "RGB shape inspection · randomly initialized projection",
     "backup": false
   },
   {
-    "topic": "IMAGE EMBEDDINGS",
-    "title": "Patches and shared projection",
-    "kind": "embedding_diagram",
-    "visual": "image_patches",
+    "topic": "MODEL PREPROCESSING",
+    "title": "Resolution sets the patch budget",
+    "kind": "diagram",
+    "visual": "resolution_compare",
     "rows": [
-      ["Preprocessing", "Crop · resize · aspect ratio"],
-      ["Patch projection", "Shared weights · learned vectors"],
-      ["Small implementation", "Conv2d · unfold + linear"]
+      [
+        "LLaVA 1.5 example",
+        "336 × 336 center crop; patch size 14."
+      ],
+      [
+        "Qwen2-VL example",
+        "Dynamic resolution changes visual token count."
+      ],
+      [
+        "Model-dependent details",
+        "Merging and pooling can change the final count."
+      ]
     ],
-    "take": "",
-    "note": "패치는 이미지의 작은 영역이고, patch embedding은 그 픽셀을 벡터로 바꾸는 학습 가능한 사영입니다. 같은 가중치를 각 패치에 반복 적용합니다. 사진 위 4×4 격자는 패치가 이미지의 어느 영역을 읽는지 보여 주는 예시이며 LLaVA나 Qwen의 실제 patch grid가 아닙니다. 막대도 실제 계산된 특징값이 아닌 벡터 형태를 나타냅니다. 살펴볼 구현은 advanced/patchify_real.py입니다. 같은 가중치로 unfold + linear와 kernel_size=stride인 Conv2d가 같은 패치 사영을 만드는지 확인할 수 있습니다. 이 코드는 임의 가중치를 사용하므로 의미를 이해하는 사전학습 모델이 아닙니다. 가로·세로 이미지와 crop/resize 선택에 따른 차이는 원래 상세 자료의 패치 실습에서 확인할 수 있습니다. 사진은 NASA의 Eileen Collins 사진이며 scikit-image sample data에서 제공된 원본을 사용했습니다.",
-    "source": "Original slides 5–11 · advanced/patchify_real.py · ViT: https://arxiv.org/abs/2010.11929 · Photo: presentation/assets/photos/README.md",
-    "credit": "ViT (Dosovitskiy et al., 2021) · Photo: NASA / scikit-image",
-    "backup": false
+    "take": "Preprocessing changes both coverage and sequence length.",
+    "note": "공개된 llava-hf/llava-1.5-7b-hf 설정에서 CLIP 전처리기는 짧은 변 336 리사이즈 후 336 정사각 중심 자르기, vision 설정은 패치 크기 14를 사용합니다. 따라서 patch grid는 24×24입니다. 비전 인코더의 추가 CLS 토큰, 특징 선택과 LLM에 전달되는 시각 특징 수를 혼동하지 않도록 합니다. Qwen2-VL은 다양한 종횡비와 동적 해상도를 지원하며 시각 토큰 수가 달라집니다. 하지만 데모의 패딩은 Qwen2-VL 공식 구현이 아니며 실제 토큰 병합과 픽셀 제한은 해당 모델의 processor를 확인해야 합니다.",
+    "source": "https://huggingface.co/llava-hf/llava-1.5-7b-hf/blob/main/preprocessor_config.json · https://huggingface.co/llava-hf/llava-1.5-7b-hf/blob/main/config.json · https://qwenlm.github.io/blog/qwen2-vl/",
+    "backup": false,
+    "credit": "LLaVA 1.5 settings; Qwen2-VL dynamic resolution"
+  },
+  {
+    "topic": "VISION ENCODER",
+    "title": "Vision attention adds context",
+    "kind": "lab",
+    "visual": "vision",
+    "rows": [],
+    "take": "Each output feature combines information from multiple image patches",
+    "note": "패치를 고르면 하나의 query에 대한 네 key의 유사도, softmax 가중치와 weighted sum이 바뀝니다. 입력 숫자는 학습된 특징이 아닌 고정된 toy 값입니다. 이 예제는 양방향 self-attention이므로 선택한 위치와 관계없이 네 패치를 모두 참조합니다. 여러 차원과 여러 head, 잔차 연결 등은 생략했습니다.\n\nvision encoder는 입력 이미지 또는 패치에서 시각 특징을 만드는 네트워크입니다. toy 모델은 학습 가능한 위치 임베딩을 더하고 양방향 TransformerEncoder 하나를 통과합니다. 이 예제의 인코더는 랜덤 초기화되며 CLIP 같은 사전학습 인코더가 아닙니다.",
+    "source": "advanced/tiny_vlm.py · https://arxiv.org/abs/2010.11929",
+    "backup": false,
+    "credit": "Bidirectional attention demo · fixed toy features"
   },
   {
     "topic": "VISION–LANGUAGE CONNECTION",
-    "title": "Visual features and the LLM input",
-    "kind": "embedding_diagram",
-    "visual": "vision_language",
+    "title": "Projector: vision width → GPT width",
+    "kind": "diagram",
+    "visual": "projector",
     "rows": [
-      ["Visual context", "Patch relations · spatial position"],
-      ["Projector", "Feature width · learned alignment"],
-      ["Joint input", "Visual vectors · text embeddings"]
+      [
+        "Projector",
+        "A learnable mapping between the vision and language widths."
+      ],
+      [
+        "Alignment",
+        "Training teaches the connected model to use visual features."
+      ]
     ],
-    "take": "",
-    "note": "패치별 사영 다음에는 비전 인코더가 위치와 패치 사이의 관계를 반영한 특징을 만듭니다. 그림에서 vision blocks는 patch embedding 이후의 인코더 부분을 뜻하며, 실제 구현에서 vision encoder라는 이름은 patch embedding까지 포함할 수 있습니다. projector는 이 특징을 언어 모델이 받는 폭에 맞춥니다. 폭이 같아졌다고 의미까지 저절로 정렬되는 것은 아니며 이미지·텍스트 학습이 필요합니다. 아래는 시각 벡터와 텍스트 임베딩을 시퀀스 축으로 연결하는 LLaVA류의 단순화된 예시입니다. 모든 VLM의 공통 입력 방식이라는 뜻은 아닙니다. advanced/tiny_vlm.py에서 vision, projector, concat의 경로를 작은 모델로 읽어 볼 예정입니다.",
-    "source": "Original slides 12–15 · advanced/tiny_vlm.py · LLaVA: https://arxiv.org/abs/2304.08485",
-    "credit": "Case to inspect: LLaVA-style visual prefix",
+    "take": "Matching width enables the connection; training supplies alignment.",
+    "note": "projector는 vision 특징 폭을 언어 모델이 받는 폭으로 바꾸는 학습 가능한 함수입니다. 예제는 32→48→48 MLP입니다. 같은 차원이라고 자동으로 의미가 정렬되는 것은 아니며 적절한 이미지·텍스트 학습이 필요합니다. LLaVA류의 연결을 축약한 구조입니다.",
+    "source": "https://arxiv.org/abs/2304.08485",
+    "backup": false,
+    "credit": "advanced/tiny_vlm.py · toy widths 32 → 48"
+  },
+  {
+    "topic": "GPT INPUT",
+    "title": "Visual and text embeddings share one sequence",
+    "kind": "lab",
+    "visual": "sequence",
+    "rows": [],
+    "take": "Concatenation increases the number of positions, not vector width",
+    "note": "시각 벡터 수를 2, 4, 6으로 바꾸면 concat 결과의 sequence 길이가 달라지는 모습을 봅니다. 4개가 실제 tiny_vlm.py 예제이며 2개와 6개는 shape를 설명하는 가상 예시입니다. 이 세 가지를 같은 모델에서 동적으로 지원한다는 뜻은 아닙니다. 모델의 시퀀스 길이와 위치 임베딩 설정에 따라 제약이 있습니다.\n\n이미지 특징 네 개와 BOS, QUESTION, ANSWER 임베딩 세 개를 길이 축에서 연결해 [B,7,48]을 만듭니다. 텍스트 토큰의 인과 어텐션은 앞의 시각 prefix를 볼 수 있습니다. 이는 대표적인 한 설계이고 모든 VLM이 이 방식만 쓰는 것은 아닙니다.",
+    "source": "advanced/tiny_vlm.py · https://arxiv.org/abs/2304.08485",
+    "backup": false,
+    "credit": "advanced/tiny_vlm.py · concatenate along the sequence axis"
+  },
+  {
+    "topic": "LEARNING THE CONNECTION",
+    "title": "Visual context and the training target",
+    "kind": "lab",
+    "visual": "loss",
+    "rows": [],
+    "take": "Ignored targets can still provide context to later predictions",
+    "note": "예제의 Q 위치는 answer를, A 위치는 EOS를 예측합니다. 시각 prefix의 target은 -100으로 설정되어 교차 엔트로피 손실에서 무시되지만, 이후 위치에서 attention으로 볼 수 있습니다. 이 마스크는 어텐션 마스크와 다릅니다. 실제 코드는 advanced/tiny_vlm.py를 참고합니다.\n\nloss mask는 어느 출력 위치의 정답에 손실을 거는지 선택합니다. toy 예제는 Q 위치에서 answer를, answer 위치에서 EOS를 예측하고 나머지 위치를 -100으로 무시합니다. ignore_index는 attention을 가리는 것이 아닙니다. targets는 이미 이동된 형태이므로 학습 시 한 번 더 shift하면 안 됩니다.",
+    "source": "advanced/tiny_vlm.py",
+    "backup": false,
+    "credit": "advanced/tiny_vlm.py · loss mask and attention mask differ"
+  },
+  {
+    "topic": "VIDEO INPUT",
+    "title": "Video: sampling and token count",
+    "kind": "lab",
+    "visual": "video",
+    "rows": [],
+    "take": "More sampled frames or more patches produce more visual positions",
+    "note": "움직이는 점이 표시된 6개 프레임은 직접 만든 합성 예제입니다. stride는 0번부터 몇 프레임 간격으로 선택할지 정합니다. 여기서는 프레임마다 독립적으로 정해진 수의 토큰을 만든다는 단순 가정으로 프레임 수 × 패치 수를 계산합니다. 실제 모델은 공간·시간 패치나 토큰 병합을 이용할 수 있습니다.\n\n예제 그림은 프레임 세 개, 프레임당 시각 패치 네 개이므로 시각 토큰 열두 개를 만듭니다. 실제 코드는 [B,T,C,H,W]를 [B*T,C,H,W]로 바꾼 뒤 이미지 인코더를 호출하고, 결과를 시간축과 패치축으로 복원합니다.",
+    "source": "advanced/video_tokens.py",
+    "backup": false,
+    "credit": "Frame-sampling demo · synthetic video"
+  },
+  {
+    "topic": "VIDEO IMPLEMENTATION",
+    "title": "Reuse the image encoder for each frame",
+    "kind": "code",
+    "visual": "# video: [B,T,C,H,W]\nframes = video.reshape(B*T, C, H, W)\nx = encoder(frames)  # [B*T,P,D]\nx = x.reshape(B, T, P, D)\ntokens = x.flatten(1, 2)  # [B,T*P,D]",
+    "rows": [
+      [
+        "Batch axis",
+        "Every sampled frame uses the same image encoder."
+      ],
+      [
+        "Sequence axis",
+        "Flatten time and patch positions into one sequence."
+      ],
+      [
+        "Missing piece",
+        "Which frame and location does each vector belong to?"
+      ]
+    ],
+    "take": "Frame batching shares the encoder; position information identifies the inputs.",
+    "note": "advanced/video_tokens.py의 핵심 코드입니다. toy 실습은 합성 프레임 텐서를 사용합니다. prepare_media.py는 실제 파일을 읽을 수 있지만 무작위 가중치의 인코더로 텐서 형태를 확인하는 것이며 영상의 의미를 이해하지 못합니다.",
+    "source": "advanced/video_tokens.py · advanced/prepare_media.py",
+    "backup": false,
+    "credit": "advanced/video_tokens.py · simple framewise baseline"
+  },
+  {
+    "topic": "SPATIAL AND TEMPORAL POSITION",
+    "title": "Same content, different position",
+    "kind": "lab",
+    "visual": "temporal",
+    "rows": [],
+    "take": "Position signals identify where and when a patch appears.",
+    "note": "같은 내용 특징 [1,2]를 유지하고 frame index와 patch index를 바꿉니다. 공간 lookup과 시간 lookup을 더하면 서로 다른 위치의 같은 내용에 다른 벡터가 부여됩니다. Time signal을 끄면 이 예제에서 같은 patch index의 값은 frame index와 무관해집니다. 다만 LLM에 이미 입력 순서와 1D position이 있을 수 있으므로 시간을 끄면 모든 순서 정보가 사라진다는 뜻은 아닙니다. 숫자는 손으로 계산할 수 있도록 고정한 2차원 예시이며 학습 결과가 아닙니다. 실제 nn.Embedding으로 구현하는 다음 장과 연결합니다. 이 additive embedding은 Qwen2-VL의 M-RoPE가 아닙니다.",
+    "source": "advanced/temporal_embeddings.py · Additive position teaching example",
+    "credit": "Fixed 2-D lookup tables · not M-RoPE",
     "backup": false
   },
   {
-    "topic": "VIDEO EMBEDDINGS",
-    "title": "Sampled frames and temporal information",
-    "kind": "embedding_diagram",
-    "visual": "video_frames",
+    "topic": "PYTORCH IMPLEMENTATION",
+    "title": "Add spatial and temporal lookup vectors",
+    "kind": "code",
+    "visual": "# __init__: trainable lookup tables\nself.space = nn.Embedding(max_patches, D)\nself.time = nn.Embedding(max_frames, D)\n\n# forward: patches [B,T,P,D]\ns = self.space(patch_ids)[None,None,:,:]\nt = self.time(frame_ids)[None,:,None,:]\nx = patches + s + t",
     "rows": [
-      ["Frame sampling", "Coverage · short events"],
-      ["Temporal information", "Order · time intervals"],
-      ["Token budget", "Frames · resolution · merging"]
+      [
+        "Spatial table",
+        "One vector per patch position."
+      ],
+      [
+        "Temporal table",
+        "One vector per sampled frame index."
+      ],
+      [
+        "Broadcasting",
+        "The feature width stays D; T and P stay separate."
+      ]
     ],
-    "take": "",
-    "note": "비디오는 시간 순서가 있는 이미지의 연속입니다. 출발 구현은 선택한 프레임을 같은 이미지 인코더로 바꾸고, 프레임과 패치의 위치를 구분하는 방식입니다. 위의 세 프레임과 아래 벡터 그룹은 구조를 보여 주는 개념도이며 실제 영상이나 계산 결과가 아닙니다. 프레임을 너무 드물게 고르면 짧은 사건을 놓칠 수 있고, 순서나 시간 정보를 버리면 같은 프레임 집합으로도 다른 사건을 구분하기 어렵습니다. 고정된 프레임별 인코딩 예제에서는 프레임 수와 프레임당 패치 수가 입력 길이를 결정하지만, 실제 모델은 시공간 패치나 병합을 사용할 수 있습니다. advanced/video_tokens.py는 프레임을 batch로 묶어 같은 encoder로 처리하는 작은 예시이며, 단순 frame index 신호는 학습된 시간 임베딩이 아닙니다. 실제 파일을 읽는 경로는 advanced/prepare_media.py에서 확인할 수 있습니다. 실제 모델 사례로는 Qwen2-VL의 시간·높이·너비 위치 처리를 조사하겠습니다.",
-    "source": "Original slides 18–20 · advanced/video_tokens.py · advanced/prepare_media.py · Qwen2-VL: https://arxiv.org/abs/2409.12191",
-    "credit": "Study focus: frame sampling, temporal position and input length",
+    "take": "The lookup tables are learnable parameters, not automatic motion understanding.",
+    "note": "실제 실행 파일은 advanced/temporal_embeddings.py입니다. 입력은 아직 공간·시간 정보를 더하지 않은 patch-projected tensor [B,T,P,D]입니다. spatial table은 [P,D]를 [1,1,P,D]로, temporal table은 [T,D]를 [1,T,1,D]로 확장하여 batch와 위치 축에 broadcast합니다. 여기서 P개의 패치 index는 고정된 격자의 위치이며 해상도를 바꿨을 때 자동으로 같은 좌표계를 보존하지 않습니다. 실제 동적 해상도에는 보간, 별도 좌표계나 RoPE 등의 설계가 필요합니다. 스크립트의 embedding은 임의 초기화 상태이고, 같은 내용이 위치에 따라 다른 벡터가 된다는 사실만 확인합니다. 원래 VisionEncoder는 이미 공간 위치 임베딩을 더하므로 그 출력에 이 모듈의 spatial term을 다시 더하는 것이 기본 경로는 아닙니다. 시간 간격을 실제 초 단위로 표현하는 timestamp embedding과도 구분합니다.",
+    "source": "advanced/temporal_embeddings.py",
+    "credit": "Executable additive-position example · input [B,T,P,D]",
     "backup": false
   },
   {
-    "topic": "CONCRETE CASES",
-    "title": "LLaVA and Qwen2-VL",
-    "kind": "embedding_cases",
-    "visual": "",
+    "topic": "REAL MODEL · QWEN2-VL",
+    "title": "Spatiotemporal patches and token merging",
+    "kind": "diagram",
+    "visual": "qwen_video_input",
     "rows": [
-      ["LLaVA", "Vision encoder · projector · LLM", "Trace the image-to-language path"],
-      ["Qwen2-VL", "Dynamic resolution · temporal position", "Inspect image and video inputs"]
+      [
+        "Spatiotemporal patch",
+        "Two frames and a 14×14 spatial region form a tube."
+      ],
+      [
+        "Spatial merger",
+        "Adjacent 2×2 vision features become one visual token."
+      ],
+      [
+        "M-RoPE",
+        "Temporal, height and width IDs guide rotary position encoding."
+      ]
     ],
-    "take": "Try first: patch projection · frame sampling · input token count",
-    "note": "실제 모델 사례는 두 가지로 좁힙니다. LLaVA에서는 이미지 특징이 projector를 거쳐 LLM에 연결되는 구조를 읽겠습니다. Qwen2-VL에서는 동적 해상도에 따른 시각 토큰 수와 M-RoPE의 시간·높이·너비 위치 표현을 살펴보겠습니다. 두 모델을 전체 학습하거나 정확도 경쟁을 하기보다, 기존 작은 코드로 patch projection과 frame batching을 먼저 이해하고 실제 processor와 연결하겠습니다. 실행해 볼 파일은 advanced/patchify_real.py와 advanced/video_tokens.py이며, 해상도와 선택 프레임 수를 바꿨을 때 입력 표현과 토큰 수가 어떻게 달라지는지부터 확인할 계획입니다. 임의 가중치로 얻은 벡터의 차이를 곧바로 의미 이해 성능으로 해석하지 않겠습니다.",
-    "source": "LLaVA: https://arxiv.org/abs/2304.08485 · https://github.com/haotian-liu/LLaVA · Qwen2-VL: https://arxiv.org/abs/2409.12191 · https://qwenlm.github.io/blog/qwen2-vl/ · Local examples: advanced/patchify_real.py, advanced/video_tokens.py",
-    "credit": "Public model cases and existing PyTorch examples",
+    "take": "A framewise encoder is a baseline; Qwen2-VL uses a joint image/video design.",
+    "note": "여기서 작은 예제와 실제 모델의 차이를 확인합니다. Qwen2-VL 논문은 시간 깊이 2의 3D convolution으로 영상의 시공간 tube를 처리하며, 이미지 한 장은 동일한 두 프레임으로 다루는 방식을 설명합니다. spatial patch size는 14이고 ViT 이후 이웃 2×2 특징을 병합하여 LLM에 들어가는 시각 토큰 수를 줄입니다. 따라서 앞 데모의 프레임 수×패치 수를 Qwen2-VL의 최종 토큰 수로 곧바로 대입하면 안 됩니다. M-RoPE는 시간·높이·너비의 위치 ID에 따라 rotary embedding을 구성하며 이전 장의 additive lookup을 그대로 쓰는 방식이 아닙니다. 이 그림은 입력 처리만 축약하며 전체 학습과 decoder 구조를 재현하지 않습니다.",
+    "source": "https://arxiv.org/html/2409.12191v2 · https://huggingface.co/Qwen/Qwen2-VL-2B-Instruct/blob/main/config.json",
+    "credit": "Qwen2-VL (2024), model architecture section",
     "backup": false
   },
   {
-    "topic": "RESEARCH INTRODUCTION",
+    "topic": "SUMMARY",
     "title": "Summary",
-    "kind": "embedding_summary",
+    "kind": "conclusion",
     "visual": "",
     "rows": [
-      ["Image embeddings", "Patches · projection · visual context"],
-      ["Video embeddings", "Sampled frames · spatial and temporal position"],
-      ["Concrete examples", "LLaVA · Qwen2-VL · input choices"]
+      [
+        "Image patches become learned feature vectors",
+        "Shared projection → visual context → projector → GPT input."
+      ],
+      [
+        "Video adds sampling and temporal structure",
+        "Framewise batching is a baseline; positions identify space and time."
+      ],
+      [
+        "Real models change the input budget",
+        "Dynamic resolution, spatiotemporal patches and merging alter token counts."
+      ],
+      [
+        "Shape inspection is not semantic understanding",
+        "Toy weights show the computation; useful features require training."
+      ]
     ],
     "take": "",
-    "note": "앞으로 살펴볼 내용은 이미지가 패치와 특징 벡터가 되는 과정, 비디오에서 프레임과 시간 정보를 입력으로 만드는 과정, 그리고 이를 실제 모델의 입력부와 연결하는 작은 구현입니다. 해상도·종횡비·프레임 선택에 따라 무엇이 남고 입력 길이가 어떻게 바뀌는지 중심으로 연구하겠습니다. 구체적인 방법과 계산은 기존 상세 발표자료를 참고하고, 이 발표에서는 연구할 질문과 사례를 소개합니다.",
-    "source": "Based on slides 4–20 of slides/multimodal-attention.html",
-    "credit": "Research focus: image and video representations",
+    "note": "이미지는 패치 단위로 사영되고, 비전 인코더와 projector를 거쳐 텍스트 임베딩과 연결됩니다. 비디오는 프레임 선택과 시간·공간의 표현이 추가됩니다. 직접 조작한 데모와 코드로 shape와 연산을 확인했으며, 이는 실제 이미지·영상 이해 성능이나 대형 모델의 재현을 입증하는 것은 아닙니다. 실제 모델 입력부는 crop과 resize, 시공간 패치, 병합과 위치 처리에 따라 달라집니다. 실행 파일과 공식 설정을 함께 읽는 것이 이 발표의 구현 중심 결론입니다.",
+    "source": "advanced/patchify_real.py · advanced/tiny_vlm.py · advanced/video_tokens.py · advanced/temporal_embeddings.py",
+    "credit": "Methods, executable examples and model-specific input choices",
     "backup": false
   }
 ]

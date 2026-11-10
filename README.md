@@ -4,7 +4,7 @@ Sebastian Raschka의 *Build a Large Language Model (From Scratch)* 2·3·5·7장
 
 ## 발표: 용어 정의와 방법 시각화
 
-[이미지·비디오 임베딩 연구 소개 · 7장 HTML](slides/image-video-embeddings.html): 이미지 패치, 시각 특징과 LLM 입력의 연결, 프레임과 시간 정보, LLaVA·Qwen2-VL 사례를 중심으로 앞으로 살펴볼 질문을 소개합니다. 영어 본문과 한국어 발표자 노트를 포함합니다.
+[이미지·비디오 임베딩 후속 발표 · 17장 HTML](slides/image-video-embeddings.html): 실제 사진 패치, Conv2d, 비전 인코더·프로젝터, 비디오 프레임과 위치 임베딩을 그림과 PyTorch 코드로 설명합니다. 상호작용 실습, Qwen2-VL 입력부 사례, 한국어 발표 노트를 포함합니다.
 
 [HTML 발표자료](slides/multimodal-attention.html) · [PPTX 발표자료](slides/multimodal-attention-method-visuals-v3.pptx) · [HTML 사용법](presentation/README.md) · [시각화 미리보기](slides/method-preview.png) · [한국어 발표 대본](docs/용어와방법-발표대본.md)
 

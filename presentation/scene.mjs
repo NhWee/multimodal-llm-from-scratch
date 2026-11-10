@@ -91,15 +91,24 @@ function diagram(s,id){
  case 'names':
   tag(s,'MODEL FAMILY',65,176);block(s,'GEMINI\nFLASH',65,225,250,105,C.blue,24);tag(s,'ATTENTION ALGORITHM',388,176,300);block(s,'FLASH\nATTENTION',388,225,250,105,C.mid,24);
   text(s,'accepts multimodal input',65,365,250,45,18,C.body,false,font,'center');text(s,'computes dense softmax',388,365,250,45,18,C.body,false,font,'center');break;
+ case 'qwen_video_input':
+  tag(s,'QWEN2-VL · VIDEO INPUT PATH',65,179,650);
+  block(s,'2-FRAME\nTUBES',65,230,174,91,C.light,23);arr(s,241,253);
+  block(s,'VISION\nTRANSFORMER',285,230,188,91,C.white,21);arr(s,479,253);
+  block(s,'SPATIAL\nMERGER',523,230,188,91,C.mid,23);
+  tag(s,'ADJACENT 2 × 2 FEATURES',65,365,405);
+  for(let j=0;j<2;j++)for(let k=0;k<2;k++)block(s,'',75+k*62,407+j*48,58,44,C.light,18);
+  arr(s,225,431);block(s,'ONE LLM\nVISUAL TOKEN',286,414,235,79,C.mid,21);
+  text(s,'M-RoPE: time · height · width',65,518,655,35,21,C.body,true);break;
  default: throw Error('Unknown diagram '+id);
  }
 }
 for(let i=0;i<data.length;i++){
  const d=data[i],s=p.slides.add();s.background.fill=C.bg;
  if(d.kind==='cover'){
-  rect(s,64,69,90,5,C.teal);text(s,'BUILD A LARGE LANGUAGE MODEL · EXTENSION',64,91,1100,35,17,C.teal,true);
+  rect(s,64,69,90,5,C.teal);text(s,d.label||'BUILD A LARGE LANGUAGE MODEL · EXTENSION',64,91,1100,35,17,C.teal,true);
   text(s,d.title,62,190,1130,100,56,C.navy,true,titleFont);text(s,d.visual,65,320,1090,55,26,C.body);
-  rect(s,65,478,6,72,C.teal);text(s,d.take,89,474,1080,78,27,C.navy,true);
+  if(d.take){rect(s,65,478,6,72,C.teal);text(s,d.take,89,474,1080,78,27,C.navy,true);}
  }else{
   text(s,d.topic,60,16,1080,25,14,C.teal,true);
   const hsize=d.title.length>53?37:42;
@@ -121,7 +130,7 @@ for(let i=0;i<data.length;i++){
    if(d.kind!=='patch_demo' && d.kind!=='lab')d.rows.forEach((r,j)=>{let y=170+j*117;rect(s,770,y+8,4,52,C.teal);text(s,r[0],789,y,420,47,r[0].length>36?22:24,C.navy,true);text(s,r[1],789,y+49,420,54,20,C.body)});
    if(d.take){rect(s,60,562,1158,2,C.line);text(s,d.take,65,574,1138,71,d.take.length>88?21:25,C.teal,true)}
   }
-  text(s,(d.source||'Implementation study')+'  ·  '+String(i+1).padStart(2,'0')+' / '+data.length,61,675,1150,22,12,C.muted);
+  text(s,(d.credit||d.source||'Implementation study')+'  ·  '+String(i+1).padStart(2,'0')+' / '+data.length,61,675,1150,22,12,C.muted);
  }
  s.speakerNotes.text=d.note+'\n\n'+(d.source?'출처: '+d.source:'');
 }
