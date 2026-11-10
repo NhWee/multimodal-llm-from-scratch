@@ -15,21 +15,24 @@ async function pic(s,file,x,y,w,h,fit='contain'){let b=await fs.readFile(path.jo
 async function diagram(s,id){
  switch(id){
  case 'shared_patch_filters': {
-  text(s,'Two local patches',65,170,310,43,27,C.navy,true);
-  text(s,'The same two filters',465,170,400,43,27,C.navy,true);
-  text(s,'One vector per patch',920,170,295,43,27,C.navy,true);
+  text(s,'Pixel values',65,170,310,43,27,C.navy,true);
+  text(s,'Two measurements',465,170,400,43,27,C.navy,true);
+  text(s,'Feature vectors',920,170,295,43,27,C.navy,true);
   const grid=(values,x,y,fill)=>values.forEach((v,i)=>block(s,String(v),x+(i%2)*48,y+Math.floor(i/2)*48,44,44,fill,21));
-  text(s,'A',65,238,40,43,23,C.navy,true);grid([1,3,0,4],118,228,C.blue);
-  text(s,'B',65,390,40,43,23,C.navy,true);grid([5,5,5,5],118,380,C.light);
+  text(s,'A',65,252,40,43,23,C.navy,true);grid([1,3,0,4],118,242,C.blue);
+  text(s,'Uneven',65,339,220,32,20,C.body);
+  text(s,'B',65,411,40,43,23,C.navy,true);grid([5,5,5,5],118,401,C.light);
+  text(s,'Uniform',65,498,220,32,20,C.body);
   arr(s,310,313);
-  text(s,'Filter 1',465,222,155,35,22,C.navy,true);grid([1,1,1,1],477,268,C.light);
-  text(s,'Filter 2',665,222,155,35,22,C.navy,true);grid([-1,1,-1,1],677,268,C.mid);
-  text(s,'Multiply pixels by weights, then sum',425,383,440,70,23,C.body,false,font,'center');
+  text(s,'Pixel sum',455,222,170,35,22,C.navy,true);grid([1,1,1,1],477,268,C.light);
+  text(s,'Right − left',655,222,195,35,22,C.navy,true);grid([-1,1,-1,1],677,268,C.mid);
+  text(s,'For patch A:',440,386,400,35,22,C.navy,true);
+  text(s,'Sum: 1 + 3 + 0 + 4 = 8\nR − L: (3 + 4) − (1 + 0) = 6',440,425,430,83,21,C.body);
   arr(s,866,313);
-  text(s,'A',920,240,38,43,23,C.navy,true);block(s,'8',968,232,95,58,C.blue,25);block(s,'6',1072,232,95,58,C.mid,25);
-  text(s,'B',920,392,38,43,23,C.navy,true);block(s,'20',968,384,95,58,C.light,25);block(s,'0',1072,384,95,58,C.mid,25);
-  text(s,'Two filters → two features',904,466,305,62,22,C.body,false,font,'center');
-  text(s,'Patch-sized kernel + equal stride = shared linear projection',65,502,800,46,24,C.navy,true);
+  text(s,'Sum',968,222,95,32,20,C.muted,true,font,'center');text(s,'R − L',1072,222,95,32,20,C.muted,true,font,'center');
+  text(s,'A',920,268,38,43,23,C.navy,true);block(s,'8',968,260,95,58,C.blue,25);block(s,'6',1072,260,95,58,C.mid,25);
+  text(s,'B',920,411,38,43,23,C.navy,true);block(s,'20',968,403,95,58,C.light,25);block(s,'0',1072,403,95,58,C.mid,25);
+  text(s,'Uniform patch → no left/right difference',904,476,305,68,21,C.body,false,font,'center');
   break;
  }
  case 'conv_tensor_flow': {
@@ -49,6 +52,9 @@ async function diagram(s,id){
   text(s,'kernel = stride = 14',328,414,315,43,21,C.navy,true,mono);
   text(s,'[1, 32, 24, 24]',675,414,290,43,21,C.navy,true,mono);
   text(s,'[1, 576, 32]',983,414,232,43,21,C.navy,true,mono);
+  text(s,'batch · channels · height · width',58,449,275,27,17,C.muted);
+  text(s,'batch · features · rows · cols',675,449,300,27,17,C.muted);
+  text(s,'batch · patches · features',983,449,232,27,17,C.muted);
   rect(s,61,478,1155,74,C.light);
   text(s,'patch = nn.Conv2d(3, 32, kernel_size=14, stride=14)\nx = patch(pixels).flatten(2).transpose(1, 2)',76,481,1120,67,22,C.navy,false,mono);
   break;
@@ -77,8 +83,8 @@ async function diagram(s,id){
   break;
  }
  case 'resolution_coverage': {
-  text(s,'LLaVA 1.5 · fixed square',65,171,545,43,27,C.navy,true);
-  text(s,'Qwen2-VL · dynamic resolution',670,171,545,43,27,C.navy,true);
+  text(s,'Fixed square: crop the sides',65,171,545,43,27,C.navy,true);
+  text(s,'Variable shape: keep the view',670,171,545,43,27,C.navy,true);
   await pic(s,'photos/rocket.jpg',65,276,140,94);
   rect(s,88,276,94,94,'none',C.teal,2);arr(s,236,300);
   await pic(s,'photos/rocket.jpg',310,222,200,200,'cover');
@@ -90,10 +96,12 @@ async function diagram(s,id){
   await pic(s,'photos/rocket.jpg',905,222,300,200);
   for(let j=1;j<36;j++)rect(s,905+j*300/36,222,.5,200,C.white);
   for(let j=1;j<24;j++)rect(s,905,222+j*200/24,300,.5,C.white);
-  text(s,'Crop → 336 × 336',65,440,545,40,25,C.navy,true);
-  text(s,'24 × 24 = 576 spatial patches',65,483,545,40,24,C.body);
-  text(s,'Example: 336 × 504',670,440,545,40,25,C.navy,true);
-  text(s,'24 × 36 = 864 spatial patches',670,483,545,40,24,C.body);
+  text(s,'Side content is lost',65,434,545,40,25,C.navy,true);
+  text(s,'336 × 336 px → 576 patches',65,476,545,35,23,C.body);
+  text(s,'Fixed count at this resolution',65,515,545,32,21,C.muted);
+  text(s,'Full view is retained',670,434,545,40,25,C.navy,true);
+  text(s,'336 × 504 px → 864 patches',670,476,545,35,23,C.body);
+  text(s,'Count depends on the resized shape',670,515,545,32,21,C.muted);
   break;
  }
  case 'projector_rows': {
