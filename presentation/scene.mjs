@@ -43,12 +43,14 @@ async function diagram(s,id){
   text(s,'transpose(1,2)',980,165,235,43,23,C.navy,true,mono);
   await pic(s,'photos/astronaut.png',65,225,158,158);
   rect(s,65+53,225+59,158/24,158/24,'none',C.teal,3);arr(s,274,281);
-  for(let j=2;j>=0;j--){const x=370+j*14,y=241-j*12;rect(s,x,y,134,134,j===0?C.mid:C.light,C.line,1);if(j===0)for(let k=1;k<6;k++){rect(s,x+k*134/6,y,.7,134,C.white);rect(s,x,y+k*134/6,134,.7,C.white);}}
+  text(s,'D = 32 (chosen width)',358,207,270,31,18,C.muted);
+  for(let j=2;j>=0;j--){const x=370+j*14,y=263-j*12;rect(s,x,y,114,114,j===0?C.mid:C.light,C.line,1);if(j===0)for(let k=1;k<6;k++){rect(s,x+k*114/6,y,.7,114,C.white);rect(s,x,y+k*114/6,114,.7,C.white);}}
   arr(s,588,281);
   for(let r=0;r<3;r++)for(let c=0;c<8;c++)rect(s,678+c*25,248+r*37,22,32,[C.blue,C.mid,C.gray][r]);
   arr(s,902,281);
   for(let r=0;r<8;r++)for(let c=0;c<3;c++)rect(s,1014+c*46,222+r*21,41,18,[C.blue,C.mid,C.gray][c]);
-  text(s,'32 filters → 32 maps',358,383,260,34,20,C.body);
+  text(s,'B = 1: one image',58,383,270,34,20,C.body);
+  text(s,'32 filters → 32 values / patch',358,383,270,34,18,C.body);
   text(s,'24 × 24 → N = 576',667,383,260,34,20,C.body);
   text(s,'One row per patch',980,396,235,32,20,C.body);
   text(s,'[1, 3, 336, 336]',58,422,270,34,21,C.navy,true,mono);
@@ -110,8 +112,10 @@ async function diagram(s,id){
  }
  case 'projector_rows': {
   text(s,'Vision features',65,171,330,42,27,C.navy,true);
-  text(s,'The same MLP for every patch',428,171,365,60,24,C.navy,true,font,'center');
+  text(s,'Match the GPT input width',428,171,365,60,24,C.navy,true,font,'center');
   text(s,'GPT-width vectors',835,171,375,42,27,C.navy,true);
+  text(s,'Encoder mixes 32 filter outputs',65,216,330,32,18,C.muted);
+  text(s,'48 = GPT embedding width',835,216,375,32,20,C.muted);
   for(let r=0;r<4;r++){
    const y=255+r*48;
    text(s,'P'+(r+1),65,y,42,36,19,C.muted,true);
@@ -120,16 +124,18 @@ async function diagram(s,id){
   }
   arr(s,370,316);block(s,'MLP\n32 → 48 → 48',445,264,290,150,C.white,28);arr(s,770,316);
   text(s,'4 vectors × 32 features',65,453,330,45,24,C.body);
+  text(s,'Shared MLP per patch',445,453,290,45,21,C.body,false,font,'center');
   text(s,'4 vectors × 48 features',835,453,375,45,24,C.body);
   text(s,'Linear(32,48) → GELU → Linear(48,48)',65,512,1140,40,23,C.navy,false,mono);
   break;
  }
  case 'image_question_sequence': {
-  text(s,'Image: four visual embeddings',65,171,650,43,27,C.navy,true);
+  text(s,'Visual prefix: four image vectors',65,171,650,43,27,C.navy,true);
   text(s,'Text: BOS + question',820,171,390,43,27,C.navy,true);
+  text(s,'BOS = Beginning of Sequence',820,207,390,29,18,C.muted);
   for(let i=0;i<4;i++)block(s,'V'+(i+1),65+i*120,236,110,63,C.mid,23);
   block(s,'BOS',820,236,110,63,C.gray,22);block(s,'Question',940,236,140,63,C.gray,22);
-  text(s,'Four patches from the image',65,307,650,40,22,C.body);
+  text(s,'Prefix = image vectors placed before the text',65,307,650,40,22,C.body);
   text(s,'“Which side is bright?”',820,307,390,40,21,C.body);
   text(s,'Concatenate → one decoder input',65,365,780,43,28,C.teal,true);
   const labels=['V1','V2','V3','V4','BOS','Question'];
