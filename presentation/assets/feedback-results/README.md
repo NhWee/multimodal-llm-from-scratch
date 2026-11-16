@@ -14,3 +14,5 @@
 python advanced/export_feedback_assets.py
 node presentation/build_html.mjs --embeddings
 ```
+
+`example-patch-0.png`…`example-patch-2.png`는 05번 노트북이 원본 rocket.jpg를336×336으로 전처리한 후 (행,열)=(3,3),(12,12),(21,9)에서 추출한14×14 RGB패치입니다. 확대나색보정 없이 PNG로 저장합니다. 출처는 [사진 기록](../photos/README.md)과 같습니다. 필터값·attention·여섯 합성입력의 결과는 [05번 JSON](../../../notebooks/results/05_input_examples.json)에 있습니다.

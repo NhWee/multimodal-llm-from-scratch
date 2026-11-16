@@ -18,7 +18,7 @@
 node presentation/build_html.mjs --embeddings
 ```
 
-내용은 `image_video_embeddings.json`, 추가 도식은 `feedback_diagrams.mjs`, 공통 배치는 `scene.mjs`에 있습니다. 표·도식·결과 막대는 편집 가능한 HTML 요소입니다. 그림과 숫자는 [출력이 저장된 노트북 01–04](../notebooks/README.md)와 결과 JSON을 사용합니다.
+내용은 `image_video_embeddings.json`, 추가 도식은 `feedback_diagrams.mjs`, 공통 배치는 `scene.mjs`에 있습니다. 표·도식·결과 막대는 편집 가능한 HTML 요소입니다. 그림과 숫자는 [출력이 저장된 노트북 01–05](../notebooks/README.md)와 결과 JSON을 사용합니다.
 
 ### 결과 재현과 자료 생성
 
@@ -115,3 +115,5 @@ node presentation/build_html.mjs --short
 ```
 
 내용과 한국어 발표자 노트는 `presentation/research_intro.json`, 연구 소개 전용 도식과 배치는 `presentation/research_plan_scene.mjs`에서 편집합니다. 상세한 패치·컨볼루션·어텐션 실습은 39장 자료에 있습니다.
+
+05번 노트북의 실행 결과로 5장에는 패치 세 개의 필터 응답, 8장에는 학습한 attention 가중치, 12장에는 여섯 합성 입력의 정답과 실제 출력을 표시합니다. 낮은 대비 LEFT 입력의 오답도 포함합니다. 17장은 01번 기록의 네 프레임과 로켓 사진을 같은 후보로 비교합니다.

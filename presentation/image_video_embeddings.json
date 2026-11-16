@@ -7,7 +7,7 @@
     "visual": "Inputs, patch features, training and model outputs",
     "rows": [],
     "take": "",
-    "note": "이미지와 비디오가 어떤 입력으로 들어오고, 어떤 연산을 거쳐 어떤 결과를 만들며, 그 결과가 어디로 전달되는지 설명합니다. 전반부는 실제 RGB 사진의 패치 투영이고, 9–12장은 직접 학습한 8×8 합성 모델입니다. 후반부는 실제 MP4의 처리와 사전학습 CLIP 추론입니다. 이 세 실행의 입력 크기와 학습 범위를 구분합니다. 첫 페이지의 GitHub 링크에서 출력이 저장된 네 노트북을 열 수 있습니다.",
+    "note": "이미지와 비디오가 어떤 입력으로 들어오고, 어떤 연산을 거쳐 어떤 결과를 만들며, 그 결과가 어디로 전달되는지 설명합니다. 전반부는 실제 RGB 사진의 패치 투영이고, 8–12장은 직접 학습한 8×8 합성 모델입니다. 후반부는 실제 MP4의 처리와 사전학습 CLIP 추론입니다. 이 세 실행의 입력 크기와 학습 범위를 구분합니다. 첫 페이지의 GitHub 링크에서 출력이 저장된 다섯 노트북을 열 수 있습니다. 05번에는 실제 패치3개, 학습 전후6개 입력, attention가중치의 비교가 저장되어 있습니다.",
     "source": "Based on the image/video sections of slides/multimodal-attention.html",
     "backup": false,
     "credit": "Image/video embedding implementation",
@@ -20,9 +20,9 @@
     "visual": "feedback_overview",
     "rows": [],
     "take": "Patch features enter the vision encoder, then the projector and decoder.",
-    "note": "전체 구조의 개념도입니다. 이미지를 패치 벡터로 바꾸고, 비전 인코더가 위치와 문맥을 반영합니다. Projector는 각 시각 벡터의 폭을 언어 모델 입력 폭에 맞춥니다. 언어 모델은 시각 벡터와 질문을 함께 받아 답변 토큰을 예측합니다. 하단은 정답과 비교한 오차로 가중치를 수정하는 학습 과정을 요약합니다. 이 도식 자체는 실제 사진을 입력해 답변까지 생성한 실행 결과가 아닙니다. 9–12장의 작은 모델에서 전체 경로를 직접 학습합니다.",
+    "note": "전체 구조의 개념도입니다. 이미지를 패치 벡터로 바꾸고, 비전 인코더가 위치와 문맥을 반영합니다. Projector는 각 시각 벡터의 폭을 언어 모델 입력 폭에 맞춥니다. 언어 모델은 시각 벡터와 질문을 함께 받아 답변 토큰을 예측합니다. 하단은 정답과 비교한 오차로 가중치를 수정하는 학습 과정을 요약합니다. 이 도식 자체는 실제 사진을 입력해 답변까지 생성한 실행 결과가 아닙니다. 8–12장의 작은 모델에서 전체 경로를 직접 학습합니다.",
     "source": "advanced/tiny_vlm.py · https://arxiv.org/abs/2304.08485",
-    "credit": "Architecture overview · executed teaching model on slides 9–12",
+    "credit": "Architecture overview · executed teaching model on slides 8–12",
     "backup": false
   },
   {
@@ -51,14 +51,14 @@
   },
   {
     "topic": "PATCH PROJECTION · EXECUTED",
-    "title": "Filter calculation",
+    "title": "Filter responses across three patches",
     "kind": "wide_diagram",
     "visual": "feedback_filter_calculation",
     "rows": [],
-    "take": "The 32 filter responses form one patch vector for the vision encoder.",
-    "note": "실제 로켓 JPG를 336×336 RGB로 처리하고, 행 12·열 12의 14×14 패치를 골랐습니다. 필터 하나는 세 채널 전체의 588개 픽셀 성분과 588개 가중치의 내적에 bias를 더해 숫자 하나를 만듭니다. F00과 F01의 RGB별 가중합과 bias는 02번 노트북의 실행값입니다. 같은 패치에 다른 가중치 32세트를 적용하면 32차원 벡터가 됩니다. 오른쪽은 전체 32개 중 앞 6개 값이며, 아래 노트북에 전체 값과 모든 맵을 저장했습니다. D=32는 예제에서 선택한 폭입니다. 가중치는 seed=7의 랜덤 초기값이고 학습된 객체 검출 결과가 아닙니다. 이 벡터는 다음 비전 인코더의 입력 형식입니다.",
-    "source": "https://github.com/NhWee/multimodal-llm-from-scratch/blob/main/notebooks/02_32_filters.ipynb · notebooks/results/02_32_filters.json",
-    "credit": "Executed RGB projection · seed 7 random weights · notebook 02 · rounded to 3 decimals",
+    "take": "The same filters produce a 32-value vector at every image position.",
+    "note": "로켓 사진의 (행3,열3), (행12,열12), (행21,열9) 패치를 골랐습니다. 0부터 시작하는 위치 번호는 P75, P300, P513입니다. 확대된 실제 패치에 같은 seed7 Conv2d 필터 32개를 적용했습니다. 표는 첫 네 필터의 실제 출력입니다. 각 출력은 RGB588개 값과 해당 필터의 가중치를 곱해 모두 더하고 bias를 더한 값입니다. 위치에 따라 픽셀값이 달라 출력값도 달라집니다. 첫 행은 하늘 쪽, 둘째는 중앙 구조물, 셋째는 아래쪽 어두운 영역입니다. 가중치는 랜덤 초기값으로 물체 이름을 인식한 결과가 아닙니다. 전체32개 출력과 수동계산 대조는 05번 노트북에 있습니다. 출력 행들은 다음 장의576개 패치 벡터 중 세 행에 해당합니다.",
+    "source": "https://github.com/NhWee/multimodal-llm-from-scratch/blob/main/notebooks/05_input_examples.ipynb",
+    "credit": "Random Conv2d · three actual RGB patches · first 4 of 32 responses · notebook 05",
     "backup": false
   },
   {
@@ -86,15 +86,15 @@
     "backup": false
   },
   {
-    "topic": "VISION ENCODER",
-    "title": "Spatial context in the vision encoder",
+    "topic": "VISION ENCODER · EXECUTED TEACHING MODEL",
+    "title": "Attention weights on two image inputs",
     "kind": "wide_diagram",
     "visual": "feedback_encoder",
     "rows": [],
-    "take": "Contextual patch features pass to the vision–language projector.",
-    "note": "패치 투영의 출력은 그 위치의 로컬 픽셀로 만든 값입니다. 비전 인코더는 패치마다 위치 정보를 더하고 attention으로 여러 위치의 정보를 결합합니다. 그림은 네 위치만 표시한 구조 설명이며 실제 attention weight 수치가 아닙니다. 표준 전역 ViT encoder에서는 모든 패치가 서로를 참조할 수 있습니다. 결과는 문맥을 반영한 패치 특징이며 다음 projector로 전달됩니다. 패치 개별 출력의 성분이 물체 이름에 고정 대응하는 것은 아닙니다. 이후 장의 작은 모델은 D=32를 유지하며 네 패치를 사용합니다.",
-    "source": "advanced/tiny_vlm.py · https://arxiv.org/abs/2010.11929",
-    "credit": "Standard ViT structure · four positions shown for illustration",
+    "take": "Attention mixes patch values into four vectors for the projector.",
+    "note": "이 장부터 학습한 8×8 흑백 TinyVLM을 사용합니다. 336×336 RGB32 랜덤 필터 실험과 별도입니다. 패치는4×4이므로 네 개이고 P1/P2가 윗줄, P3/P4가 아랫줄입니다. 두 입력은 왼쪽 또는 오른쪽 절반이 밝습니다. 표는 140step 학습 후 첫 비전attention 층의 head0에서 P1이 P1…P4를 참조하는 실제 softmax 가중치입니다. 반올림 전 행의 합은1입니다. 투영된 패치와 위치벡터를 더하고 layer norm한 뒤 Q/K/V를 계산했습니다. 각 head는 네 value벡터를 이 가중치로 합칩니다. 네 head의 결합과 output projection, residual, feed-forward를 거쳐 [B,4,32] encoder 특징이 됩니다. 다음 projector가 [B,4,48]로 바꿉니다. 한 head만 표시하므로 이 표만으로 답변의 원인을 단정하지 않습니다. 위치별 실제 전체4×4표도 05번에 저장되어 있습니다. 화면 숫자는 소수 셋째 자리로 반올림했으므로0.000도 정확한0을 뜻하지 않습니다.",
+    "source": "https://github.com/NhWee/multimodal-llm-from-scratch/blob/main/notebooks/05_input_examples.ipynb",
+    "credit": "Trained 8×8 TinyVLM · head 0 · query P1 · weights rounded to 3 decimals · notebook 05",
     "backup": false
   },
   {
@@ -104,7 +104,7 @@
     "visual": "projector_rows",
     "rows": [],
     "take": "Four width-48 vectors can now enter the decoder with the question.",
-    "note": "여기서부터 12장까지는 직접 학습한 작은 모델입니다. 입력은 8×8 흑백 합성 이미지이고 패치 한 변은 4이므로 패치가 네 개입니다. 필터와 비전 인코더의 폭은 32이고, projector MLP가 각 위치를 48차원으로 바꿉니다. 패치 수 4는 유지됩니다. 48은 이 decoder의 입력 폭입니다. 단순한 차원 일치만으로 의미가 정렬되지는 않으며 다음 학습 루프에서 연결된 가중치를 조정합니다. 앞 장의 실제 RGB 예제 N=576과 구분합니다.",
+    "note": "앞 장부터 12장까지는 직접 학습한 작은 모델입니다. 입력은 8×8 흑백 합성 이미지이고 패치 한 변은 4이므로 패치가 네 개입니다. 필터와 비전 인코더의 폭은 32이고, projector MLP가 각 위치를 48차원으로 바꿉니다. 패치 수 4는 유지됩니다. 48은 이 decoder의 입력 폭입니다. 단순한 차원 일치만으로 의미가 정렬되지는 않으며 다음 학습 루프에서 연결된 가중치를 조정합니다. 앞 장의 실제 RGB 예제 N=576과 구분합니다.",
     "source": "https://github.com/NhWee/multimodal-llm-from-scratch/blob/main/notebooks/04_training_flow.ipynb · advanced/tiny_vlm.py",
     "backup": false,
     "credit": "TinyVLM · 4 patches · vision width 32 · decoder width 48 · notebook 04"
@@ -135,14 +135,14 @@
   },
   {
     "topic": "TRAINING RESULT · EXECUTED",
-    "title": "Training result on the same inputs",
+    "title": "Training results across six inputs",
     "kind": "wide_diagram",
     "visual": "feedback_training_result",
     "rows": [],
-    "take": "The same image and question produce the correct answer after weight updates.",
-    "note": "학습 전후에 동일한 두 개의 깨끗한 합성 입력을 사용했습니다. 왼쪽 이미지의 LEFT 확률은 0.133308에서 0.995527로, 오른쪽 이미지의 RIGHT 확률은 0.087325에서 0.995980으로 변했습니다. 초기 argmax는 두 경우 모두 PAD였으며 학습 뒤에는 LEFT와 RIGHT입니다. 확률은 LEFT와 RIGHT만 재정규화한 값이 아니라 6개 전체 어휘의 softmax입니다. 오른쪽 손실 곡선은 별도로 생성한 batch 32의 답변과 EOS 학습 손실입니다. 140 step 동안 2.121030에서 0.00351183으로 감소했습니다. 새로 생성한 같은 합성 분포의 256개에서 정답률 100%였습니다. 필터, 비전 인코더, projector, decoder 파라미터가 모두 변했음을 기록했습니다. 실제 사진이나 분포 밖 입력의 인식 성능으로 일반화하지 않습니다.",
-    "source": "https://github.com/NhWee/multimodal-llm-from-scratch/blob/main/notebooks/04_training_flow.ipynb · notebooks/results/04_training_flow.json",
-    "credit": "140 steps · batch 32 · 256 fresh synthetic samples · notebook 04",
+    "take": "Clean and noisy inputs are correct; one lower-contrast input produces an error.",
+    "note": "학습 전후에 동일한 두 개의 깨끗한 합성 입력을 사용했습니다. 왼쪽 이미지의 LEFT 확률은 0.133308에서 0.995527로, 오른쪽 이미지의 RIGHT 확률은 0.087325에서 0.995980으로 변했습니다. 초기 argmax는 두 경우 모두 PAD였으며 학습 뒤에는 LEFT와 RIGHT입니다. 확률은 LEFT와 RIGHT만 재정규화한 값이 아니라 6개 전체 어휘의 softmax입니다. 오른쪽 손실 곡선은 별도로 생성한 batch 32의 답변과 EOS 학습 손실입니다. 140 step 동안 2.121030에서 0.00351183으로 감소했습니다. 새로 생성한 같은 합성 분포의 256개에서 정답률 100%였습니다. 필터, 비전 인코더, projector, decoder 파라미터가 모두 변했음을 기록했습니다. 실제 사진이나 분포 밖 입력의 인식 성능으로 일반화하지 않습니다. 추가로 좌/우가 밝은 입력에 seed123, 표준편차0.08의 노이즈를 더한 두 장과, 밝기0.3/0.7로 대비를 줄인 두 장을 평가했습니다. 동일한 학습 전후 가중치로 여섯 장을 비교했습니다. 입력 생성에는 별도 난수generator를 써서 학습배치 순서를 유지했고 04번의 손실과 깨끗한 입력의 확률이 일치하는지 확인했습니다. 학습은 같은 합성 분포이며 낮은 대비 두 장도 개별 예시일 뿐 일반화 성능 수치가 아닙니다. 그림은 표시를 위해0…1로 잘라 보이지만 모델에는 실제 노이즈 값을 그대로 입력했습니다. 낮은 대비 LEFT 입력의 정답 확률은 학습 후 약0.7%로, 실제 argmax는 RIGHT입니다. 낮은 대비 RIGHT는 약99.2%로 정답입니다. 따라서 이 여섯 개는5개 정답이며, 04번의 같은 합성 분포에서256/256이라는 결과와 모순되지 않습니다. 슬라이드에 Target과 Output을 나란히 적고 오답을 따뜻한 색으로 표시합니다.",
+    "source": "https://github.com/NhWee/multimodal-llm-from-scratch/blob/main/notebooks/05_input_examples.ipynb",
+    "credit": "Synthetic bright-side task · six fixed inputs · 140 steps · notebook 05",
     "backup": false
   },
   {
@@ -195,14 +195,14 @@
   },
   {
     "topic": "IMAGE–TEXT MATCHING · EXECUTED",
-    "title": "Image–text matching result",
+    "title": "Image and frame matching examples",
     "kind": "wide_diagram",
     "visual": "feedback_text_matching",
     "rows": [],
-    "take": "Cosine similarity ranks the four fixed candidate descriptions.",
-    "note": "01번 노트북의 수치를 사용합니다. 영상은 네 프레임의 정규화된 image embedding을 평균한 뒤 다시 L2 정규화했습니다. 이를 텍스트 벡터와 내적하면 cockatoo0.310537, rocket launch0.157160, dog0.229793, car0.180331입니다. 로켓 사진은 cockatoo0.166689, rocket launch0.264952, dog0.174127, car0.200232입니다. 영상과 사진에서 각각 대응하는 후보가 가장 높았습니다. 이전 슬라이드의 프레임별 score 단순 평균과 집계 방식이 다르므로 0.296과0.311을 같은 값으로 혼동하지 않습니다. 이 발표에서는 노트북의 평균 벡터 재정규화 방식을 사용합니다. Cosine score는 확률이나 보정된 confidence가 아닙니다. 한 영상과 한 사진, 네 후보 문장에 한정된 실행이며 일반 정확도 평가는 아닙니다.",
+    "take": "Each image vector ranks the same four candidate descriptions.",
+    "note": "01번 노트북의 수치를 사용합니다. 영상은 네 프레임의 정규화된 image embedding을 평균한 뒤 다시 L2 정규화했습니다. 이를 텍스트 벡터와 내적하면 cockatoo0.310537, rocket launch0.157160, dog0.229793, car0.180331입니다. 로켓 사진은 cockatoo0.166689, rocket launch0.264952, dog0.174127, car0.200232입니다. 영상과 사진에서 각각 대응하는 후보가 가장 높았습니다. 이전 슬라이드의 프레임별 score 단순 평균과 집계 방식이 다르므로 0.296과0.311을 같은 값으로 혼동하지 않습니다. 이 발표에서는 노트북의 평균 벡터 재정규화 방식을 사용합니다. Cosine score는 확률이나 보정된 confidence가 아닙니다. 한 영상과 한 사진, 네 후보 문장에 한정된 실행이며 일반 정확도 평가는 아닙니다. 표에는 0,1,2,3초의 개별 프레임 네 개와 로켓 사진의 실제 점수를 함께 표시했습니다. 셀 강조는 각 이미지에서 가장 높은 후보입니다. 3초 프레임은 cockatoo0.262와 dog0.249로 다른 프레임보다 두 후보 점수가 가깝습니다. 표의 프레임별 수치와 하단의 평균벡터0.311은 집계가 다릅니다. 장면 자체만으로 점수 차이의 원인을 단정하지 않습니다.",
     "source": "https://github.com/NhWee/multimodal-llm-from-scratch/blob/main/notebooks/01_real_image_video.ipynb · notebooks/results/01_real_image_video.json",
-    "credit": "Normalized frame-mean vector · one clip and one photo · cosine, not probability",
+    "credit": "CLIP ViT-B/32 · four individual frames and one photo · cosine scores, not probabilities",
     "backup": false
   },
   {
@@ -253,9 +253,9 @@
       ]
     ],
     "take": "",
-    "note": "입력의 픽셀은 필터를 통해 패치 특징이 됩니다. 비전 인코더는 문맥을 반영하고 projector는 언어 모델의 입력 폭에 맞춥니다. 답변 모델은 질문과 시각 벡터를 받아 다음 답변 토큰을 예측합니다. 학습에서는 정답과의 오차가 gradient를 통해 학습 대상 가중치로 전달됩니다. 비디오는 프레임 수에 따라 입력 시퀀스가 길어지고 시간 관계도 고려해야 합니다. 실제 데이터의 CLIP 출력은 이미지·텍스트 유사도 계산에 사용했습니다. GitHub의 노트북1–4에서 처리 과정과 결과를 함께 볼 수 있습니다.",
+    "note": "입력의 픽셀은 필터를 통해 패치 특징이 됩니다. 비전 인코더는 문맥을 반영하고 projector는 언어 모델의 입력 폭에 맞춥니다. 답변 모델은 질문과 시각 벡터를 받아 다음 답변 토큰을 예측합니다. 학습에서는 정답과의 오차가 gradient를 통해 학습 대상 가중치로 전달됩니다. 비디오는 프레임 수에 따라 입력 시퀀스가 길어지고 시간 관계도 고려해야 합니다. 실제 데이터의 CLIP 출력은 이미지·텍스트 유사도 계산에 사용했습니다. GitHub의 노트북1–5에서 처리 과정과 결과를 함께 볼 수 있습니다.",
     "source": "https://github.com/NhWee/multimodal-llm-from-scratch/tree/main/notebooks",
-    "credit": "Code, saved outputs and result records: notebooks 01–04",
+    "credit": "Code, saved outputs and result records: notebooks 01–05",
     "backup": false
   }
 ]

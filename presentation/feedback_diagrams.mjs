@@ -12,7 +12,7 @@ export async function drawFeedbackDiagram(h, id) {
  const tinyImage=(values,x,y,size)=>{
   const cell=size/8;
   for(let r=0;r<8;r++)for(let c=0;c<8;c++){
-   const v=Math.round(values[r][c]*255),color=`rgb(${v},${v},${v})`;
+   const v=Math.round(Math.max(0,Math.min(1,values[r][c]))*255),color=`rgb(${v},${v},${v})`;
    rect(s,x+c*cell,y+r*cell,cell,cell,color,C.line,.4);
   }
  };
@@ -53,25 +53,26 @@ export async function drawFeedbackDiagram(h, id) {
   break;
  }
  case 'feedback_filter_calculation': {
-  const r=await read('notebooks/results/02_32_filters.json');
-  heading('Input patch',65,171,250);heading('Weighted sums and bias',359,171,515);heading('Output vector',940,171,275);
-  await pic(s,'media/run/image-patch.png',85,245,160,160);
-  note('14 × 14 RGB pixels',65,417,260,23);note('588 components',65,458,260,23);
-  arr(s,302,310);
-  const cols=[359,425,513,601,689,777];
-  ['Filter','R','G','B','Bias','Output'].forEach((t,i)=>text(s,t,cols[i],250,i?88:66,35,19,C.muted,true,font,'center'));
-  for(let f=0;f<2;f++){
-   const y=298+f*75;
-   line(360,y+57,505);
-   text(s,'F0'+f,359,y,66,48,20,C.navy,true,font,'center');
-   const vals=[...r.channel_sums[f],r.bias[f],r.selected_outputs[f]];
-   vals.forEach((v,j)=>text(s,v.toFixed(3),425+j*88,y,88,48,18,j===4?C.teal:C.navy,j===4,mono,'center'));
+  const r=await read('notebooks/results/05_input_examples.json');
+  heading('Three image patches',65,171,350);heading('Same 32 filters',440,171,350);heading('Patch responses',880,171,330);
+  await pic(s,'feedback-results/rocket-crop.png',65,242,225,225);
+  const colors=[C.teal,'#B35443','#386D9B'];
+  r.patches.forEach((p,i)=>{
+   rect(s,65+p.col*225/24,242+p.row*225/24,225/24,225/24,'none',colors[i],3);
+   block(s,String(i+1),65+p.col*225/24+12,242+p.row*225/24-9,35,32,C.bg,17);
+  });
+  arr(s,324,333);
+  ['Patch','F00','F01','F02','F03'].forEach((t,i)=>text(s,t,[435,710,835,960,1085][i],227,[240,120,120,120,120][i],38,22,C.muted,true,font,i?'center':'left'));
+  for(let i=0;i<3;i++){
+   const p=r.patches[i],y=280+i*78;
+   await pic(s,`feedback-results/example-patch-${i}.png`,445,y,60,60);
+   text(s,`${i+1} · P${p.index}`,517,y,165,60,24,colors[i],true);
+   p.outputs.slice(0,4).forEach((v,j)=>text(s,v.toFixed(3),710+j*125,y,120,60,23,C.navy,false,mono,'center'));
+   line(435,y+66,770);
   }
-  text(s,'Output = Σ(pixel × weight) + bias',359,455,515,75,23,C.body);
-  arr(s,884,310);
-  r.selected_outputs.slice(0,6).forEach((v,i)=>block(s,`F0${i}\n${v.toFixed(3)}`,940+(i%2)*132,245+Math.floor(i/2)*81,121,71,C.light,22));
-  text(s,'First 6 of 32 values',940,499,275,38,20,C.body,false,font,'center');
-  text(s,'32 filters, each with 588 weights + bias',359,212,515,32,19,C.muted);
+  note('Each patch: 14 × 14 × 3',65,487,350,22);
+  note('Σ(pixel × weight) + bias',440,495,470,23);
+  text(s,'4 of 32 values shown',950,495,265,40,20,C.muted);
   break;
  }
  case 'feedback_patch_sequence': {
@@ -123,19 +124,24 @@ export async function drawFeedbackDiagram(h, id) {
   break;
  }
  case 'feedback_encoder': {
-  heading('Local patch features',65,171,310);heading('Position and attention',420,171,390);heading('Contextual features',900,171,315);
-  await pic(s,'feedback-results/rocket-crop.png',65,244,196,196);
-  rect(s,163,244,2,196,C.white);rect(s,65,342,196,2,C.white);
-  for(let i=0;i<4;i++)block(s,'P'+(i+1),72+(i%2)*98,252+Math.floor(i/2)*98,45,31,C.bg,18);
-  arr(s,318,314);
-  block(s,'Patch vectors\n+ position vectors',425,234,320,92,C.white,25);
-  block(s,'Global self-attention',425,358,320,82,C.mid,25);
-  text(s,'↓',565,321,40,40,27,C.teal,true,font,'center');
-  arr(s,808,314);
-  for(let i=0;i<4;i++)block(s,'H'+(i+1),930,235+i*53,190,43,C.mid,22);
-  note('Four positions shown',65,474,310,21);
-  note('Each position can read all patches',420,474,410,21);
-  note('One vector per position',900,474,315,21);
+  const r=(await read('notebooks/results/05_input_examples.json')).attention;
+  heading('Input: 8 × 8 image',65,171,330);heading('P1 attention weights',445,171,610);
+  note('Trained TinyVLM · head 0 of 4',65,210,1140,20);
+  ['P1','P2','P3','P4'].forEach((v,j)=>text(s,v,445+j*140,242,125,33,21,C.muted,true,font,'center'));
+  for(let i=0;i<2;i++){
+   const y=290+i*120;
+   tinyImage(r.inputs[i],65,y,88);
+   rect(s,65,y,44,44,'none',C.teal,3);
+   text(s,i?'Right bright':'Left bright',170,y+12,220,46,24,C.navy,true);
+   arr(s,387,y+19);
+   r.weights[i][0].forEach((v,j)=>{
+    const col='#'+[0,125,130].map(c=>Math.round(248+(c-248)*v).toString(16).padStart(2,'0')).join('');
+    block(s,v.toFixed(3),445+j*140,y+8,125,66,col,25);
+   });
+   text(s,'sum = 1',1020,y+14,190,46,23,C.body);
+  }
+  text(s,'P1 / P2: top row    P3 / P4: bottom row',65,514,600,35,20,C.muted);
+  text(s,'Weighted values → encoder → 4 × 32 features',650,514,560,35,21,C.teal,true);
   break;
  }
  case 'feedback_decoder': {
@@ -174,30 +180,28 @@ export async function drawFeedbackDiagram(h, id) {
  }
  case 'feedback_training_result': {
   const t=await read('notebooks/results/04_training_flow.json');
-  heading('Fixed input',65,171,170);heading('Correct-answer probability',235,171,430);heading('Batch training loss',735,171,475);
-  for(let i=0;i<2;i++){
-   const y=232+i*153;
-   tinyImage(t.fixed_inputs[i][0],65,y,88);
-   text(s,i?'RIGHT':'LEFT',65,y+91,150,32,20,C.navy,true);
-   for(let j=0;j<2;j++){
-    const value=(j?t.after:t.before).correct_probabilities[i],by=y+10+j*43;
-    text(s,j?'After':'Before',225,by-3,90,32,20,C.body);
-    rect(s,321,by+4,224,23,C.light);rect(s,321,by+4,224*value,23,j?C.teal:C.blue);
-    text(s,(value*100).toFixed(1)+'%',550,by-4,112,38,23,j?C.teal:C.navy,j===1);
-   }
+  const r=await read('notebooks/results/05_input_examples.json');
+  heading('Same question: Which side is bright?',65,171,760);heading('Training loss',900,171,310);
+  ['Clean','With noise','Lower contrast'].forEach((v,j)=>text(s,v,65+j*270,217,245,36,22,C.muted,true));
+  for(let i=0;i<6;i++){
+   const p=r.examples[i],col=Math.floor(i/2),row=i%2,x=65+col*270,y=270+row*130;
+   tinyImage(p.input,x,y,72);
+   text(s,'Target: '+p.target,x+82,y-7,175,32,20,C.navy,true);
+   const predicted=p.prediction_id===3?'LEFT':p.prediction_id===4?'RIGHT':p.prediction;
+   text(s,'Output: '+predicted,x+82,y+22,175,32,20,predicted===p.target?C.teal:'#B35443',true);
+   text(s,`${(100*p.before_correct_probability).toFixed(1)}% →`,x+82,y+53,170,28,18,C.body);
+   text(s,`${(100*p.after_correct_probability).toFixed(1)}%`,x+82,y+78,170,30,21,predicted===p.target?C.teal:'#B35443',true);
   }
-  const x0=776,base=460,scale=200/2.2;
-  for(const value of [0,1,2]){
-   line(768,base-value*scale,425);
-   text(s,String(value),710,base-value*scale-14,55,28,18,C.muted,false,font,'right');
-  }
+  text(s,'Correct-token probability: before → after',65,524,815,32,22,C.body);
+  rect(s,871,180,2,370,C.line);
+  text(s,'2.1210 → 0.0035',900,224,310,42,25,C.teal,true);
+  const base=468,scale=170/2.2;
+  for(const v of [0,1,2]){line(923,base-v*scale,285);text(s,String(v),885,base-v*scale-14,35,28,17,C.muted,false,font,'right');}
   t.training.history.forEach((v,i)=>{
-   rect(s,x0+i*59,base-v.loss*scale,33,v.loss*scale,C.teal);
-   text(s,String(v.step),x0+i*59-12,467,57,30,18,C.muted,false,font,'center');
+   rect(s,925+i*40,base-v.loss*scale,23,v.loss*scale,C.teal);
+   text(s,String(v.step),916+i*40,475,42,30,16,C.muted,false,font,'center');
   });
-  text(s,'Step',952,498,100,30,19,C.body,false,font,'center');
-  text(s,t.training.history[0].loss.toFixed(4)+' to '+t.training.history.at(-1).loss.toFixed(4),735,214,475,43,27,C.teal,true);
-  text(s,'Fresh synthetic samples: 256 / 256 correct',65,521,1140,35,23,C.body);
+  text(s,'Training step',917,514,280,35,20,C.body,false,font,'center');
   break;
  }
  case 'feedback_sampling_budget': {
@@ -233,20 +237,20 @@ export async function drawFeedbackDiagram(h, id) {
  }
  case 'feedback_text_matching': {
   const r=await read('notebooks/results/01_real_image_video.json'),names=['cockatoo','rocket launch','dog','car'];
-  heading('Video: mean of four frame vectors',65,171,580);heading('Rocket image',690,171,525);
-  await pic(s,'media/run/frame-0.jpg',65,224,114,64);await pic(s,'photos/rocket.jpg',690,224,114,64);
-  const sets=[r.video_mean_scores,r.frame_and_image_scores[4]],starts=[65,690];
-  sets.forEach((values,col)=>{
-   const x=starts[col],best=values.indexOf(Math.max(...values));
-   for(let i=0;i<4;i++){
-    const y=308+i*54;
-    text(s,names[i],x,y-6,172,38,21,C.body);
-    rect(s,x+180,y+3,265,23,C.light);
-    rect(s,x+180,y+3,265*values[i]/.4,23,i===best?C.teal:C.blue);
-    text(s,values[i].toFixed(3),x+451,y-8,86,42,23,i===best?C.teal:C.navy,i===best);
+  const xs=[260,450,640,830,1020];
+  heading('Candidate text',65,308,190);
+  for(let i=0;i<5;i++){
+   text(s,i<4?`${i} s`:'Rocket photo',xs[i],175,180,39,23,C.navy,true,font,'center');
+   await pic(s,i<4?`media/run/frame-${i}.jpg`:'photos/rocket.jpg',xs[i]+10,225,160,90);
+   const values=r.frame_and_image_scores[i],best=values.indexOf(Math.max(...values));
+   for(let j=0;j<4;j++){
+    const y=348+j*43;
+    if(j===best)rect(s,xs[i],y,180,37,C.mid);
+    text(s,values[j].toFixed(3),xs[i],y,180,37,24,j===best?C.teal:C.body,j===best,mono,'center');
    }
-  });
-  text(s,'Cosine scores, not probabilities',65,528,1140,29,20,C.muted);
+  }
+  names.forEach((v,i)=>text(s,v,65,348+i*43,190,37,22,C.body));
+  text(s,'Video mean vector: cockatoo 0.311, highest of four candidates',65,529,1140,30,21,C.teal,true);
   break;
  }
  case 'feedback_destinations': {

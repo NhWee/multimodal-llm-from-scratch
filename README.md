@@ -12,6 +12,7 @@ Sebastian Raschka의 *Build a Large Language Model (From Scratch)* 2·3·5·7장
 | 패치 임베딩의 필터 연산 | [02 · 필터 연산](notebooks/02_32_filters.ipynb) | RGB별 가중합과 bias, 필터 가중치와 출력 맵, 사전학습 CLIP 필터 |
 | 패치 크기와 공간 문맥 | [03 · 패치 크기와 공간 문맥](notebooks/03_patch_size_context.ipynb) | 분할·재조립 오차, crop 크기별 CLIP 점수, 투영 행렬의 차원 |
 | 시각 입력과 답변의 학습 | [04 · 학습 과정과 결과](notebooks/04_training_flow.ipynb) | 합성 이미지의 학습 전후 확률, 답변 손실, 필터와 모듈별 가중치 변화 |
+| 여러 입력의 비교 | [05 · 입력별 결과와 attention](notebooks/05_input_examples.ipynb) | 패치3개, 합성입력6개, attention 가중치와 낮은 대비의 실패 사례 |
 
 [설치와 실행 결과](notebooks/README.md) · [수치 JSON](notebooks/results/)
 
