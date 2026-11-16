@@ -4,44 +4,43 @@
 
 [`slides/image-video-embeddings.html`](../slides/image-video-embeddings.html)은 영어 본문과 한국어 발표 노트를 갖춘 20장 후속 발표입니다. 첫 페이지에서 GitHub 저장소로 이동할 수 있습니다.
 
-- **1–12:** 이미지 패치, Conv2d, 비전 인코더·프로젝터, GPT 입력과 실제 JPEG 처리
-- **13:** 실제 MP4 재생과 네 프레임의 처리 흐름
-- **14:** source fps와 sampling fps, 1·2·4 fps의 입력 시점
-- **15:** RGB frame batching 코드와 framewise 처리의 일치 결과
-- **16:** 실행 결과 — 토큰 수와 출력 텐서 저장 공간
-- **17:** 공개 사전학습 CLIP을 실행한 프레임 특징과 cosine 행렬
-- **18:** 텍스트 후보와의 유사도, 로켓 사진 대조 입력
-- **19:** 같은 특징을 역순으로 놓은 mean-pooling 대조 결과
-- **20:** 확인한 결과와 남은 평가 범위
+- **1–2:** 이미지 입력에서 답변까지의 전체 경로
+- **3–4:** 실제 JPG 전처리와 RGB 패치 추출
+- **5–6:** 필터별 가중합과 출력 값, 응답 맵을 패치 시퀀스로 배열하는 과정
+- **7–8:** 패치 크기 실험 결과와 비전 인코더의 공간 문맥
+- **9–10:** 작은 합성 모델의 projector, 질문 입력과 답변 출력
+- **11–12:** 손실·gradient·가중치 수정과 실제 학습 전후 결과
+- **13–15:** 실제 MP4 재생, 프레임 샘플링과 패치 시퀀스
+- **16–18:** 고정된 사전학습 CLIP의 입력·출력, 문장 유사도와 프레임 역순 대조
+- **19–20:** 출력의 사용처와 요약
 
 ```bash
 node presentation/build_html.mjs --embeddings
 ```
 
-내용은 `image_video_embeddings.json`, 도식은 `scene.mjs`에 있습니다. 계산 그래프는 `advanced/plot_video_results.py`가 결과 JSON을 읽어 그립니다. 표·텍스트·도식은 편집 가능한 HTML이고, 과학 그래프의 원본 SVG도 보관합니다. 새 그래프의 숫자를 직접 수정하지 않고 실행 결과를 다시 생성하세요.
+내용은 `image_video_embeddings.json`, 추가 도식은 `feedback_diagrams.mjs`, 공통 배치는 `scene.mjs`에 있습니다. 표·도식·결과 막대는 편집 가능한 HTML 요소입니다. 그림과 숫자는 [출력이 저장된 노트북 01–04](../notebooks/README.md)와 결과 JSON을 사용합니다.
 
-### 실제 결과 재현
-
-```bash
-python -m pip install -r advanced/requirements-video-results.txt
-python advanced/video_results.py
-python advanced/plot_video_results.py
-node presentation/build_html.mjs --embeddings
-```
-
-첫 실행에는 CPU에서 사용할 공개 CLIP 체크포인트 약 605 MB를 다운로드합니다. 가중치는 저장소에 포함하지 않습니다. [실행 결과와 표](../advanced/results/video/README.md), [원시 JSON](../advanced/results/video/results.json), [전체 텐서](../advanced/results/video/tensors.npz)를 확인할 수 있습니다.
-
-13–16장은 336×336 RGB와 무작위 Conv2d의 패치 사영이고, 17–19장은 공식 224×224 전처리와 사전학습 CLIP의 512차원 frame feature입니다. 두 경로의 크기와 의미를 구분합니다. 이전의 additive position·Qwen2-VL 구조 설명은 `video_theory_backup.json`에 보관했습니다.
-
-### 이미지와 기본 MP4 예시
+### 결과 재현과 자료 생성
 
 ```bash
+python -m pip install -r notebooks/requirements.txt
+python notebooks/execute.py
 python advanced/real_media_embeddings.py
+python advanced/export_feedback_assets.py
+node presentation/build_html.mjs --embeddings
 ```
 
-12장은 `rocket.jpg`에서 실제로 계산한 패치 임베딩 숫자를 보여줍니다. 13장의 재생용 4초 미리보기와 프레임들은 HTML 안에 포함되어 오프라인으로 표시됩니다. 오른쪽 프레임을 클릭하면 영상의 해당 시점으로 이동합니다. 프레임 클릭은 재생 시점을 바꾸며 수치 결과는 Python에서 계산해 저장한 값입니다.
+실제 RGB 투영은 336×336, P=14, D=32 랜덤 가중치입니다. 9–12장의 TinyVLM 학습은 8×8 흑백 합성 이미지, 4개 패치, 비전 폭 32, decoder 폭 48을 사용합니다. 16–18장의 CLIP은 공식 224×224 전처리, P=32, 비전 폭 768, 최종 512차원 벡터를 사용하며 이번 실행에서 가중치를 고정합니다.
 
-입력 출처와 이 기본 실행의 결과는 [`assets/media/README.md`](assets/media/README.md)에 있습니다. 이미지·프레임의 출처, 실제 전처리 조건과 가중치 학습 여부를 발표 노트에 함께 기록했습니다.
+학습 결과는 [04번 노트북](../notebooks/04_training_flow.ipynb)과 [결과 JSON](../notebooks/results/04_training_flow.json)에 있습니다. 같은 합성 입력의 정답 확률, batch 손실, 첫 step의 필터 가중치 수정, 모듈별 파라미터 변화를 기록했습니다. 전체 사진 인식 성능을 의미하지 않습니다.
+
+CLIP 문장 점수는 [01번 결과](../notebooks/results/01_real_image_video.json)를 사용합니다. 영상 프레임 벡터를 평균하고 다시 정규화한 값입니다. 이전 `advanced/results/video/`의 프레임별 score 평균과 집계 방식을 구분합니다.
+
+첫 CLIP 실행에는 약 605 MB의 공개 가중치를 다운로드합니다. 가중치는 저장소에 포함하지 않습니다. [기존 비디오 실행 내역](../advanced/results/video/README.md), [원시 JSON](../advanced/results/video/results.json), [전체 텐서](../advanced/results/video/tensors.npz)도 유지합니다.
+
+### 영상 재생
+
+13장의 4초 미리보기와 프레임은 HTML에 포함되어 오프라인으로 표시됩니다. 오른쪽 프레임을 클릭하면 영상의 해당 시점으로 이동합니다. 수치 결과는 Python에서 계산해 저장한 값입니다. 입력 출처와 처리 조건은 [데이터 안내](assets/media/README.md)에 있습니다.
 
 ## 상세 발표자료
 

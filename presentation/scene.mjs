@@ -1,5 +1,6 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
+import {drawFeedbackDiagram} from './feedback_diagrams.mjs';
 export async function buildScene(root,data,p){
 const C={navy:'#102A43',body:'#344E5C',muted:'#587183',bg:'#F7FAFC',teal:'#007D82',line:'#B3CED3',light:'#E8F2F5',mid:'#C4E2E4',white:'#FFFFFF',gray:'#E4EAEE',blue:'#BCD3E2',dark:'#1A5266'};
 const titleFont='Source Serif 4',font='IBM Plex Sans',mono='IBM Plex Mono';
@@ -14,6 +15,10 @@ function tag(s,t,x,y,w=240){text(s,t,x,y,w,28,15,C.muted,true)}
 async function pic(s,file,x,y,w,h,fit='contain'){let b=await fs.readFile(path.join(root,'presentation/assets',file));s.images.add({blob:new Uint8Array(b),contentType:/\.jpe?g$/i.test(file)?'image/jpeg':'image/png',position:{left:x,top:y,width:w,height:h},fit,alt:file})}
 async function videoResults(){return JSON.parse(await fs.readFile(path.join(root,'advanced/results/video/results.json'),'utf8'))}
 async function diagram(s,id){
+ if(id.startsWith('feedback_')){
+  await drawFeedbackDiagram({root,s,C,text,rect,block,arr,pic,font,mono},id);
+  return;
+ }
  switch(id){
  case 'video_sampling_detail': {
   const r=await videoResults();
@@ -42,6 +47,7 @@ async function diagram(s,id){
   for(let t=0;t<4;t++)for(let j=0;j<8;j++)rect(s,851+j*38,235+t*37,33,29,t%2?C.light:C.mid,C.line,1);
   text(s,'[4, 3, 336, 336]',65,408,335,43,22,C.navy,true,mono);
   text(s,'[4, 576, 32]',445,408,345,43,22,C.navy,true,mono);
+  text(s,'Random weights, shared by all frames',445,370,345,32,18,C.muted);
   text(s,'[1, 4, 576, 32]',835,396,380,37,22,C.navy,true,mono);
   text(s,'→ [1, 2304, 32]',835,435,380,37,22,C.teal,true,mono);
   rect(s,61,488,1155,68,C.light);
@@ -328,12 +334,12 @@ async function diagram(s,id){
   text(s,'One patch',336,171,190,40,24,C.navy,true);
   text(s,'Flatten RGB',548,171,295,40,24,C.navy,true);
   text(s,'Patch matrix',932,171,278,40,24,C.navy,true);
-  await pic(s,'photos/astronaut.png',65,224,200,200);
+  await pic(s,'feedback-results/rocket-crop.png',65,224,200,200);
   for(let j=1;j<24;j++){
    rect(s,65+j*200/24,224,.7,200,C.white);
    rect(s,65,224+j*200/24,200,.7,C.white);
   }
-  rect(s,65+10*200/24,224+8*200/24,200/24,200/24,'none',C.teal,3);
+  rect(s,65+12*200/24,224+12*200/24,200/24,200/24,'none',C.teal,3);
   text(s,'336 × 336 px image\n24 × 24 = 576 patches',65,429,265,64,20,C.body);
   arr(s,282,301);
   for(const [x,y,fill] of [[376,237,blue],[358,255,green],[340,273,red]]){

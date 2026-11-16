@@ -1,0 +1,16 @@
+# 노트북 결과를 사용하는 발표 자료
+
+`advanced/export_feedback_assets.py`가 실행 결과와 원본 입력에서 생성합니다.
+
+- `rocket-crop.png`: 로켓 JPG를 짧은 변 336으로 리사이즈하고 중앙 336×336을 자른 무손실 표시용 이미지.
+- `rocket-region-14.png`: 같은 crop의 중심 14×14 영역. 03번 노트북의 단독 crop 입력과 같습니다.
+- `patch-response.json`: 저장된 이미지 패치 벡터에서 꺼낸 F00의 24×24 출력 맵. 02번 노트북의 선택 패치 값과 수치 일치를 검증합니다.
+
+사진 원본과 권리 정보는 [사진 출처](../photos/README.md)에 있습니다. 패치 응답은 seed 7의 랜덤 Conv2d 출력입니다.
+
+발표의 학습 전후 확률·손실·가중치 수정은 [04번 결과](../../../notebooks/results/04_training_flow.json)를, CLIP 문장 점수는 [01번 결과](../../../notebooks/results/01_real_image_video.json)를 직접 읽습니다. 결과표와 막대그래프, 맵은 HTML 요소로 생성합니다.
+
+```bash
+python advanced/export_feedback_assets.py
+node presentation/build_html.mjs --embeddings
+```
