@@ -7,7 +7,7 @@
     "visual": "Pixels → visual tokens → language-model input",
     "rows": [],
     "take": "",
-    "note": "이번 발표는 연구 소개 다음 단계의 방법·구현 발표입니다. 실제 사진의 전처리와 패치 추출을 확인하고, Conv2d 사영, 비전 인코더와 projector, GPT 입력 연결까지 코드를 따라갑니다. 비디오는 프레임 샘플링, batch 처리, 공간·시간 임베딩으로 확장합니다. 앞부분의 336×336 RGB shape 예시와 8×8 합성 이미지 학습 모델은 구분해서 설명합니다. 각 데모의 가중치와 설정은 교육용이며 마지막에는 실제 Qwen2-VL의 입력부와 차이를 봅니다.",
+    "note": "이번 발표는 연구 소개 다음 단계의 방법·구현 발표입니다. 실제 사진의 전처리와 패치 추출을 확인하고, Conv2d 사영, 비전 인코더와 projector, GPT 입력 연결까지 코드를 따라갑니다. 비디오는 프레임 샘플링, batch 처리, 공간·시간 임베딩으로 확장합니다. 앞부분의 336×336 RGB shape 예시와 8×8 합성 이미지 학습 모델은 구분해서 설명합니다. 후반부는 실제 MP4에서 프레임을 샘플링한 실행, 패치 토큰 수 비교, 사전학습 CLIP의 특징과 텍스트 유사도, 프레임 순서 대조 실험의 결과를 중심으로 설명합니다. 임의 초기화 사영과 사전학습 표현은 구분합니다.",
     "source": "Based on the image/video sections of slides/multimodal-attention.html",
     "backup": false,
     "credit": "Image/video embedding implementation",
@@ -140,149 +140,122 @@
     "visual": "real_image_file",
     "rows": [],
     "take": "A real JPEG produces 576 patch vectors of width 32.",
-    "note": "실제 rocket.jpg 파일을 Python에서 열고 실행한 결과입니다. 원본은 640×427 RGB 사진입니다. 짧은 변을 336으로 맞추고 가운데 336×336을 자른 뒤 픽셀 값을 255로 나누어 [1,3,336,336]으로 바꿉니다. 이는 설명을 위한 전처리이고 CLIP의 정규화까지 재현하지 않습니다.\n\n14×14 패치와 stride 14, 출력 채널 32의 Conv2d를 적용해 [1,32,24,24]를 만든 뒤 [1,576,32]로 재배열했습니다. 가운데 청록 테두리는 0부터 센 행12, 열12의 패치이며 sequence index는 300입니다. 오른쪽 숫자는 이 패치의 실제 출력 32개 중 첫 여섯 값입니다. 발표용으로 소수 셋째 자리까지 반올림했으며 전체 float32 텐서는 embeddings.npz에 저장했습니다.\n\nConv2d는 seed7로 임의 초기화했습니다. 사진은 실제 데이터이지만 출력이 로켓이나 발사 장면이라는 의미를 학습한 것은 아닙니다. 다음 단계로 사전학습 ViT를 대입할 수 있으나 이 장은 직접 만든 패치 사영의 데이터 흐름을 확인합니다. 수치와 파일 해시는 presentation/assets/media/run/results.json에 있습니다.\n\n실행: python advanced/real_media_embeddings.py\n다른 입력: python advanced/real_media_embeddings.py --image /path/to/photo.jpg --video /path/to/video.mp4 --seconds 0 1 2 3 --output /tmp/my-media-run",
+    "note": "실제 rocket.jpg 파일을 Python에서 열고 실행한 결과입니다. 원본은 640×427 RGB 사진입니다. 짧은 변을 336으로 맞추고 가운데 336×336을 자른 뒤 픽셀 값을 255로 나누어 [1,3,336,336]으로 바꿉니다. 이는 설명을 위한 전처리이고 CLIP의 정규화까지 재현하지 않습니다.\n\n14×14 패치와 stride 14, 출력 채널 32의 Conv2d를 적용해 [1,32,24,24]를 만든 뒤 [1,576,32]로 재배열했습니다. 가운데 청록 테두리는 0부터 센 행12, 열12의 패치이며 sequence index는 300입니다. 오른쪽 숫자는 이 패치의 실제 출력 32개 중 첫 여섯 값입니다. 발표용으로 소수 셋째 자리까지 반올림했으며 전체 float32 텐서는 embeddings.npz에 저장했습니다.\n\nConv2d는 seed7로 임의 초기화했습니다. 사진은 실제 데이터이지만 출력이 로켓이나 발사 장면이라는 의미를 학습한 것은 아닙니다. 이 장은 직접 만든 패치 사영의 데이터 흐름을 확인합니다. 17장에서는 실제 사전학습 CLIP을 실행해 얻은 프레임 특징을 이어서 봅니다. 수치와 파일 해시는 presentation/assets/media/run/results.json에 있습니다.\n\n실행: python advanced/real_media_embeddings.py\n다른 입력: python advanced/real_media_embeddings.py --image /path/to/photo.jpg --video /path/to/video.mp4 --seconds 0 1 2 3 --output /tmp/my-media-run",
     "source": "advanced/real_media_embeddings.py · presentation/assets/media/run/results.json · presentation/assets/photos/README.md",
     "credit": "Actual JPEG input and computed outputs · randomly initialized Conv2d",
     "backup": false
   },
   {
-    "topic": "VIDEO INPUT",
-    "title": "Video frames → visual tokens",
-    "kind": "wide_diagram",
-    "visual": "video_pipeline",
-    "rows": [],
-    "take": "A video starts as frames; the model must retain where and when they appear.",
-    "note": "비디오 파트는 전체 처리 흐름을 먼저 봅니다. 왼쪽 여섯 합성 프레임에서 0, 2, 4번을 고르고 순서대로 같은 이미지 인코더에 넣습니다. 인코더를 프레임마다 따로 학습하는 것이 아니라 가중치를 공유합니다. 프레임당 네 패치를 만든다는 단순한 baseline에서는 세 프레임×네 패치=열두 시각 위치가 됩니다. 프레임 사이 간격이 커지면 짧은 사건을 놓칠 수 있고, 어디의 패치인지와 언제의 프레임인지 구분하는 신호도 필요합니다. 다음 장에서 frame batch 코드를 보고 공간·시간 위치 신호로 이어갑니다. 점이 움직이는 프레임은 구조를 설명하는 합성 도식이며 실제 영상이 아닙니다. 실제 모델의 시공간 패치와 병합은 18장에서 구분합니다.",
-    "source": "advanced/video_tokens.py",
-    "backup": false,
-    "credit": "Framewise baseline · shared image encoder · synthetic frame sequence"
-  },
-  {
-    "topic": "VIDEO IMPLEMENTATION",
-    "title": "Apply the image encoder to each frame",
-    "kind": "code",
-    "visual": "# video: [B,T,C,H,W]\nframes = video.reshape(B*T, C, H, W)\nx = encoder(frames)  # [B*T,P,D]\nx = x.reshape(B, T, P, D)\ntokens = x.flatten(1, 2)  # [B,T*P,D]",
-    "rows": [
-      [
-        "Batch axis",
-        "Every sampled frame uses the same image encoder."
-      ],
-      [
-        "Sequence axis",
-        "Flatten time and patch positions into one sequence."
-      ],
-      [
-        "Missing piece",
-        "Which frame and location does each vector belong to?"
-      ]
-    ],
-    "take": "Frame batching shares the encoder; position information identifies the inputs.",
-    "note": "advanced/video_tokens.py의 핵심 코드입니다. toy 실습은 합성 프레임 텐서를 사용합니다. prepare_media.py는 실제 파일을 읽을 수 있지만 무작위 가중치의 인코더로 텐서 형태를 확인하는 것이며 영상의 의미를 이해하지 못합니다.\n\n다음 장은 같은 frame batching 원리를 실제 MP4와 RGB Conv2d 사영에 적용합니다. 이 장의 encoder 코드는 8×8 grayscale toy 예시이고, 실제 파일 예시는 336×336 RGB와 576개 패치를 사용합니다.",
-    "source": "advanced/video_tokens.py · advanced/prepare_media.py",
-    "backup": false,
-    "credit": "advanced/video_tokens.py · simple framewise baseline"
-  },
-  {
-    "topic": "REAL FILE EXAMPLE · VIDEO",
-    "title": "Real video: MP4 to frame embeddings",
+    "topic": "VIDEO · ACTUAL INPUT",
+    "title": "Real video: decode, sample and embed",
     "kind": "wide_diagram",
     "visual": "real_video_file",
     "rows": [],
     "take": "4 sampled frames × 576 patches = 2304 visual positions.",
-    "note": "실제로 촬영한 cockatoo.mp4를 디코딩한 결과입니다. imageio의 표준 예제 파일을 사용했습니다. 원본은 1280×720, 20fps, 14초이며 프레임 index 0,20,40,60을 골랐습니다. 따라서 샘플 시점은 0,1,2,3초입니다. 이 샘플은 고정 프레임률 영상입니다. 가변 프레임률 파일에서는 실제 presentation timestamp를 기준으로 샘플링해야 합니다.\n\n왼쪽 재생기는 같은 원본의 처음 4초를 브라우저 호환 H.264 yuv420p로 줄여 저장한 무음 미리보기입니다. 원본 MP4도 저장소에 포함했습니다. 오른쪽 프레임을 클릭하면 해당 시점으로 이동합니다. 오른쪽은 그 시점의 실제 프레임을 RGB 336×336으로 전처리한 결과이며 격자는 14×14 패치를 표시합니다. 이 예시에서는 중앙 crop으로 양쪽 일부가 빠집니다.\n\n네 입력은 [1,4,3,336,336]입니다. 같은 Conv2d 가중치를 프레임마다 적용해 [1,4,576,32]를 얻고, 시간과 패치 축을 합쳐 [1,2304,32]로 바꿨습니다. 프레임별 처리와 묶음 처리가 같은 결과인지 실행 코드에서 확인합니다. 저장된 임베딩 값은 실제 디코딩한 픽셀에서 계산한 값입니다.\n\n이 장에는 시간 위치 신호, 비전 Transformer, projector, 언어 decoder를 추가하지 않았습니다. 프레임을 영상으로 이해하는 모델이나 pretrained 모델의 출력은 아닙니다. 뒤의 공간·시간 위치 장에서 무엇이 더 필요한지 설명합니다.\n\n원본 및 출처: https://github.com/imageio/imageio-binaries/blob/master/images/cockatoo.mp4\nimageio 문서는 표준 예제 자료를 알려진 범위에서 public domain으로 안내합니다: https://imageio.readthedocs.io/en/v2.37.3/user_guide/standardimages.html",
-    "source": "advanced/real_media_embeddings.py · presentation/assets/media/run/results.json · https://imageio.readthedocs.io/en/v2.37.3/user_guide/standardimages.html",
+    "note": "실제 cockatoo.mp4를 먼저 재생합니다. 원본은 1280×720, 20fps, 14초이고 플레이어는 같은 영상의 처음 4초를 무음으로 변환한 미리보기입니다. 0,1,2,3초의 원본 프레임을 디코딩하고 RGB 336×336 crop으로 바꾼 결과가 오른쪽입니다. 클릭하면 해당 시점으로 이동합니다.\n\n각 프레임의 동일한 14×14 위치를 동일한 Conv2d 가중치로 처리합니다. 네 프레임의 [1,4,576,32]를 시간 순서대로 이어 [1,2304,32]로 만듭니다. 이는 무작위 패치 사영 경로이고, 17장부터 사전학습 CLIP의 출력은 별도 설정으로 보여줍니다.\n\n이후 질문은 프레임을 어떤 간격으로 뽑는가, 한꺼번에 처리해도 같은 값이 나오는가, 입력 수가 늘면 텐서 크기가 어떻게 달라지는가, 학습된 특징은 무엇을 구별하고 순서는 보존하는가입니다. 실제 실행은 advanced/video_results.py이며 JSON과 전체 텐서가 advanced/results/video에 있습니다. 입력 영상의 출처는 presentation/assets/media/README.md입니다.",
+    "source": "advanced/video_results.py · advanced/results/video/results.json · presentation/assets/media/README.md",
     "credit": "Real footage: imageio cockatoo sample · computed outputs · untrained Conv2d",
     "backup": false
   },
   {
-    "topic": "SPATIAL AND TEMPORAL POSITION",
-    "title": "Same content, different position",
-    "kind": "lab",
-    "visual": "temporal",
+    "topic": "VIDEO · FRAME SELECTION",
+    "title": "Sampling FPS selects the frames",
+    "kind": "wide_diagram",
+    "visual": "video_sampling_detail",
     "rows": [],
-    "take": "Position signals identify where and when a patch appears.",
-    "note": "같은 내용 특징 [1,2]를 유지하고 frame index와 patch index를 바꿉니다. 공간 lookup과 시간 lookup을 더하면 서로 다른 위치의 같은 내용에 다른 벡터가 부여됩니다. Time signal을 끄면 이 예제에서 같은 patch index의 값은 frame index와 무관해집니다. 다만 LLM에 이미 입력 순서와 1D position이 있을 수 있으므로 시간을 끄면 모든 순서 정보가 사라진다는 뜻은 아닙니다. 숫자는 손으로 계산할 수 있도록 고정한 2차원 예시이며 학습 결과가 아닙니다. 실제 nn.Embedding으로 구현하는 다음 장과 연결합니다. 이 additive embedding은 Qwen2-VL의 M-RoPE가 아닙니다.",
-    "source": "advanced/temporal_embeddings.py · Additive position teaching example",
-    "credit": "Fixed 2-D lookup tables · not M-RoPE",
+    "take": "20 source fps → select 1, 2 or 4 input frames per second.",
+    "note": "source fps와 sampling fps를 구분합니다. 원본 파일은 1초에 20프레임을 담고 있습니다. 0≤t<4초라는 같은 구간에서 모델에 넣을 시점을 1초, 0.5초, 0.25초 간격으로 선택했습니다. 각각 프레임 index [0,20,40,60], [0,10,...,70], [0,5,...,75]입니다. 재생 속도를 바꾼 것이 아니라 입력 프레임 수를 바꿨습니다.\n\n그림 위쪽의 네 사진은 0,1,2,3초의 실제 프레임이며 아래 막대는 각 조건에서 선택한 모든 시점입니다. 4초 끝점은 포함하지 않아 4,8,16프레임이 됩니다. 촘촘한 샘플링은 사이의 변화를 덜 생략하지만 비용을 늘립니다. 이 한 영상에서 인식 정확도 향상을 평가한 것은 아닙니다. 이 데모는 constant frame rate에 맞춰 round(time×fps)로 index를 계산합니다. 가변 프레임률 영상은 presentation timestamp를 사용해야 합니다.",
+    "source": "advanced/video_results.py · advanced/results/video/results.json",
+    "credit": "Recorded CPU execution · real video input",
     "backup": false
   },
   {
-    "topic": "PYTORCH IMPLEMENTATION",
-    "title": "Add spatial and temporal lookup vectors",
-    "kind": "code",
-    "visual": "# __init__: trainable lookup tables\nself.space = nn.Embedding(max_patches, D)\nself.time = nn.Embedding(max_frames, D)\n\n# forward: patches [B,T,P,D]\ns = self.space(patch_ids)[None,None,:,:]\nt = self.time(frame_ids)[None,:,None,:]\nx = patches + s + t",
-    "rows": [
-      [
-        "Spatial table",
-        "One vector per patch position."
-      ],
-      [
-        "Temporal table",
-        "One vector per sampled frame index."
-      ],
-      [
-        "Broadcasting",
-        "The feature width stays D; T and P stay separate."
-      ]
-    ],
-    "take": "The lookup tables are learnable parameters, not automatic motion understanding.",
-    "note": "실제 실행 파일은 advanced/temporal_embeddings.py입니다. 입력은 아직 공간·시간 정보를 더하지 않은 patch-projected tensor [B,T,P,D]입니다. spatial table은 [P,D]를 [1,1,P,D]로, temporal table은 [T,D]를 [1,T,1,D]로 확장하여 batch와 위치 축에 broadcast합니다. 여기서 P개의 패치 index는 고정된 격자의 위치이며 해상도를 바꿨을 때 자동으로 같은 좌표계를 보존하지 않습니다. 실제 동적 해상도에는 보간, 별도 좌표계나 RoPE 등의 설계가 필요합니다. 스크립트의 embedding은 임의 초기화 상태이고, 같은 내용이 위치에 따라 다른 벡터가 된다는 사실만 확인합니다. 원래 VisionEncoder는 이미 공간 위치 임베딩을 더하므로 그 출력에 이 모듈의 spatial term을 다시 더하는 것이 기본 경로는 아닙니다. 시간 간격을 실제 초 단위로 표현하는 timestamp embedding과도 구분합니다.",
-    "source": "advanced/temporal_embeddings.py",
-    "credit": "Executable additive-position example · input [B,T,P,D]",
+    "topic": "VIDEO · IMPLEMENTATION",
+    "title": "RGB frames to patch-token sequence",
+    "kind": "wide_diagram",
+    "visual": "video_rgb_batch",
+    "rows": [],
+    "take": "Batched and framewise outputs match (max absolute error = 0).",
+    "note": "video [B,T,Ch,H,W]에서 B와 T를 묶어 [B×T,Ch,H,W]를 만듭니다. 이 실험은 B=1,T=4,Ch=3,H=W=336입니다. 동일한 Conv2d(3,32,kernel_size=14,stride=14)를 네 프레임에 적용하면 [4,32,24,24]가 나오고 공간 축을 펼쳐 [4,576,32]로 바꿉니다. 시간 축을 되살려 [1,4,576,32]로 보고, 마지막에는 시간과 패치를 이어 [1,2304,32]를 얻습니다.\n\n여기서는 32개의 출력 채널을 쓰는 무작위 가중치 사영입니다. 프레임을 하나씩 처리한 결과와 batch로 처리한 결과를 모든 샘플링 조건에서 비교했고 기록된 최대 절대 오차는 0.0입니다. 이는 프레임을 묶는 구현이 값을 보존하는지 확인한 것이며 영상 의미를 학습했다는 결과는 아닙니다. 텐서 전체가 tensors.npz에 저장되어 있습니다.",
+    "source": "advanced/video_results.py · advanced/results/video/results.json",
+    "credit": "Recorded CPU execution · real video input",
     "backup": false
   },
   {
-    "topic": "REAL MODEL · QWEN2-VL",
-    "title": "Spatiotemporal patches and token merging",
-    "kind": "diagram",
-    "visual": "qwen_video_input",
-    "rows": [
-      [
-        "Spatiotemporal patch",
-        "Two frames and a 14×14 spatial region form a tube."
-      ],
-      [
-        "Spatial merger",
-        "Adjacent 2×2 vision features become one visual token."
-      ],
-      [
-        "M-RoPE",
-        "Temporal, height and width IDs guide rotary position encoding."
-      ]
-    ],
-    "take": "A framewise encoder is a baseline; Qwen2-VL uses a joint image/video design.",
-    "note": "여기서 작은 예제와 실제 모델의 차이를 확인합니다. Qwen2-VL 논문은 시간 깊이 2의 3D convolution으로 영상의 시공간 tube를 처리하며, 이미지 한 장은 동일한 두 프레임으로 다루는 방식을 설명합니다. spatial patch size는 14이고 ViT 이후 이웃 2×2 특징을 병합하여 LLM에 들어가는 시각 토큰 수를 줄입니다. 따라서 앞 데모의 프레임 수×패치 수를 Qwen2-VL의 최종 토큰 수로 곧바로 대입하면 안 됩니다. M-RoPE는 시간·높이·너비의 위치 ID에 따라 rotary embedding을 구성하며 이전 장의 additive lookup을 그대로 쓰는 방식이 아닙니다. 이 그림은 입력 처리만 축약하며 전체 학습과 decoder 구조를 재현하지 않습니다.",
-    "source": "https://arxiv.org/html/2409.12191v2 · https://huggingface.co/Qwen/Qwen2-VL-2B-Instruct/blob/main/config.json",
-    "credit": "Qwen2-VL (2024), model architecture section",
+    "topic": "RESULT 1 · INPUT BUDGET",
+    "title": "More sampled frames create more patch tokens",
+    "kind": "wide_diagram",
+    "visual": "video_budget_result",
+    "rows": [],
+    "take": "4× more sampled frames → 4× more patch tokens and token storage.",
+    "note": "같은 4초 구간, RGB336×336, 패치14, 출력 폭32를 유지하고 샘플링만 바꿨습니다. 실제 실행에서 4프레임은 2304개, 8프레임은 4608개, 16프레임은 9216개 패치 토큰이 됐습니다. 오른쪽은 실제 출력 텐서의 numel×element_size로 계산한 저장 공간입니다. 294912,589824,1179648 bytes, 즉 0.28125,0.5625,1.125 MiB입니다. 모델 파라미터, 중간 activation, decoder KV cache를 포함한 메모리가 아닙니다.\n\n프레임당 패치 수가 고정되어 토큰 수와 이 출력 텐서 저장 공간이 프레임 수에 비례합니다. 전체 모델 메모리나 실행 시간이 반드시 같은 비율이라는 뜻은 아닙니다. CPU projection timing은 JSON에 raw samples와 중앙값으로 남겼고, decode와 CLIP을 제외한 범위를 명시했습니다. 샘플링 조건의 품질은 별도 평가가 필요합니다.",
+    "source": "advanced/video_results.py · advanced/results/video/results.json",
+    "credit": "Measured token shapes and float32 tensor bytes · 4 s window",
     "backup": false
   },
   {
-    "topic": "SUMMARY",
+    "topic": "RESULT 2 · PRETRAINED FRAME FEATURES",
+    "title": "CLIP produces learned frame embeddings",
+    "kind": "wide_diagram",
+    "visual": "video_clip_embeddings",
+    "rows": [],
+    "take": "Four real frames produce four learned 512-D vectors.",
+    "note": "CLIP은 Contrastive Language–Image Pretraining의 약자입니다. 이미지와 문장의 벡터가 맞는 쌍에서 가까워지도록 사전학습한 모델이며, 이번에는 공개 가중치를 그대로 불러 추론합니다. CLS는 class token으로 이 ViT에서 프레임 전체 특징을 모으는 학습 가능한 summary 위치입니다.\n\n여기서는 실제 학습된 공개 체크포인트 openai/clip-vit-base-patch32를 CPU에서 실행했습니다. 모델 revision은 3d74acf9a28c67741b2f4f2ea7635f0aaf6f0268로 고정했습니다. 앞의336×336 무작위 Conv2d가 아니라 공식 CLIPProcessor의224×224 리사이즈·crop·정규화를 사용합니다. 두 출력 차원을 같은 텐서라고 혼동하지 않습니다.\n\n프레임당32×32 patch를 쓰므로7×7=49개 패치에 CLS를 더한50개 위치가 vision Transformer에 들어갑니다. 실제 hidden shape는 [4,50,768]이고 pooled image feature를 CLIP의 학습된 projection으로512차원에 맞춘 결과가 [4,512]입니다. 이 그림은 최종 L2 정규화된 프레임별 특징을 보여주며 GPT에 패치 시퀀스를 입력한 실행은 아닙니다.\n\n오른쪽 행렬은 네 프레임 특징 사이의 cosine similarity입니다. 시간에 따라 값이 바뀌지만 네 시점 모두 같은 새와 배경을 포함해 대체로 비슷한 특징을 만듭니다. 유사도가 동작 인식 정확도를 뜻하지 않습니다. CLIP의 학습은 재실행하지 않았고 공개 가중치의 추론을 실행했습니다.",
+    "source": "advanced/video_results.py · advanced/results/video/results.json · https://huggingface.co/openai/clip-vit-base-patch32 · https://github.com/openai/CLIP",
+    "credit": "Pretrained CLIP ViT-B/32 · pinned checkpoint · CPU inference",
+    "backup": false
+  },
+  {
+    "topic": "RESULT 3 · IMAGE–TEXT MATCHING",
+    "title": "CLIP ranks the matching description first",
+    "kind": "wide_diagram",
+    "visual": "video_text_result",
+    "rows": [],
+    "take": "The clip ranks “cockatoo” first among the four selected prompts.",
+    "note": "후보 텍스트는 결과 JSON에 그대로 저장했습니다: a photo of a cockatoo., a photo of a rocket launch., a photo of a dog., a photo of a car. CLIP의 L2 정규화된 image embedding과 text embedding의 내적을 계산했습니다. 영상 막대는 네 프레임의 cosine score를 평균한 값이고, 오른쪽은 기존 rocket.jpg 사진 하나를 바꿔 넣은 대조 입력입니다.\n\n영상 평균은 cockatoo 0.296, rocket launch 0.150, dog 0.219, car 0.172입니다. 대조 사진은 rocket launch가 0.265로 가장 큽니다. 입력을 바꾸면 선택 후보의 순위가 바뀌는 실제 실행 결과입니다.\n\n이 값은 확률이나 보정된 confidence가 아닙니다. 후보 네 개 중 어느 설명과 더 가까운지의 점수입니다. 특히3초 프레임은 cockatoo0.262와 dog0.249의 차이가 작습니다. 한 영상과 한 사진만으로 일반적인 정확도나 동작 이해를 주장하지 않습니다. 원본 프레임별 점수와 전체 임베딩을 저장했습니다.",
+    "source": "advanced/video_results.py · advanced/results/video/results.json · https://huggingface.co/openai/clip-vit-base-patch32",
+    "credit": "Cosine similarity · one clip, one control image, four fixed prompts",
+    "backup": false
+  },
+  {
+    "topic": "RESULT 4 · FRAME-ORDER CONTROL",
+    "title": "Mean pooling discards frame order",
+    "kind": "wide_diagram",
+    "visual": "video_order_result",
+    "rows": [],
+    "take": "Reversing the frames changes the sequence but preserves its mean.",
+    "note": "사전학습 CLIP으로 얻은 정규화된 프레임 특징 z[0],z[1],z[2],z[3]을 그대로 유지한 채 순서만 뒤집었습니다. 특징 시퀀스 자체의 최대 절대 차이는 0.151179입니다. 하지만 각 시퀀스를 평균하고 L2 정규화하면 차이는 1.490e-08에 그쳤으며 atol1e-7 비교를 통과했습니다. 평균은 순열에 불변이라는 성질이 실제 특징에서도 확인됩니다.\n\n따라서 프레임 평균 특징만으로는 영상의 앞뒤 순서를 구별할 수 없습니다. 이것은 CLIP의 일반적 유용성에 대한 부정이 아니라 이 temporal aggregation의 한계입니다. 시간 신호와 순서를 다루는 모듈이 필요하며 이 발표에서 temporal encoder를 학습하거나 행동 인식 성능을 평가한 것은 아닙니다. 시간 벡터를 더하기만 한 뒤 평균내는 것 역시 순서와 내용의 상호작용을 만들지 못하므로, position과 temporal attention을 결합하는 다음 실험이 필요합니다.",
+    "source": "advanced/video_results.py · advanced/results/video/results.json",
+    "credit": "Same four CLIP features · reversed order · measured numerical difference",
+    "backup": false
+  },
+  {
+    "topic": "EXECUTED RESULTS AND NEXT STEP",
     "title": "Summary",
     "kind": "conclusion",
     "visual": "",
     "rows": [
       [
-        "Image patches become learned feature vectors",
-        "Shared projection → visual context → projector → GPT input."
+        "Sampling sets the patch-token budget",
+        "4 → 16 frames produced 2,304 → 9,216 tokens."
       ],
       [
-        "Video adds sampling and temporal structure",
-        "Framewise batching is a baseline; positions identify space and time."
+        "Pretrained CLIP separates the chosen descriptions",
+        "Cockatoo video and rocket photo favor their matching prompts."
       ],
       [
-        "Real models change the input budget",
-        "Dynamic resolution, spatiotemporal patches and merging alter token counts."
+        "Mean pooling removes the ordering of frames",
+        "Forward and reversed means match within 1e−7."
       ],
       [
-        "Shape inspection is not semantic understanding",
-        "Toy weights show the computation; useful features require training."
+        "The next test needs more clips and a temporal model",
+        "One clip, one photo and four prompts limit the present evidence."
       ]
     ],
     "take": "",
-    "note": "이미지는 패치 단위로 사영되고, 비전 인코더와 projector를 거쳐 텍스트 임베딩과 연결됩니다. 비디오는 프레임 선택과 시간·공간의 표현이 추가됩니다. 직접 조작한 데모와 코드로 shape와 연산을 확인했으며, 이는 실제 이미지·영상 이해 성능이나 대형 모델의 재현을 입증하는 것은 아닙니다. 실제 모델 입력부는 crop과 resize, 시공간 패치, 병합과 위치 처리에 따라 달라집니다. 실행 파일과 공식 설정을 함께 읽는 것이 이 발표의 구현 중심 결론입니다.\n\n12장과 15장은 실제 JPEG·MP4를 디코딩해 처리했습니다. 전체 텐서와 프레임 샘플, 수치 기록은 presentation/assets/media/run에 있습니다.",
-    "source": "advanced/patchify_real.py · advanced/tiny_vlm.py · advanced/video_tokens.py · advanced/temporal_embeddings.py",
-    "credit": "Methods, executable examples and model-specific input choices",
+    "note": "후반부의 숫자와 그림은 advanced/video_results.py를 실행해 얻은 results.json과 tensors.npz를 사용했습니다. 단순 shape 설계만 제시한 것이 아니라 실제 MP4의 샘플링 조건을 바꾸고, 프레임별·batch 처리 값을 비교하고, 사전학습 CLIP에서 텍스트 유사도와 역순 대조를 실행했습니다. 프레임 수에 따른 패치 토큰 예산, 학습된 특징의 텍스트 대응, 평균 pooling의 순서 손실이 확인된 결과입니다. 아직 한 영상·한 대조 사진·네 후보라는 범위이므로 영상 이해 정확도나 실전 모델 성능으로 일반화하지 않습니다. 다음 단계는 더 다양한 영상과 순서를 읽는 temporal model의 평가입니다. 이전의 additive position과 Qwen2-VL 구조 설명은 presentation/video_theory_backup.json에 별도 보관했습니다.",
+    "source": "advanced/video_results.py · advanced/results/video/README.md · advanced/results/video/results.json",
+    "credit": "Executed results, saved tensors and reproduction commands",
     "backup": false
   }
 ]

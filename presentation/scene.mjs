@@ -12,8 +12,87 @@ function block(s,label,x,y,w,h,fill=C.light,sz=20,color=C.navy){rect(s,x,y,w,h,f
 function arr(s,x,y,dir='→'){text(s,dir,x,y,38,38,28,C.teal,true,font,'center')}
 function tag(s,t,x,y,w=240){text(s,t,x,y,w,28,15,C.muted,true)}
 async function pic(s,file,x,y,w,h,fit='contain'){let b=await fs.readFile(path.join(root,'presentation/assets',file));s.images.add({blob:new Uint8Array(b),contentType:/\.jpe?g$/i.test(file)?'image/jpeg':'image/png',position:{left:x,top:y,width:w,height:h},fit,alt:file})}
+async function videoResults(){return JSON.parse(await fs.readFile(path.join(root,'advanced/results/video/results.json'),'utf8'))}
 async function diagram(s,id){
  switch(id){
+ case 'video_sampling_detail': {
+  const r=await videoResults();
+  text(s,'The file: 20 source frames / second',65,171,1140,43,27,C.navy,true);
+  for(let i=0;i<4;i++){
+   await pic(s,'../../advanced/results/video/sample-'+String(i*4).padStart(2,'0')+'.jpg',320+i*210,228,150,84);
+   text(s,i+' s',320+i*210,311,150,32,19,C.body,false,font,'center');
+  }
+  r.patch_projection.sampling.forEach((c,row)=>{
+   const y=356+row*65;
+   text(s,c.sample_fps+' fps',65,y,115,40,24,C.navy,true);
+   text(s,c.frame_count+' frames',171,y,135,40,21,C.body);
+   rect(s,320,y+19,840,2,C.line);
+   for(const second of c.sample_seconds)rect(s,320+second*210,y+3,7,34,C.teal);
+  });
+  text(s,'Same interval: 0 ≤ t < 4 seconds',320,518,850,34,21,C.body);
+  break;
+ }
+ case 'video_rgb_batch': {
+  const r=await videoResults(),c=r.patch_projection.sampling[0];
+  text(s,'Pack four RGB frames',65,171,330,43,27,C.navy,true);
+  text(s,'One shared Conv2d',445,171,345,43,27,C.navy,true);
+  text(s,'Restore time, then flatten',835,171,380,43,26,C.navy,true);
+  for(let i=0;i<4;i++)await pic(s,'media/run/frame-'+i+'-crop.jpg',65+(i%2)*103,231+Math.floor(i/2)*81,76,76);
+  arr(s,335,287);block(s,'32 filters\n14 × 14, stride 14',445,246,295,118,C.white,24);arr(s,770,287);
+  for(let t=0;t<4;t++)for(let j=0;j<8;j++)rect(s,851+j*38,235+t*37,33,29,t%2?C.light:C.mid,C.line,1);
+  text(s,'[4, 3, 336, 336]',65,408,335,43,22,C.navy,true,mono);
+  text(s,'[4, 576, 32]',445,408,345,43,22,C.navy,true,mono);
+  text(s,'[1, 4, 576, 32]',835,396,380,37,22,C.navy,true,mono);
+  text(s,'→ [1, 2304, 32]',835,435,380,37,22,C.teal,true,mono);
+  rect(s,61,488,1155,68,C.light);
+  text(s,'frames = video.reshape(B*T, Ch, H, W)\nx = patch(frames).flatten(2).transpose(1,2)\ntokens = x.reshape(B,T,576,32).flatten(1,2)',76,487,1120,70,18,C.navy,false,mono);
+  break;
+ }
+ case 'video_budget_result': {
+  const r=await videoResults();
+  await pic(s,'video-results/sampling-budget.png',65,171,740,370);
+  text(s,'Output tensor storage',850,171,355,43,27,C.navy,true);
+  r.patch_projection.sampling.forEach((c,i)=>{
+   text(s,c.frame_count+' frames',850,236+i*77,160,38,23,C.body);
+   text(s,(c.token_storage_bytes/1048576).toFixed(2)+' MiB',1008,236+i*77,200,38,25,C.teal,true);
+  });
+  text(s,'Float32 token values only\nModel and activations excluded',850,478,355,71,19,C.muted);
+  break;
+ }
+ case 'video_clip_embeddings': {
+  const r=await videoResults();
+  text(s,'Official CLIP preprocessing',65,171,565,43,27,C.navy,true);
+  text(s,'32×32 px patches → 49 patches + CLS',65,216,555,35,22,C.body);
+  block(s,'4 RGB frames\n224 × 224',65,280,215,105,C.light,23);arr(s,282,313);
+  block(s,'Pretrained\nCLIP ViT-B/32',335,280,270,105,C.white,25);
+  text(s,'4 frames × 512 features',65,412,555,43,27,C.teal,true);
+  text(s,'out = model(**inputs)\nz = out.image_embeds[:4]',65,465,555,77,22,C.navy,false,mono);
+  text(s,'Measured frame similarity',680,171,525,43,27,C.navy,true);
+  await pic(s,'video-results/frame-similarity.png',655,214,560,337);
+  break;
+ }
+ case 'video_text_result': {
+  await pic(s,'video-results/text-matching.png',60,175,1160,375);
+  break;
+ }
+ case 'video_order_result': {
+  const r=await videoResults();
+  text(s,'Keep the frames, reverse their order',65,171,730,43,27,C.navy,true);
+  text(s,'Mean pooling',860,171,350,43,27,C.navy,true);
+  text(s,'Forward',65,250,160,43,24,C.navy,true);
+  text(s,'Reversed',65,405,160,43,24,C.navy,true);
+  for(let row=0;row<2;row++)for(let i=0;i<4;i++){
+   const t=row?3-i:i,x=230+i*139,y=235+row*155;
+   await pic(s,'../../advanced/results/video/sample-'+String(t*4).padStart(2,'0')+'.jpg',x,y,119,67);
+   text(s,t+' s',x,y+71,119,32,18,C.body,false,font,'center');
+  }
+  arr(s,798,250);arr(s,798,405);
+  block(s,'512-D mean vector',860,239,345,77,C.light,24);
+  block(s,'Same within 1e−7',860,394,345,77,C.mid,24);
+  text(s,'Mean Δmax = '+r.order_test.mean_pool_max_abs_difference.toExponential(2),65,510,555,42,22,C.body);
+  text(s,'Sequence Δmax = '+r.order_test.ordered_sequence_max_abs_difference.toExponential(2),650,510,560,42,22,C.body);
+  break;
+ }
  case 'real_image_file': {
   const r=JSON.parse(await fs.readFile(path.join(root,'presentation/assets/media/run/results.json'),'utf8'));
   text(s,'JPEG file',65,171,300,43,27,C.navy,true);

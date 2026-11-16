@@ -1,42 +1,47 @@
 # HTML 발표자료
 
-## 이미지·비디오 임베딩 후속 발표 · 19장
+## 이미지·비디오 임베딩 후속 발표 · 20장
 
-[`slides/image-video-embeddings.html`](../slides/image-video-embeddings.html)은 **방법과 구현을 설명하는 19장 후속 발표**입니다. 영어 본문, 한국어 발표 노트, 브라우저에서 조작하는 실습과 실제 JPEG·MP4 처리 예시를 포함합니다.
+[`slides/image-video-embeddings.html`](../slides/image-video-embeddings.html)은 영어 본문과 한국어 발표 노트를 갖춘 20장 후속 발표입니다. 첫 페이지에서 GitHub 저장소로 이동할 수 있습니다.
 
-- **1–2:** 이미지와 질문이 GPT에 연결되는 전체 다이어그램
-- **3–7:** 실제 사진 전처리, RGB 패치 행렬, 공유 필터의 계산 예시, Conv2d 코드와 텐서 변화, 모델별 해상도 선택
-- **8–11:** ViT의 패치 위치 정보와 전역 어텐션, 벡터 폭을 바꾸는 projector, 이미지+질문 추론 입력과 정답 학습 위치
-- **12:** 실제 JPEG를 열어 전처리한 사진, 선택한 패치와 계산한 임베딩 숫자
-- **13–15:** 비디오 처리 다이어그램, frame batch 코드, 실제 MP4 재생과 네 프레임의 패치 임베딩
-- **16–19:** 공간·시간 위치 신호, PyTorch 구현, Qwen2-VL 입력 처리와 Summary
+- **1–12:** 이미지 패치, Conv2d, 비전 인코더·프로젝터, GPT 입력과 실제 JPEG 처리
+- **13:** 실제 MP4 재생과 네 프레임의 처리 흐름
+- **14:** source fps와 sampling fps, 1·2·4 fps의 입력 시점
+- **15:** RGB frame batching 코드와 framewise 처리의 일치 결과
+- **16:** 실행 결과 — 토큰 수와 출력 텐서 저장 공간
+- **17:** 공개 사전학습 CLIP을 실행한 프레임 특징과 cosine 행렬
+- **18:** 텍스트 후보와의 유사도, 로켓 사진 대조 입력
+- **19:** 같은 특징을 역순으로 놓은 mean-pooling 대조 결과
+- **20:** 확인한 결과와 남은 평가 범위
 
 ```bash
 node presentation/build_html.mjs --embeddings
 ```
 
-내용은 `presentation/image_video_embeddings.json`, 공통 배치는 `presentation/scene.mjs`에 있습니다. `embedding_scene.mjs`는 공통 renderer를 연결합니다. 상호작용 실습은 `labs.mjs`, `labs.js`, `labs.css`, 사진 패치 실습은 `patch_demo.js`, `patch_demo.css`에서 구현합니다.
+내용은 `image_video_embeddings.json`, 도식은 `scene.mjs`에 있습니다. 계산 그래프는 `advanced/plot_video_results.py`가 결과 JSON을 읽어 그립니다. 표·텍스트·도식은 편집 가능한 HTML이고, 과학 그래프의 원본 SVG도 보관합니다. 새 그래프의 숫자를 직접 수정하지 않고 실행 결과를 다시 생성하세요.
 
-다음 코드는 패치 사영과 비디오 위치 표현을 직접 확인합니다. PyTorch 설치가 필요합니다.
+### 실제 결과 재현
 
 ```bash
-python advanced/patchify_real.py presentation/assets/photos/astronaut.png
-python advanced/video_tokens.py
-python advanced/temporal_embeddings.py
+python -m pip install -r advanced/requirements-video-results.txt
+python advanced/video_results.py
+python advanced/plot_video_results.py
+node presentation/build_html.mjs --embeddings
 ```
 
-336×336 RGB 예제와 8×8 합성 VLM은 크기와 목적이 다릅니다. 16장의 위치 계산은 고정된 2차원 교육용 값이고, 17장의 lookup table은 학습 가능한 임의 초기화 파라미터입니다. 모두 실제 영상 이해 성능을 입증하지 않습니다. Qwen2-VL의 시공간 패치와 M-RoPE는 18장에서 별도 모델 설계로 설명합니다.
+첫 실행에는 CPU에서 사용할 공개 CLIP 체크포인트 약 605 MB를 다운로드합니다. 가중치는 저장소에 포함하지 않습니다. [실행 결과와 표](../advanced/results/video/README.md), [원시 JSON](../advanced/results/video/results.json), [전체 텐서](../advanced/results/video/tensors.npz)를 확인할 수 있습니다.
 
-### 실제 파일 예시 재현
+13–16장은 336×336 RGB와 무작위 Conv2d의 패치 사영이고, 17–19장은 공식 224×224 전처리와 사전학습 CLIP의 512차원 frame feature입니다. 두 경로의 크기와 의미를 구분합니다. 이전의 additive position·Qwen2-VL 구조 설명은 `video_theory_backup.json`에 보관했습니다.
+
+### 이미지와 기본 MP4 예시
 
 ```bash
-python -m pip install -r advanced/requirements.txt -r advanced/requirements-media.txt
 python advanced/real_media_embeddings.py
 ```
 
-12장은 `rocket.jpg`를 `[1,576,32]`로 사영한 실제 출력 숫자를 보여줍니다. 15장은 원본 MP4의 0,1,2,3초 프레임을 `[1,2304,32]`로 바꿉니다. 영상 재생기를 누르거나 오른쪽 프레임을 클릭해 시점을 확인할 수 있습니다. 재생용 4초 미리보기와 샘플 프레임은 HTML 안에 포함되어 오프라인으로 표시됩니다. 계산은 Python에서 실행해 저장한 결과이며, 프레임 클릭은 영상을 탐색합니다.
+12장은 `rocket.jpg`에서 실제로 계산한 패치 임베딩 숫자를 보여줍니다. 13장의 재생용 4초 미리보기와 프레임들은 HTML 안에 포함되어 오프라인으로 표시됩니다. 오른쪽 프레임을 클릭하면 영상의 해당 시점으로 이동합니다. 프레임 클릭은 재생 시점을 바꾸며 수치 결과는 Python에서 계산해 저장한 값입니다.
 
-입력 출처, 전체 `.npz` 텐서와 숫자 기록은 [`assets/media/README.md`](assets/media/README.md)에 정리했습니다. 실제 파일을 쓰지만 가중치는 임의 초기화한 패치 사영이며 사전학습 모델의 이미지·영상 이해 결과는 아닙니다.
+입력 출처와 이 기본 실행의 결과는 [`assets/media/README.md`](assets/media/README.md)에 있습니다. 이미지·프레임의 출처, 실제 전처리 조건과 가중치 학습 여부를 발표 노트에 함께 기록했습니다.
 
 ## 상세 발표자료
 

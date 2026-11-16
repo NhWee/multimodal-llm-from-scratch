@@ -1,0 +1,346 @@
+Sampling 1 fps: 4 frames, 2304 patch tokens
+Sampling 2 fps: 8 frames, 4608 patch tokens
+Sampling 4 fps: 16 frames, 9216 patch tokens
+Loading pinned pretrained CLIP model...
+{
+  "run_utc": "2026-11-16T05:26:39.771540+00:00",
+  "environment": {
+    "python": "3.10.12",
+    "torch": "2.14.1+cpu",
+    "transformers": "4.57.6",
+    "device": "cpu",
+    "threads": 2,
+    "machine": "x86_64"
+  },
+  "inputs": {
+    "video": {
+      "file": "presentation/assets/media/cockatoo.mp4",
+      "sha256": "5fde35f5a288ca86e216d2dc28188ab64b4560d3021f273faefdf0de80f38aa5"
+    },
+    "control_image": {
+      "file": "presentation/assets/photos/rocket.jpg",
+      "sha256": "c2dd0de7c538df8d111e479619b129464d0269d0ae5fd18ca91d33a7fdfea95c"
+    }
+  },
+  "patch_projection": {
+    "weights": "random, seed 7",
+    "rgb_size": 336,
+    "kernel_size": 14,
+    "stride": 14,
+    "out_channels": 32,
+    "window_seconds": [
+      0,
+      4
+    ],
+    "sampling": [
+      {
+        "sample_fps": 1,
+        "frame_count": 4,
+        "sample_seconds": [
+          0.0,
+          1.0,
+          2.0,
+          3.0
+        ],
+        "source_indices": [
+          0,
+          20,
+          40,
+          60
+        ],
+        "pixels_shape": [
+          1,
+          4,
+          3,
+          336,
+          336
+        ],
+        "frame_tokens_shape": [
+          1,
+          4,
+          576,
+          32
+        ],
+        "tokens_shape": [
+          1,
+          2304,
+          32
+        ],
+        "token_count": 2304,
+        "token_storage_bytes": 294912,
+        "projection_cpu_ms_median": 0.7236921228468418,
+        "projection_cpu_ms_samples": [
+          0.750955892726779,
+          0.7384929340332747,
+          0.802153954282403,
+          0.7216420490294695,
+          0.7236921228468418,
+          0.6937480065971613,
+          0.6856268737465143
+        ],
+        "framewise_vs_batch_max_abs_error": 0.0
+      },
+      {
+        "sample_fps": 2,
+        "frame_count": 8,
+        "sample_seconds": [
+          0.0,
+          0.5,
+          1.0,
+          1.5,
+          2.0,
+          2.5,
+          3.0,
+          3.5
+        ],
+        "source_indices": [
+          0,
+          10,
+          20,
+          30,
+          40,
+          50,
+          60,
+          70
+        ],
+        "pixels_shape": [
+          1,
+          8,
+          3,
+          336,
+          336
+        ],
+        "frame_tokens_shape": [
+          1,
+          8,
+          576,
+          32
+        ],
+        "tokens_shape": [
+          1,
+          4608,
+          32
+        ],
+        "token_count": 4608,
+        "token_storage_bytes": 589824,
+        "projection_cpu_ms_median": 1.402426976710558,
+        "projection_cpu_ms_samples": [
+          1.4898409135639668,
+          1.402426976710558,
+          1.3920669443905354,
+          1.3658939860761166,
+          1.3488030526787043,
+          1.5632470604032278,
+          2.02071201056242
+        ],
+        "framewise_vs_batch_max_abs_error": 0.0
+      },
+      {
+        "sample_fps": 4,
+        "frame_count": 16,
+        "sample_seconds": [
+          0.0,
+          0.25,
+          0.5,
+          0.75,
+          1.0,
+          1.25,
+          1.5,
+          1.75,
+          2.0,
+          2.25,
+          2.5,
+          2.75,
+          3.0,
+          3.25,
+          3.5,
+          3.75
+        ],
+        "source_indices": [
+          0,
+          5,
+          10,
+          15,
+          20,
+          25,
+          30,
+          35,
+          40,
+          45,
+          50,
+          55,
+          60,
+          65,
+          70,
+          75
+        ],
+        "pixels_shape": [
+          1,
+          16,
+          3,
+          336,
+          336
+        ],
+        "frame_tokens_shape": [
+          1,
+          16,
+          576,
+          32
+        ],
+        "tokens_shape": [
+          1,
+          9216,
+          32
+        ],
+        "token_count": 9216,
+        "token_storage_bytes": 1179648,
+        "projection_cpu_ms_median": 3.062474075704813,
+        "projection_cpu_ms_samples": [
+          3.3601580653339624,
+          3.232060931622982,
+          3.9073259104043245,
+          2.760667819529772,
+          2.9429669957607985,
+          2.8046711813658476,
+          3.062474075704813
+        ],
+        "framewise_vs_batch_max_abs_error": 0.0
+      }
+    ],
+    "timing_scope": "CPU Conv2d plus flatten/transpose only, excluding decode and CLIP",
+    "storage_scope": "float32 output token tensor only, excluding model and activations"
+  },
+  "clip": {
+    "model": "openai/clip-vit-base-patch32",
+    "revision": "3d74acf9a28c67741b2f4f2ea7635f0aaf6f0268",
+    "weights": "pretrained",
+    "pixel_values_shape": [
+      5,
+      3,
+      224,
+      224
+    ],
+    "video_pixels_shape": [
+      4,
+      3,
+      224,
+      224
+    ],
+    "video_hidden_shape": [
+      4,
+      50,
+      768
+    ],
+    "frame_embedding_shape": [
+      4,
+      512
+    ],
+    "prompts": [
+      "a photo of a cockatoo.",
+      "a photo of a rocket launch.",
+      "a photo of a dog.",
+      "a photo of a car."
+    ],
+    "labels": [
+      "cockatoo",
+      "rocket launch",
+      "dog",
+      "car"
+    ],
+    "scores_type": "L2-normalized image/text cosine similarity",
+    "frame_scores": [
+      [
+        0.29847705364227295,
+        0.15596288442611694,
+        0.19723039865493774,
+        0.1731194704771042
+      ],
+      [
+        0.31043511629104614,
+        0.1428144872188568,
+        0.21429534256458282,
+        0.1620434820652008
+      ],
+      [
+        0.31406867504119873,
+        0.13967320322990417,
+        0.21670781075954437,
+        0.1657922863960266
+      ],
+      [
+        0.26211437582969666,
+        0.1613137423992157,
+        0.24872031807899475,
+        0.18723660707473755
+      ]
+    ],
+    "mean_frame_scores": [
+      0.296273797750473,
+      0.149941086769104,
+      0.21923846006393433,
+      0.172047957777977
+    ],
+    "control_scores": [
+      0.16668912768363953,
+      0.26495161652565,
+      0.17412665486335754,
+      0.2002318799495697
+    ],
+    "video_top_label": "cockatoo",
+    "control_top_label": "rocket launch",
+    "frame_similarity": [
+      [
+        1.000000238418579,
+        0.9032747745513916,
+        0.8975313901901245,
+        0.7846044301986694
+      ],
+      [
+        0.9032747745513916,
+        1.0000001192092896,
+        0.9644626975059509,
+        0.8723726868629456
+      ],
+      [
+        0.8975313901901245,
+        0.9644626975059509,
+        1.0,
+        0.8597382307052612
+      ],
+      [
+        0.7846044301986694,
+        0.8723726868629456,
+        0.8597382307052612,
+        0.9999995231628418
+      ]
+    ],
+    "first_frame_first_six_features": [
+      0.03959881141781807,
+      -0.009524162858724594,
+      0.013837925158441067,
+      -0.023626990616321564,
+      0.027175232768058777,
+      -0.003216227749362588
+    ]
+  },
+  "order_test": {
+    "input": "four normalized pretrained CLIP frame embeddings",
+    "forward_seconds": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "reversed_seconds": [
+      3,
+      2,
+      1,
+      0
+    ],
+    "mean_pool_max_abs_difference": 1.4901161193847656e-08,
+    "ordered_sequence_max_abs_difference": 0.1511792242527008,
+    "mean_pool_equal_with_atol_1e_7": true,
+    "interpretation": "Mean pooling is invariant to permutation; no motion task was evaluated"
+  },
+  "scope": "One video, one control image, four selected prompts; not a general accuracy benchmark"
+}

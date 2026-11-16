@@ -4,9 +4,26 @@ Sebastian Raschka의 *Build a Large Language Model (From Scratch)* 2·3·5·7장
 
 ## 발표: 용어 정의와 방법 시각화
 
-[이미지·비디오 임베딩 후속 발표 · 19장 HTML](slides/image-video-embeddings.html): 실제 사진 패치, Conv2d, 비전 인코더·프로젝터, 비디오 프레임과 위치 임베딩을 그림과 PyTorch 코드로 설명합니다. 실제 JPEG·MP4를 실행한 예시, 영상 재생과 프레임 탐색, 상호작용 실습, Qwen2-VL 입력부 사례, 한국어 발표 노트를 포함합니다.
+[이미지·비디오 임베딩 후속 발표 · 20장 HTML](slides/image-video-embeddings.html): 실제 사진 패치, Conv2d, 비전 인코더·프로젝터를 설명한 뒤, 비디오 디코딩·샘플링·배치 처리를 따라갑니다. 후반부는 토큰 예산, 사전학습 CLIP 유사도, 프레임 순서 대조를 직접 실행한 결과로 구성했습니다. 영상 재생과 프레임 탐색, 한국어 발표 노트를 포함합니다.
 
 [실제 파일 처리 코드](advanced/real_media_embeddings.py) · [입력 데이터와 계산 결과](presentation/assets/media/README.md)
+
+### 비디오 코드와 실제 실행 결과
+
+[결과표와 재현 안내](advanced/results/video/README.md) · [실험 코드](advanced/video_results.py) · [원시 수치](advanced/results/video/results.json) · [전체 텐서](advanced/results/video/tensors.npz)
+
+```bash
+python -m pip install -r advanced/requirements-video-results.txt
+python advanced/video_results.py
+python advanced/plot_video_results.py
+node presentation/build_html.mjs --embeddings
+```
+
+- 같은 4초 구간에서 4·8·16프레임을 선택해 2,304·4,608·9,216개 패치 토큰을 생성했습니다.
+- 공개 사전학습 CLIP을 실행해 영상과 로켓 사진이 네 후보 설명 중 각각 cockatoo와 rocket launch에 가장 높은 cosine score를 보임을 확인했습니다.
+- 같은 프레임을 역순으로 놓으면 평균 벡터는 1e−7 이내로 같았습니다. 평균 pooling의 순서 손실을 확인한 결과입니다.
+
+실행 범위는 한 영상·한 대조 사진·네 후보이며 일반 정확도나 행동 인식 성능을 평가하지 않았습니다. 첫 실행은 약 605 MB의 공개 체크포인트를 캐시에 다운로드합니다. 가중치는 GitHub에 포함하지 않습니다.
 
 [HTML 발표자료](slides/multimodal-attention.html) · [PPTX 발표자료](slides/multimodal-attention-method-visuals-v3.pptx) · [HTML 사용법](presentation/README.md) · [시각화 미리보기](slides/method-preview.png) · [한국어 발표 대본](docs/용어와방법-발표대본.md)
 

@@ -38,3 +38,10 @@ python advanced/real_media_embeddings.py \
 ```
 
 Keep sample times inside the video duration. Numeric values can vary slightly with library versions and floating-point kernels. The recorded run uses Python 3.10 and PyTorch 2.14.1+cpu.
+
+
+The expanded video experiments and pretrained CLIP run are recorded separately in
+[`advanced/results/video/README.md`](../../../advanced/results/video/README.md).
+That run compares 1/2/4 fps sampling, saves the complete tensors, and measures text
+matching and frame-order controls. Its 224×224 pretrained CLIP features differ
+from the 336×336 randomly initialized patch-projection tensors in `run/` above.

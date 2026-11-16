@@ -1,0 +1,64 @@
+[
+  {
+    "topic": "SPATIAL AND TEMPORAL POSITION",
+    "title": "Same content, different position",
+    "kind": "lab",
+    "visual": "temporal",
+    "rows": [],
+    "take": "Position signals identify where and when a patch appears.",
+    "note": "같은 내용 특징 [1,2]를 유지하고 frame index와 patch index를 바꿉니다. 공간 lookup과 시간 lookup을 더하면 서로 다른 위치의 같은 내용에 다른 벡터가 부여됩니다. Time signal을 끄면 이 예제에서 같은 patch index의 값은 frame index와 무관해집니다. 다만 LLM에 이미 입력 순서와 1D position이 있을 수 있으므로 시간을 끄면 모든 순서 정보가 사라진다는 뜻은 아닙니다. 숫자는 손으로 계산할 수 있도록 고정한 2차원 예시이며 학습 결과가 아닙니다. 실제 nn.Embedding으로 구현하는 다음 장과 연결합니다. 이 additive embedding은 Qwen2-VL의 M-RoPE가 아닙니다.",
+    "source": "advanced/temporal_embeddings.py · Additive position teaching example",
+    "credit": "Fixed 2-D lookup tables · not M-RoPE",
+    "backup": false
+  },
+  {
+    "topic": "PYTORCH IMPLEMENTATION",
+    "title": "Add spatial and temporal lookup vectors",
+    "kind": "code",
+    "visual": "# __init__: trainable lookup tables\nself.space = nn.Embedding(max_patches, D)\nself.time = nn.Embedding(max_frames, D)\n\n# forward: patches [B,T,P,D]\ns = self.space(patch_ids)[None,None,:,:]\nt = self.time(frame_ids)[None,:,None,:]\nx = patches + s + t",
+    "rows": [
+      [
+        "Spatial table",
+        "One vector per patch position."
+      ],
+      [
+        "Temporal table",
+        "One vector per sampled frame index."
+      ],
+      [
+        "Broadcasting",
+        "The feature width stays D; T and P stay separate."
+      ]
+    ],
+    "take": "The lookup tables are learnable parameters, not automatic motion understanding.",
+    "note": "실제 실행 파일은 advanced/temporal_embeddings.py입니다. 입력은 아직 공간·시간 정보를 더하지 않은 patch-projected tensor [B,T,P,D]입니다. spatial table은 [P,D]를 [1,1,P,D]로, temporal table은 [T,D]를 [1,T,1,D]로 확장하여 batch와 위치 축에 broadcast합니다. 여기서 P개의 패치 index는 고정된 격자의 위치이며 해상도를 바꿨을 때 자동으로 같은 좌표계를 보존하지 않습니다. 실제 동적 해상도에는 보간, 별도 좌표계나 RoPE 등의 설계가 필요합니다. 스크립트의 embedding은 임의 초기화 상태이고, 같은 내용이 위치에 따라 다른 벡터가 된다는 사실만 확인합니다. 원래 VisionEncoder는 이미 공간 위치 임베딩을 더하므로 그 출력에 이 모듈의 spatial term을 다시 더하는 것이 기본 경로는 아닙니다. 시간 간격을 실제 초 단위로 표현하는 timestamp embedding과도 구분합니다.",
+    "source": "advanced/temporal_embeddings.py",
+    "credit": "Executable additive-position example · input [B,T,P,D]",
+    "backup": false
+  },
+  {
+    "topic": "REAL MODEL · QWEN2-VL",
+    "title": "Spatiotemporal patches and token merging",
+    "kind": "diagram",
+    "visual": "qwen_video_input",
+    "rows": [
+      [
+        "Spatiotemporal patch",
+        "Two frames and a 14×14 spatial region form a tube."
+      ],
+      [
+        "Spatial merger",
+        "Adjacent 2×2 vision features become one visual token."
+      ],
+      [
+        "M-RoPE",
+        "Temporal, height and width IDs guide rotary position encoding."
+      ]
+    ],
+    "take": "A framewise encoder is a baseline; Qwen2-VL uses a joint image/video design.",
+    "note": "여기서 작은 예제와 실제 모델의 차이를 확인합니다. Qwen2-VL 논문은 시간 깊이 2의 3D convolution으로 영상의 시공간 tube를 처리하며, 이미지 한 장은 동일한 두 프레임으로 다루는 방식을 설명합니다. spatial patch size는 14이고 ViT 이후 이웃 2×2 특징을 병합하여 LLM에 들어가는 시각 토큰 수를 줄입니다. 따라서 앞 데모의 프레임 수×패치 수를 Qwen2-VL의 최종 토큰 수로 곧바로 대입하면 안 됩니다. M-RoPE는 시간·높이·너비의 위치 ID에 따라 rotary embedding을 구성하며 이전 장의 additive lookup을 그대로 쓰는 방식이 아닙니다. 이 그림은 입력 처리만 축약하며 전체 학습과 decoder 구조를 재현하지 않습니다.",
+    "source": "https://arxiv.org/html/2409.12191v2 · https://huggingface.co/Qwen/Qwen2-VL-2B-Instruct/blob/main/config.json",
+    "credit": "Qwen2-VL (2024), model architecture section",
+    "backup": false
+  }
+]

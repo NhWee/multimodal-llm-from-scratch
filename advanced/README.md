@@ -70,3 +70,16 @@ python advanced/temporal_embeddings.py
 ```
 
 `VideoPositionEmbedding`은 patch-projected 입력 `[B,T,P,D]`에 trainable spatial lookup `[1,1,P,D]`와 temporal lookup `[1,T,1,D]`를 더합니다. 데모는 동일한 내용이 위치에 따라 다른 벡터가 되는지와 `[B,T*P,D]` 형태를 보여 줍니다. 임의 초기화 상태이므로 동작 이해를 학습한 모델이 아니며, Qwen2-VL의 M-RoPE 구현도 아닙니다. 이미 공간 위치를 더한 vision encoder 출력에 spatial term을 중복 적용하는 기본 경로로 쓰지 않습니다.
+
+
+## 실제 비디오 결과 발표
+
+```bash
+python -m pip install -r advanced/requirements-video-results.txt
+python advanced/video_results.py
+python advanced/plot_video_results.py
+```
+
+[비디오 실행 결과](results/video/README.md)는 프레임 샘플링 조건별 패치 토큰, CPU 실행 값, 사전학습 CLIP의 텍스트 유사도, 프레임 역순 대조를 정리합니다. `results/video/results.json`, `tensors.npz`, CSV와 실제 실행 로그를 함께 보관합니다. 체크포인트 revision과 입력 SHA-256을 기록하며 가중치는 저장소에 넣지 않습니다. 발표 13–20장은 이 실행 결과를 사용합니다.
+
+`plot_video_results.py`는 PNG와 SVG를 `presentation/assets/video-results`에 생성합니다. CLIP은 224×224 전처리와 사전학습 특징을 쓰므로 336×336 무작위 패치 사영의 결과와 구분합니다. 한 영상과 한 대조 사진의 선택 후보 비교이며 행동 인식 benchmark가 아닙니다.
