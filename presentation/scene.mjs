@@ -379,6 +379,7 @@ for(let i=0;i<data.length;i++){
   rect(s,64,69,90,5,C.teal);text(s,d.label||'BUILD A LARGE LANGUAGE MODEL · EXTENSION',64,91,1100,35,17,C.teal,true);
   text(s,d.title,62,190,1130,100,56,C.navy,true,titleFont);text(s,d.visual,65,320,1090,55,26,C.body);
   if(d.take){rect(s,65,478,6,72,C.teal);text(s,d.take,89,474,1080,78,27,C.navy,true);}
+  if(d.repository){text(s,'CODE + DATA · GITHUB',65,472,1080,32,17,C.muted,true);text(s,d.repository,65,511,1130,52,25,C.teal);}
  }else{
   text(s,d.topic,60,16,1080,25,14,C.teal,true);
   const hsize=d.title.length>53?37:42;

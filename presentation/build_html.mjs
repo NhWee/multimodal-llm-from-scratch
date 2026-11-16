@@ -52,6 +52,7 @@ function renderElement(el){
  if(spec.geometry==='textbox'){
    const st=content.style||{};const align=st.alignment||'left';
    const css=`${style}font-family:'${esc(st.typeface||'IBM Plex Sans')}',sans-serif;font-size:${Number(st.fontSize)||20}px;color:${esc(st.color||'#102A43')};font-weight:${st.bold?700:400};text-align:${esc(align)};`;
+   if(/^https?:\/\/[^\s]+$/.test(content.value))return `<a class="textbox" href="${esc(content.value)}" target="_blank" rel="noopener noreferrer" style="${css}text-decoration:underline;text-underline-offset:5px"><div>${esc(content.value)}</div></a>`;
    return `<div class="textbox" style="${css}"><div>${esc(content.value)}</div></div>`;
  }
  const fill=spec.fill==='none'?'transparent':(spec.fill||'transparent');

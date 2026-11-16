@@ -10,7 +10,8 @@
     "note": "이번 발표는 연구 소개 다음 단계의 방법·구현 발표입니다. 실제 사진의 전처리와 패치 추출을 확인하고, Conv2d 사영, 비전 인코더와 projector, GPT 입력 연결까지 코드를 따라갑니다. 비디오는 프레임 샘플링, batch 처리, 공간·시간 임베딩으로 확장합니다. 앞부분의 336×336 RGB shape 예시와 8×8 합성 이미지 학습 모델은 구분해서 설명합니다. 각 데모의 가중치와 설정은 교육용이며 마지막에는 실제 Qwen2-VL의 입력부와 차이를 봅니다.",
     "source": "Based on the image/video sections of slides/multimodal-attention.html",
     "backup": false,
-    "credit": "Image/video embedding implementation"
+    "credit": "Image/video embedding implementation",
+    "repository": "https://github.com/NhWee/multimodal-llm-from-scratch"
   },
   {
     "topic": "END-TO-END PATH",
