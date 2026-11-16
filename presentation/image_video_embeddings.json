@@ -133,20 +133,32 @@
     "credit": "Training example: QUESTION predicts LEFT; LEFT predicts EOS"
   },
   {
+    "topic": "REAL FILE EXAMPLE · IMAGE",
+    "title": "Real image: JPEG to patch embeddings",
+    "kind": "wide_diagram",
+    "visual": "real_image_file",
+    "rows": [],
+    "take": "A real JPEG produces 576 patch vectors of width 32.",
+    "note": "실제 rocket.jpg 파일을 Python에서 열고 실행한 결과입니다. 원본은 640×427 RGB 사진입니다. 짧은 변을 336으로 맞추고 가운데 336×336을 자른 뒤 픽셀 값을 255로 나누어 [1,3,336,336]으로 바꿉니다. 이는 설명을 위한 전처리이고 CLIP의 정규화까지 재현하지 않습니다.\n\n14×14 패치와 stride 14, 출력 채널 32의 Conv2d를 적용해 [1,32,24,24]를 만든 뒤 [1,576,32]로 재배열했습니다. 가운데 청록 테두리는 0부터 센 행12, 열12의 패치이며 sequence index는 300입니다. 오른쪽 숫자는 이 패치의 실제 출력 32개 중 첫 여섯 값입니다. 발표용으로 소수 셋째 자리까지 반올림했으며 전체 float32 텐서는 embeddings.npz에 저장했습니다.\n\nConv2d는 seed7로 임의 초기화했습니다. 사진은 실제 데이터이지만 출력이 로켓이나 발사 장면이라는 의미를 학습한 것은 아닙니다. 다음 단계로 사전학습 ViT를 대입할 수 있으나 이 장은 직접 만든 패치 사영의 데이터 흐름을 확인합니다. 수치와 파일 해시는 presentation/assets/media/run/results.json에 있습니다.\n\n실행: python advanced/real_media_embeddings.py\n다른 입력: python advanced/real_media_embeddings.py --image /path/to/photo.jpg --video /path/to/video.mp4 --seconds 0 1 2 3 --output /tmp/my-media-run",
+    "source": "advanced/real_media_embeddings.py · presentation/assets/media/run/results.json · presentation/assets/photos/README.md",
+    "credit": "Actual JPEG input and computed outputs · randomly initialized Conv2d",
+    "backup": false
+  },
+  {
     "topic": "VIDEO INPUT",
     "title": "Video frames → visual tokens",
     "kind": "wide_diagram",
     "visual": "video_pipeline",
     "rows": [],
     "take": "A video starts as frames; the model must retain where and when they appear.",
-    "note": "비디오 파트는 전체 처리 흐름을 먼저 봅니다. 왼쪽 여섯 합성 프레임에서 0, 2, 4번을 고르고 순서대로 같은 이미지 인코더에 넣습니다. 인코더를 프레임마다 따로 학습하는 것이 아니라 가중치를 공유합니다. 프레임당 네 패치를 만든다는 단순한 baseline에서는 세 프레임×네 패치=열두 시각 위치가 됩니다. 프레임 사이 간격이 커지면 짧은 사건을 놓칠 수 있고, 어디의 패치인지와 언제의 프레임인지 구분하는 신호도 필요합니다. 다음 장에서 frame batch 코드를 보고 공간·시간 위치 신호로 이어갑니다. 점이 움직이는 프레임은 구조를 설명하는 합성 도식이며 실제 영상이 아닙니다. 실제 모델의 시공간 패치와 병합은 16장에서 구분합니다.",
+    "note": "비디오 파트는 전체 처리 흐름을 먼저 봅니다. 왼쪽 여섯 합성 프레임에서 0, 2, 4번을 고르고 순서대로 같은 이미지 인코더에 넣습니다. 인코더를 프레임마다 따로 학습하는 것이 아니라 가중치를 공유합니다. 프레임당 네 패치를 만든다는 단순한 baseline에서는 세 프레임×네 패치=열두 시각 위치가 됩니다. 프레임 사이 간격이 커지면 짧은 사건을 놓칠 수 있고, 어디의 패치인지와 언제의 프레임인지 구분하는 신호도 필요합니다. 다음 장에서 frame batch 코드를 보고 공간·시간 위치 신호로 이어갑니다. 점이 움직이는 프레임은 구조를 설명하는 합성 도식이며 실제 영상이 아닙니다. 실제 모델의 시공간 패치와 병합은 18장에서 구분합니다.",
     "source": "advanced/video_tokens.py",
     "backup": false,
     "credit": "Framewise baseline · shared image encoder · synthetic frame sequence"
   },
   {
     "topic": "VIDEO IMPLEMENTATION",
-    "title": "Reuse the image encoder for each frame",
+    "title": "Apply the image encoder to each frame",
     "kind": "code",
     "visual": "# video: [B,T,C,H,W]\nframes = video.reshape(B*T, C, H, W)\nx = encoder(frames)  # [B*T,P,D]\nx = x.reshape(B, T, P, D)\ntokens = x.flatten(1, 2)  # [B,T*P,D]",
     "rows": [
@@ -164,10 +176,22 @@
       ]
     ],
     "take": "Frame batching shares the encoder; position information identifies the inputs.",
-    "note": "advanced/video_tokens.py의 핵심 코드입니다. toy 실습은 합성 프레임 텐서를 사용합니다. prepare_media.py는 실제 파일을 읽을 수 있지만 무작위 가중치의 인코더로 텐서 형태를 확인하는 것이며 영상의 의미를 이해하지 못합니다.",
+    "note": "advanced/video_tokens.py의 핵심 코드입니다. toy 실습은 합성 프레임 텐서를 사용합니다. prepare_media.py는 실제 파일을 읽을 수 있지만 무작위 가중치의 인코더로 텐서 형태를 확인하는 것이며 영상의 의미를 이해하지 못합니다.\n\n다음 장은 같은 frame batching 원리를 실제 MP4와 RGB Conv2d 사영에 적용합니다. 이 장의 encoder 코드는 8×8 grayscale toy 예시이고, 실제 파일 예시는 336×336 RGB와 576개 패치를 사용합니다.",
     "source": "advanced/video_tokens.py · advanced/prepare_media.py",
     "backup": false,
     "credit": "advanced/video_tokens.py · simple framewise baseline"
+  },
+  {
+    "topic": "REAL FILE EXAMPLE · VIDEO",
+    "title": "Real video: MP4 to frame embeddings",
+    "kind": "wide_diagram",
+    "visual": "real_video_file",
+    "rows": [],
+    "take": "4 sampled frames × 576 patches = 2304 visual positions.",
+    "note": "실제로 촬영한 cockatoo.mp4를 디코딩한 결과입니다. imageio의 표준 예제 파일을 사용했습니다. 원본은 1280×720, 20fps, 14초이며 프레임 index 0,20,40,60을 골랐습니다. 따라서 샘플 시점은 0,1,2,3초입니다. 이 샘플은 고정 프레임률 영상입니다. 가변 프레임률 파일에서는 실제 presentation timestamp를 기준으로 샘플링해야 합니다.\n\n왼쪽 재생기는 같은 원본의 처음 4초를 브라우저 호환 H.264 yuv420p로 줄여 저장한 무음 미리보기입니다. 원본 MP4도 저장소에 포함했습니다. 오른쪽 프레임을 클릭하면 해당 시점으로 이동합니다. 오른쪽은 그 시점의 실제 프레임을 RGB 336×336으로 전처리한 결과이며 격자는 14×14 패치를 표시합니다. 이 예시에서는 중앙 crop으로 양쪽 일부가 빠집니다.\n\n네 입력은 [1,4,3,336,336]입니다. 같은 Conv2d 가중치를 프레임마다 적용해 [1,4,576,32]를 얻고, 시간과 패치 축을 합쳐 [1,2304,32]로 바꿨습니다. 프레임별 처리와 묶음 처리가 같은 결과인지 실행 코드에서 확인합니다. 저장된 임베딩 값은 실제 디코딩한 픽셀에서 계산한 값입니다.\n\n이 장에는 시간 위치 신호, 비전 Transformer, projector, 언어 decoder를 추가하지 않았습니다. 프레임을 영상으로 이해하는 모델이나 pretrained 모델의 출력은 아닙니다. 뒤의 공간·시간 위치 장에서 무엇이 더 필요한지 설명합니다.\n\n원본 및 출처: https://github.com/imageio/imageio-binaries/blob/master/images/cockatoo.mp4\nimageio 문서는 표준 예제 자료를 알려진 범위에서 public domain으로 안내합니다: https://imageio.readthedocs.io/en/v2.37.3/user_guide/standardimages.html",
+    "source": "advanced/real_media_embeddings.py · presentation/assets/media/run/results.json · https://imageio.readthedocs.io/en/v2.37.3/user_guide/standardimages.html",
+    "credit": "Real footage: imageio cockatoo sample · computed outputs · untrained Conv2d",
+    "backup": false
   },
   {
     "topic": "SPATIAL AND TEMPORAL POSITION",
@@ -255,7 +279,7 @@
       ]
     ],
     "take": "",
-    "note": "이미지는 패치 단위로 사영되고, 비전 인코더와 projector를 거쳐 텍스트 임베딩과 연결됩니다. 비디오는 프레임 선택과 시간·공간의 표현이 추가됩니다. 직접 조작한 데모와 코드로 shape와 연산을 확인했으며, 이는 실제 이미지·영상 이해 성능이나 대형 모델의 재현을 입증하는 것은 아닙니다. 실제 모델 입력부는 crop과 resize, 시공간 패치, 병합과 위치 처리에 따라 달라집니다. 실행 파일과 공식 설정을 함께 읽는 것이 이 발표의 구현 중심 결론입니다.",
+    "note": "이미지는 패치 단위로 사영되고, 비전 인코더와 projector를 거쳐 텍스트 임베딩과 연결됩니다. 비디오는 프레임 선택과 시간·공간의 표현이 추가됩니다. 직접 조작한 데모와 코드로 shape와 연산을 확인했으며, 이는 실제 이미지·영상 이해 성능이나 대형 모델의 재현을 입증하는 것은 아닙니다. 실제 모델 입력부는 crop과 resize, 시공간 패치, 병합과 위치 처리에 따라 달라집니다. 실행 파일과 공식 설정을 함께 읽는 것이 이 발표의 구현 중심 결론입니다.\n\n12장과 15장은 실제 JPEG·MP4를 디코딩해 처리했습니다. 전체 텐서와 프레임 샘플, 수치 기록은 presentation/assets/media/run에 있습니다.",
     "source": "advanced/patchify_real.py · advanced/tiny_vlm.py · advanced/video_tokens.py · advanced/temporal_embeddings.py",
     "credit": "Methods, executable examples and model-specific input choices",
     "backup": false

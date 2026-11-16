@@ -1,14 +1,15 @@
 # HTML 발표자료
 
-## 이미지·비디오 임베딩 후속 발표 · 17장
+## 이미지·비디오 임베딩 후속 발표 · 19장
 
-[`slides/image-video-embeddings.html`](../slides/image-video-embeddings.html)은 **방법과 구현을 설명하는 17장 후속 발표**입니다. 영어 본문, 한국어 발표 노트, 브라우저에서 조작하는 실습을 포함합니다.
+[`slides/image-video-embeddings.html`](../slides/image-video-embeddings.html)은 **방법과 구현을 설명하는 19장 후속 발표**입니다. 영어 본문, 한국어 발표 노트, 브라우저에서 조작하는 실습과 실제 JPEG·MP4 처리 예시를 포함합니다.
 
 - **1–2:** 이미지와 질문이 GPT에 연결되는 전체 다이어그램
 - **3–7:** 실제 사진 전처리, RGB 패치 행렬, 공유 필터의 계산 예시, Conv2d 코드와 텐서 변화, 모델별 해상도 선택
 - **8–11:** ViT의 패치 위치 정보와 전역 어텐션, 벡터 폭을 바꾸는 projector, 이미지+질문 추론 입력과 정답 학습 위치
-- **12–15:** 비디오 처리 전체 다이어그램, frame batch 코드, 공간·시간 신호와 PyTorch 구현
-- **16–17:** Qwen2-VL의 시공간 패치·병합·M-RoPE와 Summary
+- **12:** 실제 JPEG를 열어 전처리한 사진, 선택한 패치와 계산한 임베딩 숫자
+- **13–15:** 비디오 처리 다이어그램, frame batch 코드, 실제 MP4 재생과 네 프레임의 패치 임베딩
+- **16–19:** 공간·시간 위치 신호, PyTorch 구현, Qwen2-VL 입력 처리와 Summary
 
 ```bash
 node presentation/build_html.mjs --embeddings
@@ -24,7 +25,18 @@ python advanced/video_tokens.py
 python advanced/temporal_embeddings.py
 ```
 
-336×336 RGB 예제와 8×8 합성 VLM은 크기와 목적이 다릅니다. 14장의 위치 계산은 고정된 2차원 교육용 값이고, 15장의 lookup table은 학습 가능한 임의 초기화 파라미터입니다. 모두 실제 영상 이해 성능을 입증하지 않습니다. Qwen2-VL의 시공간 패치와 M-RoPE는 16장에서 별도 모델 설계로 설명합니다.
+336×336 RGB 예제와 8×8 합성 VLM은 크기와 목적이 다릅니다. 16장의 위치 계산은 고정된 2차원 교육용 값이고, 17장의 lookup table은 학습 가능한 임의 초기화 파라미터입니다. 모두 실제 영상 이해 성능을 입증하지 않습니다. Qwen2-VL의 시공간 패치와 M-RoPE는 18장에서 별도 모델 설계로 설명합니다.
+
+### 실제 파일 예시 재현
+
+```bash
+python -m pip install -r advanced/requirements.txt -r advanced/requirements-media.txt
+python advanced/real_media_embeddings.py
+```
+
+12장은 `rocket.jpg`를 `[1,576,32]`로 사영한 실제 출력 숫자를 보여줍니다. 15장은 원본 MP4의 0,1,2,3초 프레임을 `[1,2304,32]`로 바꿉니다. 영상 재생기를 누르거나 오른쪽 프레임을 클릭해 시점을 확인할 수 있습니다. 재생용 4초 미리보기와 샘플 프레임은 HTML 안에 포함되어 오프라인으로 표시됩니다. 계산은 Python에서 실행해 저장한 결과이며, 프레임 클릭은 영상을 탐색합니다.
+
+입력 출처, 전체 `.npz` 텐서와 숫자 기록은 [`assets/media/README.md`](assets/media/README.md)에 정리했습니다. 실제 파일을 쓰지만 가중치는 임의 초기화한 패치 사영이며 사전학습 모델의 이미지·영상 이해 결과는 아닙니다.
 
 ## 상세 발표자료
 

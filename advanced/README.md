@@ -36,6 +36,14 @@ python advanced/prepare_media.py --video /path/to/video.mp4 --stride 10 --max-fr
 
 Pillow로 이미지를 열고, imageio/ffmpeg로 영상에서 프레임을 일정 간격으로 읽습니다. 여기서 `--stride 10`은 10초 또는 초당 10프레임이 아니라 **원본의 10프레임마다 하나**라는 뜻입니다. 8×8 흑백으로 축소하므로 세부 정보는 크게 사라집니다. 랜덤 인코더가 만드는 텐서 모양을 확인하는 예제이며 이미지나 영상을 이해하지 않습니다. 입력 파일은 로컬에서만 읽습니다.
 
+### RGB 사진·비디오의 실행 결과
+
+```bash
+python advanced/real_media_embeddings.py
+```
+
+`real_media_embeddings.py`는 336×336 RGB 파일을 입력으로 사용합니다. 사진은 576개, MP4의 네 프레임은 2304개의 폭 32 패치 벡터가 됩니다. 실제 파일 디코딩, 전처리 이미지, 전체 `.npz` 텐서와 결과 JSON을 함께 저장합니다. 8×8 toy 인코더와 별개이며 같은 임의 초기화 Conv2d를 모든 프레임에 적용합니다. [실제 데이터와 실행 안내](../presentation/assets/media/README.md)를 참고하세요.
+
 ## 3. 실제 모델과의 차이
 
 | 구성 | 이 저장소의 구현 | 일반적인 실전 접근 예 |

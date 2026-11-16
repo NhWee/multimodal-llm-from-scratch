@@ -14,6 +14,48 @@ function tag(s,t,x,y,w=240){text(s,t,x,y,w,28,15,C.muted,true)}
 async function pic(s,file,x,y,w,h,fit='contain'){let b=await fs.readFile(path.join(root,'presentation/assets',file));s.images.add({blob:new Uint8Array(b),contentType:/\.jpe?g$/i.test(file)?'image/jpeg':'image/png',position:{left:x,top:y,width:w,height:h},fit,alt:file})}
 async function diagram(s,id){
  switch(id){
+ case 'real_image_file': {
+  const r=JSON.parse(await fs.readFile(path.join(root,'presentation/assets/media/run/results.json'),'utf8'));
+  text(s,'JPEG file',65,171,300,43,27,C.navy,true);
+  text(s,'RGB + center crop',410,171,300,43,27,C.navy,true);
+  text(s,'One patch → 32 values',720,171,490,43,27,C.navy,true);
+  await pic(s,'photos/rocket.jpg',65,235,260,174);
+  text(s,'rocket.jpg · '+r.image.source_size_wh.join(' × ')+' px',65,418,330,43,21,C.body);
+  arr(s,346,295);
+  await pic(s,'media/run/image-crop.jpg',410,235,200,200);
+  for(let i=1;i<24;i++){rect(s,410+i*200/24,235,.5,200,C.white);rect(s,410,235+i*200/24,200,.5,C.white);}
+  rect(s,510,335,200/24,200/24,'none',C.teal,3);
+  text(s,'[1, 3, 336, 336]',400,443,300,43,21,C.navy,true,mono);
+  arr(s,650,295);
+  await pic(s,'media/run/image-patch.png',720,235,112,112);
+  arr(s,850,263);block(s,'Untrained\nConv2d',910,235,260,90,C.white,23);
+  text(s,'First 6 of 32 components',720,353,490,34,22,C.navy,true);
+  const v=r.image.first_six_features.map(x=>x.toFixed(3));
+  text(s,'['+v.slice(0,3).join(', ')+',\n '+v.slice(3).join(', ')+', …]',720,391,490,72,22,C.body,false,mono);
+  text(s,'[1, 576, 32]',720,481,490,56,28,C.teal,true,mono);
+  text(s,'patch(pixels).flatten(2).transpose(1,2)',65,502,625,44,20,C.navy,false,mono);
+  break;
+ }
+ case 'real_video_file': {
+  const r=JSON.parse(await fs.readFile(path.join(root,'presentation/assets/media/run/results.json'),'utf8'));
+  text(s,'MP4 file',65,171,330,43,27,C.navy,true);
+  text(s,'Sample at 0, 1, 2 and 3 seconds',480,171,730,43,27,C.navy,true);
+  // The HTML player overlays this exact poster rectangle.
+  await pic(s,'media/run/frame-0.jpg',65,235,320,180);
+  text(s,r.video.duration_seconds+' s source · '+r.video.fps+' fps',65,423,350,37,22,C.body);
+  text(s,'[1, 4, 3, 336, 336]',65,468,380,43,21,C.navy,true,mono);
+  text(s,'Play the clip or select a sampled frame',65,517,380,35,17,C.muted);
+  arr(s,413,293);
+  for(let i=0;i<4;i++){
+   const x=480+i*180;
+   await pic(s,'media/run/frame-'+i+'-crop.jpg',x,235,134,134);
+   for(let k=1;k<24;k++){rect(s,x+k*134/24,235,.5,134,C.white);rect(s,x,235+k*134/24,134,.5,C.white);}
+   text(s,'t = '+r.video.sampled_seconds[i]+' s',x,377,134,39,21,C.navy,true,font,'center');
+  }
+  text(s,'Decode → RGB crop → shared Conv2d',480,425,730,43,24,C.body);
+  text(s,'[1, 4, 576, 32] → [1, 2304, 32]',480,479,730,58,24,C.teal,true,mono);
+  break;
+ }
  case 'shared_patch_filters': {
   text(s,'Pixel values',65,170,310,43,27,C.navy,true);
   text(s,'Two example filters',465,170,400,43,27,C.navy,true);
