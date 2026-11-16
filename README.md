@@ -4,15 +4,15 @@ Sebastian Raschka의 *Build a Large Language Model (From Scratch)* 2·3·5·7장
 
 ## 실행 결과를 바로 보는 Jupyter notebooks
 
-발표에서 받은 질문을 **실제로 실행한 코드·사진·그래프·계산표**로 정리했습니다. 아래 `.ipynb`를 GitHub에서 열면 설치 없이 저장된 출력을 볼 수 있습니다.
+이미지·비디오 전처리, 필터 연산, 공간 문맥을 실행 코드와 출력으로 정리했습니다. GitHub에서 `.ipynb`를 열면 사진·그래프·계산표를 볼 수 있습니다.
 
-| 질문 | 실행된 노트북 | 확인할 출력 |
+| 내용 | 노트북 | 출력 |
 |---|---|---|
-| 실제 이미지·비디오에서도 작동하나? | [01 · 실제 파일과 CLIP 결과](notebooks/01_real_image_video.ipynb) | JPG·MP4 디코딩, 샘플링, 패치 텐서, 사전학습 CLIP 문장 유사도 |
-| 필터 32개는 무엇을 계산하나? | [02 · 필터별 계산과 출력 맵](notebooks/02_32_filters.ipynb) | 한 패치의 내적 32개, RGB별 합·bias, 필터 가중치와 응답 맵, 실제 CLIP 학습 필터 |
-| 작게 나누면 내용을 못 알아보지 않나? | [03 · 패치 크기와 문맥](notebooks/03_patch_size_context.ipynb) | 4가지 분할 크기의 재조립 오차, 작은 crop의 실제 CLIP 점수, 투영 차원과 정보 손실 |
+| 이미지·비디오 전처리 | [01 · 전처리와 CLIP 임베딩](notebooks/01_real_image_video.ipynb) | JPG·MP4 디코딩, 샘플링, 패치 텐서, 이미지·텍스트 유사도 |
+| 패치 임베딩의 필터 연산 | [02 · 필터 연산](notebooks/02_32_filters.ipynb) | RGB별 가중합과 bias, 필터 가중치와 출력 맵, 사전학습 CLIP 필터 |
+| 패치 크기와 공간 문맥 | [03 · 패치 크기와 공간 문맥](notebooks/03_patch_size_context.ipynb) | 분할·재조립 오차, crop 크기별 CLIP 점수, 투영 행렬의 차원 |
 
-[설치·전체 재실행·질문별 결론](notebooks/README.md) · [수치 JSON](notebooks/results/)
+[설치와 실행 결과](notebooks/README.md) · [수치 JSON](notebooks/results/)
 
 랜덤 Conv2d32는 계산 원리를, 사전학습 CLIP은 실제 사진·프레임의 내용에 대응하는 결과를 확인합니다. 패치 **분할**, 단독 **crop**, 낮은 차원으로의 **투영**을 구분하며, 내부 패치 크기만 바꾼 인식 성능 평가라고 해석하지 않습니다.
 
