@@ -21,6 +21,83 @@ export async function drawFeedbackDiagram(h, id) {
   return '#'+a.map(c=>Math.round(248+(c-248)*t).toString(16).padStart(2,'0')).join('');
  };
  switch(id){
+ case 'feedback_all_rgb_weights': {
+  const r=await read('notebooks/results/06_training_development.json');
+  heading('32 filters · each tile: R | G | B weights',65,171,1140);
+  await pic(s,'training-development/rgb-32-weights.png',65,225,1150,300);
+  text(s,`Blue − / white 0 / red + · shared scale ±${r.rgb_weight_range.toFixed(3)} · bias values in notebook 06`,65,521,1140,35,20,C.body);
+  break;
+ }
+ case 'feedback_all_rgb_maps': {
+  const r=await read('notebooks/results/06_training_development.json');
+  text(s,'Same rocket image → 32 filters → 32 response maps, each 24 × 24',65,171,1140,44,25,C.navy,true);
+  await pic(s,'training-development/rgb-32-responses.png',65,219,1150,334);
+  text(s,`Shared scale: −${r.rgb_response_range.toFixed(2)} to +${r.rgb_response_range.toFixed(2)}`,845,180,360,30,16,C.muted,false,font,'right');
+  break;
+ }
+ case 'feedback_training_recipe': {
+  heading('Data and targets',65,171,360);heading('Initial model',455,171,350);heading('Training and evaluation',845,171,370);
+  const a=['8 × 8 image','Question token','LEFT / RIGHT target'];
+  const b=['Random filter weights','Vision encoder + projector','Small GPT decoder'];
+  const c=['32 examples per batch','140 AdamW updates','Separate validation inputs'];
+  [a,b,c].forEach((items,j)=>items.forEach((t,i)=>block(s,t,65+j*390,242+i*75,350,61,j===1?C.light:C.white,23)));
+  text(s,'Image + question → prediction → target error → weight update',65,494,1140,55,28,C.teal,true);
+  break;
+ }
+ case 'feedback_learned_filters': {
+  const r=await read('notebooks/results/06_training_development.json');
+  heading('All 32 grayscale filters · left: initial · right: after 140 steps',65,171,1140);
+  await pic(s,'training-development/trained-32-filters.png',65,222,1150,330);
+  text(s,`4 × 4 per filter · common scale ±${r.trained_filter_range.toFixed(3)}`,720,180,490,30,16,C.muted,false,font,'right');
+  break;
+ }
+ case 'feedback_data_improvement': {
+  const r=await read('notebooks/results/06_training_development.json');
+  const base=r.runs.baseline,aug=r.runs.varied_brightness;
+  heading('Change the training data',65,171,535);heading('Same independent validation set',680,171,535);
+  text(s,'Baseline',65,236,200,42,25,C.navy,true);text(s,'Dark 0 · bright 1',260,236,325,42,25,C.body);
+  text(s,'Varied',65,298,200,42,25,C.teal,true);text(s,'Base 0–0.4 · contrast 0.1–0.6',260,298,340,72,23,C.body);
+  text(s,'Noise standard deviation: 0.08 in both runs',65,390,535,64,23,C.body);
+  for(let i=0;i<2;i++){
+   const v=[base,aug][i],y=255+i*98,accuracy=v.validation_correct/512;
+   text(s,i?'Varied':'Baseline',680,y-6,150,43,24,C.navy,true);
+   rect(s,845,y+6,225,28,C.light);rect(s,845,y+6,225*accuracy,28,i?C.teal:C.blue);
+   text(s,`${v.validation_correct} / 512`,1080,y-6,135,42,23,i?C.teal:C.navy,true);
+  }
+  text(s,'Previously missed low-contrast LEFT input',65,476,580,38,23,C.navy,true);
+  text(s,`Correct P: ${(100*base.fixed_correct_probabilities[4]).toFixed(1)}% → ${(100*aug.fixed_correct_probabilities[4]).toFixed(1)}%`,680,476,535,42,27,C.teal,true);
+  text(s,'Same initialization, model, optimizer, batch size and 140 updates',65,526,1140,31,20,C.muted);
+  break;
+ }
+ case 'feedback_development_plan': {
+  const heads=['Data coverage','Model size','Training','Final evaluation'];
+  const descriptions=['Vary brightness,\ncontrast and noise','Compare patch size,\nfilter count and layers','Compare learning rates\nand training steps','Repeat with more seeds;\nuse a held-out test set'];
+  const checks=['Accuracy by condition','Accuracy + tokens + cost','Validation loss + accuracy','Report errors and limits'];
+  for(let i=0;i<4;i++){
+   const x=65+i*290;
+   heading(heads[i],x,184,270);
+   rect(s,x,239,250,3,C.teal);
+   text(s,descriptions[i],x,270,270,103,24,C.body);
+   text(s,checks[i],x,421,270,84,23,C.teal,true);
+  }
+  text(s,'Keep the comparison inputs fixed; change one factor at a time.',65,523,1140,34,23,C.body);
+  break;
+ }
+ case 'feedback_real_training_plan': {
+  const xs=[65,460,855],w=350;
+  ['Image–text pairs','Image + question + answer','Video + temporal labels'].forEach((v,i)=>heading(v,xs[i],171,w));
+  const inputs=['A photo + its description','A photo + question + answer','Ordered frames + action / order'];
+  const tasks=['Learn image–text alignment','Learn visual answer prediction','Learn changes across time'];
+  const modules=['Vision + text encoders','Vision + projector + decoder','Frame features + temporal model'];
+  for(let i=0;i<3;i++){
+   block(s,inputs[i],xs[i],241,w,78,C.white,23);
+   text(s,'↓',xs[i]+145,323,50,40,28,C.teal,true,font,'center');
+   block(s,tasks[i],xs[i],371,w,78,C.mid,24);
+   text(s,modules[i],xs[i],465,w,68,22,C.body);
+  }
+  break;
+ }
+
  case 'feedback_overview': {
   const labels=['Image','Patch\nprojection','Vision\nencoder','Projector','Text\ndecoder'];
   const xs=[65,295,525,755,985];

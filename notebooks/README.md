@@ -9,6 +9,7 @@
 | 3 | [패치 크기와 공간 문맥](03_patch_size_context.ipynb) | 분할·재조립, crop 크기별 점수, 투영 차원 |
 | 4 | [시각 입력과 답변의 학습](04_training_flow.ipynb) | 합성 이미지의 예측, 손실, gradient와 가중치 수정, 학습 전후 결과 |
 | 5 | [여러 입력의 비교](05_input_examples.ipynb) | 실제 패치 3개의 필터 응답, 합성 이미지 6개의 답변, 실제 attention 가중치 |
+| 6 | [필터 전체와 처음부터 학습](06_training_development.ipynb) | 전체 32개 필터·출력 맵, 난수 초기화부터 학습, 밝기 개선 실험 |
 
 ## 실습 내용
 
@@ -37,7 +38,7 @@ python -m pip install -r notebooks/requirements.txt
 python notebooks/execute.py
 ```
 
-다섯 노트북을 각각 새 커널에서 위부터 끝까지 실행하고 성공한 노트북만 출력과 함께 저장합니다. `execute.py`는 명령을 실행한 Python 환경을 커널로 사용합니다. 전역 Jupyter 커널 설정은 바꾸지 않습니다.
+여섯 노트북을 각각 새 커널에서 위부터 끝까지 실행하고 성공한 노트북만 출력과 함께 저장합니다. `execute.py`는 명령을 실행한 Python 환경을 커널로 사용합니다. 전역 Jupyter 커널 설정은 바꾸지 않습니다.
 
 한 노트북만 재실행:
 
@@ -76,7 +77,7 @@ python -m notebook notebooks/
 
 04번의 확률은 6개 전체 토큰의 softmax이며, 학습 전후 동일한 입력을 비교한 값입니다. 손실은 별도의 학습 배치에서 답변과 EOS를 예측한 값입니다. 정답률은 같은 합성 분포에 한정됩니다.
 
-수치는 [results/](results/)의 JSON에도 저장됩니다. 실행 환경은 Python 3.10.12, torch 2.14.1+cpu, transformers 4.57.6, seed 7입니다. 01–03번은 CPU 2 threads, 04·05번 학습은 CPU 1 thread를 사용했습니다. 동일 입력·가중치라도 라이브러리/장치별 float32 연산에 작은 차이가 날 수 있으므로 동등성 검증은 허용 오차를 사용합니다.
+수치는 [results/](results/)의 JSON에도 저장됩니다. 실행 환경은 Python 3.10.12, torch 2.14.1+cpu, transformers 4.57.6, seed 7입니다. 01–03번은 CPU 2 threads, 04·05·06번 학습은 CPU 1 thread를 사용했습니다. 동일 입력·가중치라도 라이브러리/장치별 float32 연산에 작은 차이가 날 수 있으므로 동등성 검증은 허용 오차를 사용합니다.
 
 - 교육용 경로: 336×336 RGB → P=14 → D=32 랜덤 Conv2d. **전처리와 계산 검증**입니다.
 - 사전학습 경로: CLIP 공식 224×224 정규화 → P=32 → 비전 D=768 → 최종 512차원 이미지 벡터. **이미지·텍스트 유사도**입니다.
@@ -85,3 +86,13 @@ python -m notebook notebooks/
 
 입력 출처와 권리 정보: [사진](../presentation/assets/photos/README.md), [MP4와 처리 내역](../presentation/assets/media/README.md).
 계산 근거: [PyTorch Conv2d](https://docs.pytorch.org/docs/stable/generated/torch.nn.Conv2d.html), [ViT 논문](https://arxiv.org/abs/2010.11929), [CLIP 모델 카드](https://huggingface.co/openai/clip-vit-base-patch32).
+
+## 06번의 필터와 학습 결과
+
+06번은 사전학습 모델을 불러오지 않고 `TinyVLM()`의 난수 초기값부터 두 모델을 학습합니다. 기본 데이터와 밝기 변형 데이터를 각각 사용하며 모델·초기값·optimizer·학습 횟수를 동일하게 둡니다. 별도 seed로 생성한 같은 검증 입력512개에서 기본383개, 개선512개를 맞혔습니다. 이전 낮은 대비 LEFT 사례의 정답 확률은0.7%에서99.5%로 변했습니다. 단일seed의 합성 개발 실험이며 최종 테스트나 실제 사진 성능은 아닙니다.
+
+- [원시 필터·가중치·결과 JSON](results/06_training_development.json): RGB32개 전체 가중치와 bias, 작은 모델의32개 학습 전후 필터, 검증결과.
+- [RGB 필터·출력 전체 NPZ](results/06_all_filters.npz): `rgb_weights`, `rgb_bias`, `rgb_maps`.
+- [직접 학습한 checkpoint](results/06_tiny_vlm_augmented.pt): 밝기 변형 데이터로 학습한 TinyVLM의state_dict. 노트북에서저장후다시읽어출력일치를확인합니다.
+
+필터그림은모든타일에공통색범위를사용합니다. RGB그림은 R/G/B세평면을나란히표시하며, 학습전후그림은흑백4×4필터의 초기/학습후 값을나란히표시합니다. 필터종류의수동명칭이나물체라벨을붙이지않습니다. 확장실험순서와실제이미지·비디오학습계획은노트북마지막에있습니다.
