@@ -1,0 +1,130 @@
+{
+  "model": "openai/clip-vit-base-patch32",
+  "revision": "3d74acf9a28c67741b2f4f2ea7635f0aaf6f0268",
+  "transformers": "4.57.6",
+  "split_reconstruction": [
+    {
+      "patch_size": 56,
+      "tokens": 36,
+      "raw_components_per_patch": 9408,
+      "total_components": 338688,
+      "reconstruction_max_error": 0.0
+    },
+    {
+      "patch_size": 28,
+      "tokens": 144,
+      "raw_components_per_patch": 2352,
+      "total_components": 338688,
+      "reconstruction_max_error": 0.0
+    },
+    {
+      "patch_size": 14,
+      "tokens": 576,
+      "raw_components_per_patch": 588,
+      "total_components": 338688,
+      "reconstruction_max_error": 0.0
+    },
+    {
+      "patch_size": 7,
+      "tokens": 2304,
+      "raw_components_per_patch": 147,
+      "total_components": 338688,
+      "reconstruction_max_error": 0.0
+    }
+  ],
+  "crop_center_xy": [
+    168,
+    168
+  ],
+  "crop_sizes": [
+    336,
+    112,
+    56,
+    28,
+    14
+  ],
+  "prompts": [
+    "a photo of a cockatoo.",
+    "a photo of a rocket launch.",
+    "a photo of a dog.",
+    "a photo of a car."
+  ],
+  "crop_scores": [
+    [
+      0.16442537307739258,
+      0.264107346534729,
+      0.17411386966705322,
+      0.20038291811943054
+    ],
+    [
+      0.21673953533172607,
+      0.27867764234542847,
+      0.197309672832489,
+      0.20598338544368744
+    ],
+    [
+      0.211969792842865,
+      0.2642332911491394,
+      0.19595620036125183,
+      0.19660551846027374
+    ],
+    [
+      0.22034123539924622,
+      0.2575964629650116,
+      0.22041667997837067,
+      0.2223741114139557
+    ],
+    [
+      0.23666304349899292,
+      0.23343753814697266,
+      0.24168944358825684,
+      0.23797011375427246
+    ]
+  ],
+  "crop_top_labels": [
+    "rocket launch",
+    "rocket launch",
+    "rocket launch",
+    "rocket launch",
+    "dog"
+  ],
+  "compression": [
+    {
+      "P": 7,
+      "input_components": 147,
+      "D": 32,
+      "rank": 32,
+      "N": 2304
+    },
+    {
+      "P": 14,
+      "input_components": 588,
+      "D": 32,
+      "rank": 32,
+      "N": 576
+    },
+    {
+      "P": 28,
+      "input_components": 2352,
+      "D": 32,
+      "rank": 32,
+      "N": 144
+    },
+    {
+      "P": 56,
+      "input_components": 9408,
+      "D": 32,
+      "rank": 32,
+      "N": 36
+    }
+  ],
+  "scope": "Lossless splitting and isolated crop experiment; NOT a pretrained internal patch-size benchmark",
+  "environment": {
+    "python": "3.10.12",
+    "torch": "2.14.1+cpu",
+    "numpy": "2.2.6",
+    "device": "CPU",
+    "threads": 2,
+    "seed": 7
+  }
+}

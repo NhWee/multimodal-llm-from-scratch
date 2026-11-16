@@ -1,0 +1,84 @@
+{
+  "model": "openai/clip-vit-base-patch32",
+  "revision": "3d74acf9a28c67741b2f4f2ea7635f0aaf6f0268",
+  "transformers": "4.57.6",
+  "input_sha256": {
+    "rocket.jpg": "c2dd0de7c538df8d111e479619b129464d0269d0ae5fd18ca91d33a7fdfea95c",
+    "cockatoo.mp4": "5fde35f5a288ca86e216d2dc28188ab64b4560d3021f273faefdf0de80f38aa5"
+  },
+  "batch_error": 0.0,
+  "sampling": [
+    {
+      "fps": 1,
+      "frames": 4,
+      "tokens": 2304,
+      "bytes_float32": 294912
+    },
+    {
+      "fps": 2,
+      "frames": 8,
+      "tokens": 4608,
+      "bytes_float32": 589824
+    },
+    {
+      "fps": 4,
+      "frames": 16,
+      "tokens": 9216,
+      "bytes_float32": 1179648
+    }
+  ],
+  "prompts": [
+    "a photo of a cockatoo.",
+    "a photo of a rocket launch.",
+    "a photo of a dog.",
+    "a photo of a car."
+  ],
+  "frame_and_image_scores": [
+    [
+      0.29847705364227295,
+      0.15596288442611694,
+      0.19723039865493774,
+      0.1731194704771042
+    ],
+    [
+      0.31043511629104614,
+      0.1428144872188568,
+      0.21429534256458282,
+      0.1620434820652008
+    ],
+    [
+      0.31406867504119873,
+      0.13967320322990417,
+      0.21670781075954437,
+      0.1657922863960266
+    ],
+    [
+      0.26211437582969666,
+      0.1613137423992157,
+      0.24872031807899475,
+      0.18723660707473755
+    ],
+    [
+      0.16668912768363953,
+      0.26495161652565,
+      0.17412665486335754,
+      0.2002318799495697
+    ]
+  ],
+  "video_mean_scores": [
+    0.31053704023361206,
+    0.15715950727462769,
+    0.2297930121421814,
+    0.18033067882061005
+  ],
+  "mean_reverse_error": 1.4901161193847656e-08,
+  "ordered_reverse_error": 0.1511792242527008,
+  "environment": {
+    "python": "3.10.12",
+    "torch": "2.14.1+cpu",
+    "numpy": "2.2.6",
+    "device": "CPU",
+    "threads": 2,
+    "seed": 7
+  }
+}
