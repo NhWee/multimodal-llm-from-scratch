@@ -5,7 +5,7 @@
 [`slides/image-video-embeddings.html`](../slides/image-video-embeddings.html)은 영어 본문과 한국어 발표 노트를 갖춘 27장 후속 발표입니다. 첫 페이지에서 GitHub 저장소로 이동할 수 있습니다.
 
 - **1–4:** 전체 경로, JPG 전처리와 RGB 패치 추출
-- **5–8:** 패치별 계산, 32개 전체 필터와 출력 맵, 패치 시퀀스
+- **5–8:** 실제 F00/F01 가중치와 계산, 초기화·업데이트, 32개 출력 맵과 패치 시퀀스
 - **9–12:** 패치 크기, 실제 attention, projector와 답변 입력
 - **13–16:** 난수 초기화부터 학습, 손실과 업데이트, 학습 전후 결과와 전체 필터
 - **17–19:** 데이터 개선 실험, 심화 실험 순서, 실제 이미지·비디오 학습 확장 계획
@@ -26,6 +26,7 @@ python -m pip install -r notebooks/requirements.txt
 python notebooks/execute.py
 python advanced/real_media_embeddings.py
 python advanced/export_feedback_assets.py
+python advanced/export_filter_explanation.py
 node presentation/build_html.mjs --embeddings
 ```
 
@@ -115,6 +116,8 @@ node presentation/build_html.mjs --short
 
 내용과 한국어 발표자 노트는 `presentation/research_intro.json`, 연구 소개 전용 도식과 배치는 `presentation/research_plan_scene.mjs`에서 편집합니다. 상세한 패치·컨볼루션·어텐션 실습은 39장 자료에 있습니다.
 
-05번 노트북의 실행 결과로 5장에는 패치 세 개의 필터 응답, 10장에는 학습한 attention 가중치, 15장에는 여섯 합성 입력의 정답과 실제 출력을 표시합니다. 낮은 대비 LEFT 입력의 오답도 포함합니다. 24장은 01번 기록의 네 프레임과 로켓 사진을 같은 후보로 비교합니다.
+5장은 실제 P300의 픽셀과 F00/F01 가중치·bias·출력을 먼저 보여줍니다. 05번 노트북에는 패치 세 개의 비교가 남아 있으며, 10장과 15장은 그 노트북의 attention 가중치와 여섯 합성 입력의 결과를 표시합니다. 낮은 대비 LEFT 입력의 오답도 포함합니다. 24장은 01번 기록의 네 프레임과 로켓 사진을 같은 후보로 비교합니다.
 
 06번은 32개 필터 전체를 보여주고 난수 초기화부터 두 모델을 학습합니다. 밝기 범위만 바꾼 학습 데이터 비교에서 같은 개발용 검증 입력 512개의 정답 수가 383에서 512로 변했습니다. 한 seed의 합성 실험입니다. 18–19장의 나머지 심화 실험과 실제 데이터 학습은 확장 계획으로 표시했습니다.
+
+필터 설명의 핵심은 계산식과 파라미터를 구분하는 것입니다. 32개 필터는 같은 내적+bias 연산을 서로 다른32세트의 수치로 수행합니다. 각 필터의 수치는 이미지의 모든 패치 위치에서 공유합니다. `export_filter_explanation.py`는 실제 입력 성분, 저장된 초기 가중치와 bias, 수동 내적과 Conv2d 결과를 대조합니다. RGB 예제는 초기 가중치를 고정한 forward 실행이고, 업데이트는 별도의 합성 모델에서 실행했습니다.

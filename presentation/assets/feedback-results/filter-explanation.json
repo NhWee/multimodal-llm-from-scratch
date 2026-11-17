@@ -1,0 +1,50 @@
+{
+  "seed": 7,
+  "torch": "2.14.1+cpu",
+  "patch_index": 300,
+  "component_order": "R rows/columns, then G, then B",
+  "pixels_first_three": [
+    0.572549045085907,
+    0.4627451002597809,
+    0.3960784375667572
+  ],
+  "fan_in": 588,
+  "initialization_uniform_bound": 0.041239304942116126,
+  "filters": [
+    {
+      "filter": 0,
+      "weights_first_three": [
+        0.0028803625609725714,
+        -0.024842295795679092,
+        0.013131559826433659
+      ],
+      "products_first_three": [
+        0.0016491488786414266,
+        -0.011495650745928288,
+        0.0052011278457939625
+      ],
+      "remaining_585_products_sum": -0.19566206634044647,
+      "all_products_sum": -0.2003074288368225,
+      "bias": 0.002810268895700574,
+      "output": -0.19749715924263
+    },
+    {
+      "filter": 1,
+      "weights_first_three": [
+        0.024549320340156555,
+        -0.009434095583856106,
+        -0.010664631612598896
+      ],
+      "products_first_three": [
+        0.014055689796805382,
+        -0.004365581553429365,
+        -0.004224030766636133
+      ],
+      "remaining_585_products_sum": 0.10900937765836716,
+      "all_products_sum": 0.11447545886039734,
+      "bias": 0.029639998450875282,
+      "output": 0.14411543309688568
+    }
+  ],
+  "scope": "actual RGB random-weight forward pass; no training update"
+}

@@ -22,10 +22,12 @@ export async function drawFeedbackDiagram(h, id) {
  };
  switch(id){
  case 'feedback_all_rgb_weights': {
-  const r=await read('notebooks/results/06_training_development.json');
-  heading('32 filters · each tile: R | G | B weights',65,171,1140);
-  await pic(s,'training-development/rgb-32-weights.png',65,225,1150,300);
-  text(s,`Blue − / white 0 / red + · shared scale ±${r.rgb_weight_range.toFixed(3)} · bias values in notebook 06`,65,521,1140,35,20,C.body);
+  heading('32 different weight arrays · each tile: R | G | B',65,166,1140);
+  await pic(s,'training-development/rgb-32-weights.png',65,211,1150,244);
+  text(s,'Blue − / white 0 / red + · all tiles use the same color scale',65,451,1140,29,18,C.muted);
+  heading('1. Initialize once',65,484,520);heading('2. Update during training',650,484,565);
+  text(s,'Uniform draw: −0.04124 to +0.04124',65,525,550,31,21,C.body);
+  text(s,'Loss → gradients → optimizer.step()',650,525,565,31,21,C.body);
   break;
  }
  case 'feedback_all_rgb_maps': {
@@ -130,31 +132,31 @@ export async function drawFeedbackDiagram(h, id) {
   break;
  }
  case 'feedback_filter_calculation': {
-  const r=await read('notebooks/results/05_input_examples.json');
-  heading('Three image patches',65,171,350);heading('Same 32 filters',440,171,350);heading('Patch responses',880,171,330);
-  await pic(s,'feedback-results/rocket-crop.png',65,242,225,225);
-  const colors=[C.teal,'#B35443','#386D9B'];
-  r.patches.forEach((p,i)=>{
-   rect(s,65+p.col*225/24,242+p.row*225/24,225/24,225/24,'none',colors[i],3);
-   block(s,String(i+1),65+p.col*225/24+12,242+p.row*225/24-9,35,32,C.bg,17);
+  const r=await read('presentation/assets/feedback-results/filter-explanation.json');
+  text(s,'torch.manual_seed(7)',65,168,1140,36,22,C.muted,false,mono);
+  text(s,'Conv2d(3, 32, kernel_size=14, stride=14)',65,205,1140,43,27,C.navy,true,mono);
+  await pic(s,'media/run/image-patch.png',65,314,145,145);
+  text(s,'P300: 588 values',65,463,220,39,21,C.body);
+  const xs=[285,480,625,770,915,1055],ws=[185,140,140,140,135,155];
+  ['Actual values','x0 / w0','x1 / w1','x2 / w2','Bias','Output'].forEach((v,i)=>text(s,v,xs[i],263,ws[i],38,20,C.muted,true,font,i?'center':'left'));
+  ['Input x','F00 weights','F01 weights'].forEach((v,i)=>{
+   const y=307+i*58;
+   text(s,v,285,y,185,43,22,C.navy,true);
+   const row=i?r.filters[i-1].weights_first_three:r.pixels_first_three;
+   row.forEach((v,j)=>text(s,v.toFixed(5),480+j*145,y,140,43,21,C.navy,false,mono,'center'));
+   if(i){
+    text(s,r.filters[i-1].bias.toFixed(5),915,y,135,43,21,C.body,false,mono,'center');
+    text(s,r.filters[i-1].output.toFixed(4),1055,y,155,43,25,C.teal,true,mono,'center');
+   }
+   line(285,y+48,925);
   });
-  arr(s,324,333);
-  ['Patch','F00','F01','F02','F03'].forEach((t,i)=>text(s,t,[435,710,835,960,1085][i],227,[240,120,120,120,120][i],38,22,C.muted,true,font,i?'center':'left'));
-  for(let i=0;i<3;i++){
-   const p=r.patches[i],y=280+i*78;
-   await pic(s,`feedback-results/example-patch-${i}.png`,445,y,60,60);
-   text(s,`${i+1} · P${p.index}`,517,y,165,60,24,colors[i],true);
-   p.outputs.slice(0,4).forEach((v,j)=>text(s,v.toFixed(3),710+j*125,y,120,60,23,C.navy,false,mono,'center'));
-   line(435,y+66,770);
-  }
-  note('Each patch: 14 × 14 × 3',65,487,350,22);
-  note('Σ(pixel × weight) + bias',440,495,470,23);
-  text(s,'4 of 32 values shown',950,495,265,40,20,C.muted);
+  text(s,'y = x0 × w0 + x1 × w1 + … + x587 × w587 + bias',285,486,925,43,24,C.teal,true,mono);
+  text(s,'First 3 of 588 components shown; every output uses all 588.',285,529,925,30,20,C.muted);
   break;
  }
  case 'feedback_patch_sequence': {
   const r=await read('presentation/assets/feedback-results/patch-response.json');
-  heading('RGB image',65,171,260);heading('32 response maps',385,171,330);heading('576 patch vectors',830,171,380);
+  heading('RGB image',65,171,260);heading('32 weighted-sum maps',385,171,360);heading('576 patch vectors',830,171,380);
   await pic(s,'feedback-results/rocket-crop.png',65,240,170,170);
   rect(s,65+12*170/24,240+12*170/24,170/24,170/24,'none',C.teal,2);
   arr(s,278,302);
@@ -162,7 +164,7 @@ export async function drawFeedbackDiagram(h, id) {
   const lim=Math.max(...r.response.flat().map(Math.abs));
   r.response.forEach((row,y)=>row.forEach((v,x)=>rect(s,400+x*8,240+y*8,8,8,heat(v,lim))));
   rect(s,400+12*8,240+12*8,8,8,'none',C.teal,2);
-  text(s,'F00 response: blue −, red +',385,438,330,37,20,C.body);
+  text(s,'F00: one weight set at all positions',378,439,380,30,18,C.body);
   arr(s,710,302);
   const rows=['P0','P1','…','P300','…','P575'];
   rows.forEach((label,i)=>{

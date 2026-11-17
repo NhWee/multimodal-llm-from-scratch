@@ -16,3 +16,5 @@ node presentation/build_html.mjs --embeddings
 ```
 
 `example-patch-0.png`…`example-patch-2.png`는 05번 노트북이 원본 rocket.jpg를336×336으로 전처리한 후 (행,열)=(3,3),(12,12),(21,9)에서 추출한14×14 RGB패치입니다. 확대나색보정 없이 PNG로 저장합니다. 출처는 [사진 기록](../photos/README.md)과 같습니다. 필터값·attention·여섯 합성입력의 결과는 [05번 JSON](../../../notebooks/results/05_input_examples.json)에 있습니다.
+
+`filter-explanation.json`은 `python advanced/export_filter_explanation.py`로 생성합니다. P300의 첫 세 RGB 성분, 실제 F00/F01 가중치와 bias, 모든588항의 합과 출력이 들어 있습니다. 06번의 저장된 가중치와 정확히 일치하는지, 수동 계산과 Conv2d가 허용 오차 내에서 일치하는지 검증합니다. 초기화 범위는 이 Conv2d 설정의 `±1/sqrt(588)`이며 RGB 가중치를 학습 업데이트하지 않습니다.
