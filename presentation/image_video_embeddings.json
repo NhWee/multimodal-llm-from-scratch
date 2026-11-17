@@ -98,6 +98,18 @@
     "backup": false
   },
   {
+    "topic": "IMPLEMENTATION · EXECUTED NOTEBOOK",
+    "title": "From RGB pixels to patch vectors",
+    "kind": "wide_diagram",
+    "visual": "feedback_code_patch",
+    "rows": [],
+    "take": "Conv2d computes the features; flatten and transpose arrange them for the vision encoder.",
+    "note": "RGB 입력에서 실제 실행한 Conv2d와 reshape 코드를 발췌했습니다. P=14, D=32이며 전처리된 pixels는 [3,336,336]입니다. pixels[None]은 배치 축을 추가합니다. maps는 32개 필터를 적용한 결과 [1,32,24,24]입니다. flatten(2)는 두 공간 축을 576으로 합치고 transpose(1,2)는 패치가 행이 되도록 축 순서를 바꿉니다. 출력 [B,N,D]는 비전 인코더에 입력할 수 있습니다. 이 RGB 필터는 seed 7로 초기화한 값이며 학습하지 않았습니다. 노트북의 설정과 검증 코드는 생략했습니다. 코드의 문법 색상과 옅은 청록색 배경은 발표용 강조이며 오른쪽 수치는 저장된 실행 결과입니다. 코드 좌측 번호는 이 발췌문의 줄 번호입니다.",
+    "source": "https://github.com/NhWee/multimodal-llm-from-scratch/blob/main/notebooks/02_32_filters.ipynb",
+    "credit": "Notebook 02 · executed excerpt · setup / logging omitted",
+    "backup": false
+  },
+  {
     "topic": "PATCH SIZE · EXECUTED",
     "title": "Patch size and spatial context",
     "kind": "wide_diagram",
@@ -170,6 +182,18 @@
     "backup": false
   },
   {
+    "topic": "IMPLEMENTATION · EXECUTED NOTEBOOK",
+    "title": "The training loop updates the weights",
+    "kind": "wide_diagram",
+    "visual": "feedback_code_training",
+    "rows": [],
+    "take": "Prediction → target loss → gradients → AdamW update; repeat for each new batch.",
+    "note": "TinyVLM과 AdamW(lr=0.002)를 생성한 뒤 실행한 학습 루프입니다. build_batch(32)는 8×8 이미지와 질문 토큰, next-token target을 만듭니다. model이 logits를 계산하고 cross_entropy가 정답 오차를 계산합니다. ignore_index는 학습 대상이 아닌 target을 제외합니다. zero_grad는 이전 배치의 gradient를 지우고 backward는 현재 손실의 gradient를 계산하며 step은 가중치를 수정합니다. 수치는 저장된 140-step 실행의 처음/마지막 배치 loss이며 동일 고정 배치의 loss 곡선으로 해석하지 않습니다. 아래 값은 첫 AdamW 업데이트에서 측정한 필터 가중치 하나입니다. 로깅과 평가 코드는 생략하고 긴 함수 호출의 줄만 재배치했습니다. 코드의 문법 색상과 옅은 청록색 배경은 발표용 강조이며 오른쪽 수치는 저장된 실행 결과입니다. 코드 좌측 번호는 이 발췌문의 줄 번호입니다.",
+    "source": "https://github.com/NhWee/multimodal-llm-from-scratch/blob/main/notebooks/04_training_flow.ipynb",
+    "credit": "Notebook 04 · executed excerpt · setup / logging omitted",
+    "backup": false
+  },
+  {
     "topic": "TRAINING RESULT · EXECUTED",
     "title": "Training results across six inputs",
     "kind": "wide_diagram",
@@ -203,6 +227,18 @@
     "credit": "One seed · same 512 validation inputs · synthetic brightness task · notebook 06",
     "source": "https://github.com/NhWee/multimodal-llm-from-scratch/blob/main/notebooks/06_training_development.ipynb",
     "rows": [],
+    "backup": false
+  },
+  {
+    "topic": "IMPLEMENTATION · EXECUTED NOTEBOOK",
+    "title": "Vary the inputs, keep the training loop",
+    "kind": "wide_diagram",
+    "visual": "feedback_code_data",
+    "rows": [],
+    "take": "A wider range of training inputs improves this model on the same synthetic validation set.",
+    "note": "variable_batch 함수의 학습 분기에서 발췌했습니다. 각 이미지의 바탕 밝기를 0–0.4, 밝은 쪽과 어두운 쪽의 차이를 0.1–0.6 범위에서 뽑습니다. mask는 정답 쪽 절반이 1인 이미지입니다. images-mask에는 원래 생성기의 잡음이 남습니다. 이 배치 생성기를 기존과 같은 학습 루프에 넣어 140번 학습했습니다. 동일 초기화와 모델, optimizer, batch size를 사용했습니다. 결과는 동일한 별도 합성 검증 데이터 512개에서 383→512개 정답입니다. 한 seed의 개발 실험이며 실제 사진 성능을 뜻하지 않습니다. validation 전용 분기와 함수 wrapper를 생략했습니다. 코드의 문법 색상과 옅은 청록색 배경은 발표용 강조이며 오른쪽 수치는 저장된 실행 결과입니다. 코드 좌측 번호는 이 발췌문의 줄 번호입니다.",
+    "source": "https://github.com/NhWee/multimodal-llm-from-scratch/blob/main/notebooks/06_training_development.ipynb",
+    "credit": "Notebook 06 · executed excerpt · setup / logging omitted",
     "backup": false
   },
   {
@@ -266,6 +302,18 @@
     "backup": false
   },
   {
+    "topic": "IMPLEMENTATION · EXECUTED NOTEBOOK",
+    "title": "From an MP4 file to frame embeddings",
+    "kind": "wide_diagram",
+    "visual": "feedback_code_video",
+    "rows": [],
+    "take": "Decode → resize and stack → apply Conv2d → join the frame sequences in time order.",
+    "note": "실제 MP4의 0,1,2,3초 프레임을 decode_video로 읽습니다. preprocess는 각 프레임을 336×336 RGB 텐서로 전처리하며 torch.stack으로 [4,3,336,336] 배치를 만듭니다. 같은 32개 필터를 모든 프레임에 적용합니다. 프레임별 576패치가 [4,576,32]가 되고 reshape는 시간 순서대로 [1,2304,32]로 합칩니다. 여기서 순서를 보존한 것은 배열 배치이며 시간 관계를 학습한 모델은 아닙니다. 결과는 시간 위치 정보나 temporal encoder를 추가하는 다음 단계의 입력으로 쓸 수 있습니다. 초기화된 Conv2d의 실제 실행이며 개별 프레임 계산과 배치 계산의 차이는 0입니다. 파일 경로 설정과 개별 검증 코드는 생략했습니다. 코드의 문법 색상과 옅은 청록색 배경은 발표용 강조이며 오른쪽 수치는 저장된 실행 결과입니다. 코드 좌측 번호는 이 발췌문의 줄 번호입니다.",
+    "source": "https://github.com/NhWee/multimodal-llm-from-scratch/blob/main/notebooks/01_real_image_video.ipynb",
+    "credit": "Notebook 01 · executed excerpt · setup / logging omitted",
+    "backup": false
+  },
+  {
     "topic": "PRETRAINED CLIP · FIXED WEIGHTS",
     "title": "Pretrained CLIP processing",
     "kind": "wide_diagram",
@@ -287,6 +335,18 @@
     "note": "01번 노트북의 수치를 사용합니다. 영상은 네 프레임의 정규화된 image embedding을 평균한 뒤 다시 L2 정규화했습니다. 이를 텍스트 벡터와 내적하면 cockatoo0.310537, rocket launch0.157160, dog0.229793, car0.180331입니다. 로켓 사진은 cockatoo0.166689, rocket launch0.264952, dog0.174127, car0.200232입니다. 영상과 사진에서 각각 대응하는 후보가 가장 높았습니다. 이전 슬라이드의 프레임별 score 단순 평균과 집계 방식이 다르므로 0.296과0.311을 같은 값으로 혼동하지 않습니다. 이 발표에서는 노트북의 평균 벡터 재정규화 방식을 사용합니다. Cosine score는 확률이나 보정된 confidence가 아닙니다. 한 영상과 한 사진, 네 후보 문장에 한정된 실행이며 일반 정확도 평가는 아닙니다. 표에는 0,1,2,3초의 개별 프레임 네 개와 로켓 사진의 실제 점수를 함께 표시했습니다. 셀 강조는 각 이미지에서 가장 높은 후보입니다. 3초 프레임은 cockatoo0.262와 dog0.249로 다른 프레임보다 두 후보 점수가 가깝습니다. 표의 프레임별 수치와 하단의 평균벡터0.311은 집계가 다릅니다. 장면 자체만으로 점수 차이의 원인을 단정하지 않습니다.",
     "source": "https://github.com/NhWee/multimodal-llm-from-scratch/blob/main/notebooks/01_real_image_video.ipynb · notebooks/results/01_real_image_video.json",
     "credit": "CLIP ViT-B/32 · four individual frames and one photo · cosine scores, not probabilities",
+    "backup": false
+  },
+  {
+    "topic": "IMPLEMENTATION · EXECUTED NOTEBOOK",
+    "title": "Compute image–text similarity",
+    "kind": "wide_diagram",
+    "visual": "feedback_code_matching",
+    "rows": [],
+    "take": "CLIP encodes images and text; dot products compare their normalized vectors.",
+    "note": "01번 노트북에서 고정된 revision의 사전학습 CLIP과 processor를 불러온 뒤 실행한 코드입니다. 앞의 random Conv2d 출력은 이 모델의 입력이 아닙니다. processor에 원본 프레임과 사진, 네 후보 문장을 넣으면 CLIP 전용 전처리를 적용합니다. image_embeds와 text_embeds는 정규화된 512차원 벡터여서 내적은 cosine similarity입니다. scores는 프레임 4개와 로켓 사진을 각 문장과 비교한 행렬입니다. 영상은 네 프레임의 벡터를 평균한 뒤 다시 정규화해 문장과 비교합니다. 0.311은 영상 평균과 cockatoo 문장, 0.265는 로켓 사진과 rocket 문장의 점수입니다. 확률이나 학습 손실이 아닙니다. 모델 로딩, 프롬프트 정의, 표 출력 코드는 생략했습니다. 코드의 문법 색상과 옅은 청록색 배경은 발표용 강조이며 오른쪽 수치는 저장된 실행 결과입니다. 코드 좌측 번호는 이 발췌문의 줄 번호입니다.",
+    "source": "https://github.com/NhWee/multimodal-llm-from-scratch/blob/main/notebooks/01_real_image_video.ipynb",
+    "credit": "Notebook 01 · executed excerpt · setup / logging omitted",
     "backup": false
   },
   {

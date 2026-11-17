@@ -20,6 +20,61 @@ export async function drawFeedbackDiagram(h, id) {
   const t=Math.min(1,Math.abs(v)/limit),a=v<0?[44,100,150]:[175,65,58];
   return '#'+a.map(c=>Math.round(248+(c-248)*t).toString(16).padStart(2,'0')).join('');
  };
+ if(id.startsWith('feedback_code_')){
+  const key=id.slice('feedback_code_'.length);
+  const example=(await read('presentation/code_examples.json'))[key];
+  heading(example.notebook,65,169,800);
+  heading('Recorded output',905,169,310);
+  rect(s,65,220,805,293,'#EDF3F7');
+  const codeY=237,step=25,size=18,charWidth=10.8;
+  example.lines.forEach((fragments,i)=>{
+   const y=codeY+i*step;
+   if(example.highlight.includes(i)){
+    rect(s,65,y,805,25,'#D9EDEC');rect(s,65,y,3,25,C.teal);
+   }
+   text(s,String(i+1).padStart(2,'0'),74,y,37,25,15,C.muted,false,mono);
+   fragments.forEach(f=>text(s,f.text,118+f.column*charWidth-6,y,
+    f.text.length*charWidth+12.5,26,size,f.color,false,mono));
+  });
+  const result=(label,value,y,detail='')=>{
+   text(s,label,905,y,310,30,19,C.muted);
+   text(s,value,905,y+32,310,40,25,C.teal,true,mono);
+   if(detail)text(s,detail,905,y+73,310,52,19,C.body);
+  };
+  let setup='';
+  if(key==='patch'){
+   const r=await read('notebooks/results/02_32_filters.json');
+   result('L04 · Conv2d → 32 maps',`[${r.maps_shape.join(', ')}]`,220);
+   result('L06 · flatten → N = 576','[1, 32, 576]',318);
+   result('L07 · transpose → patch rows',`[${r.sequence_shape.join(', ')}]`,416);
+   setup='Input: RGB pixels [1, 3, 336, 336] · P = 14 · D = 32';
+  }else if(key==='training'){
+   const r=await read('notebooks/results/04_training_flow.json');
+   result('Loss · step 1 → step 140',`${r.training.history[0].loss.toFixed(3)} → ${r.training.history.at(-1).loss.toFixed(4)}`,220);
+   result('One filter weight · first update',`${r.first_step.patch_weight_before.toFixed(5)} → ${r.first_step.patch_weight_after.toFixed(5)}`,340,
+    'backward: compute gradients\nstep: update the weights');
+   setup='Setup: TinyVLM() · AdamW(model.parameters(), lr=0.002) · all modules trainable';
+  }else if(key==='data'){
+   const r=await read('notebooks/results/06_training_development.json');
+   result('Original training data',`${r.runs.baseline.validation_correct} / 512 correct`,220);
+   result('Varied brightness + contrast',`${r.runs.varied_brightness.validation_correct} / 512 correct`,334);
+   text(s,'Same validation inputs;\nsame 140 training steps.',905,452,310,61,21,C.body);
+   setup='Training branch of variable_batch · images − mask preserves the original noise';
+  }else if(key==='video'){
+   result('L02–03 · stack 4 RGB frames','[4, 3, 336, 336]',220);
+   result('L07 · 576 vectors per frame','[4, 576, 32]',318);
+   result('L08 · join the frame sequences','[1, 2304, 32]',416);
+   setup='Input: cockatoo.mp4 · sample times [0, 1, 2, 3] seconds · random Conv2d weights';
+  }else if(key==='matching'){
+   const r=await read('notebooks/results/01_real_image_video.json');
+   result('Mean video → cockatoo text',r.video_mean_scores[0].toFixed(3),220);
+   result('Rocket image → rocket text',r.frame_and_image_scores[4][1].toFixed(3),324);
+   text(s,'Cosine similarity\nNormalized 512-value vectors\nFour candidate descriptions',905,430,310,85,21,C.body);
+   setup='Setup: pretrained CLIP ViT-B/32 + its processor · evaluation mode · four text prompts';
+  }
+  text(s,setup,65,524,1150,39,19,C.body);
+  return;
+ }
  switch(id){
  case 'feedback_all_rgb_weights': {
   heading('32 different weight arrays · each tile: R | G | B',65,166,1140);
