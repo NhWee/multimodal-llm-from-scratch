@@ -93,12 +93,22 @@ export async function drawFeedbackDiagram(h, id) {
   break;
  }
  case 'feedback_training_recipe': {
-  heading('Data and targets',65,171,360);heading('Initial model',455,171,350);heading('Training and evaluation',845,171,370);
-  const a=['8 × 8 image','Question token','LEFT / RIGHT target'];
-  const b=['Random filter weights','Vision encoder + projector','Small GPT decoder'];
-  const c=['32 examples per batch','140 AdamW updates','Separate validation inputs'];
-  [a,b,c].forEach((items,j)=>items.forEach((t,i)=>block(s,t,65+j*390,242+i*75,350,61,j===1?C.light:C.white,23)));
-  text(s,'Image + question → prediction → target error → weight update',65,494,1140,55,28,C.teal,true);
+  const data = await read('notebooks/results/05_input_examples.json');
+  heading('One question for every image',65,171,640);
+  heading('How TinyVLM learns',765,171,450);
+  text(s,'Which half is brighter?',65,229,650,54,31,C.navy,true);
+  const examples = data.examples.slice(2,4);
+  examples.forEach((example,i)=>{
+   const x=75+i*310;
+   tinyImage(example.input,x,309,105);
+   text(s,'Target',x+115,316,150,32,18,C.muted);
+   text(s,example.target,x+115,353,155,50,27,C.teal,true);
+  });
+  line(765,235,415);
+  text(s,'Start with random weights',765,250,450,51,24,C.navy,true);
+  text(s,'Predict an answer for 32 images.\nCompare each prediction with its target.\nUpdate the weights and repeat.',765,306,450,151,22,C.body);
+  text(s,'8 × 8 grayscale pixels → four 4 × 4 patches per image',65,477,710,58,22,C.body);
+  text(s,'140 batches in this run',765,477,450,58,23,C.teal,true);
   break;
  }
  case 'feedback_learned_filters': {
@@ -121,8 +131,10 @@ export async function drawFeedbackDiagram(h, id) {
    rect(s,845,y+6,225,28,C.light);rect(s,845,y+6,225*accuracy,28,i?C.teal:C.blue);
    text(s,`${v.validation_correct} / 512`,1080,y-6,135,42,23,i?C.teal:C.navy,true);
   }
-  text(s,'Previously missed low-contrast LEFT input',65,476,580,38,23,C.navy,true);
-  text(s,`Correct P: ${(100*base.fixed_correct_probabilities[4]).toFixed(1)}% → ${(100*aug.fixed_correct_probabilities[4]).toFixed(1)}%`,680,476,535,42,27,C.teal,true);
+  const missed=(await read('notebooks/results/05_input_examples.json')).examples[4];
+  tinyImage(missed.input,70,453,58);
+  text(s,'Same image · left 0.7, right 0.3',147,460,510,43,23,C.navy,true);
+  text(s,`P(LEFT)   ${(100*base.fixed_correct_probabilities[4]).toFixed(1)}% → ${(100*aug.fixed_correct_probabilities[4]).toFixed(1)}%`,680,476,535,42,27,C.teal,true);
   text(s,'Same initialization, model, optimizer, batch size and 140 updates',65,526,1140,31,20,C.muted);
   break;
  }
@@ -156,18 +168,19 @@ export async function drawFeedbackDiagram(h, id) {
  }
 
  case 'feedback_overview': {
-  const labels=['Image','Patch\nprojection','Vision\nencoder','Projector','Text\ndecoder'];
-  const xs=[65,295,525,755,985];
-  for(let i=0;i<5;i++){
-   block(s,labels[i],xs[i],240,195,94,i===3?C.mid:C.white,25);
-   if(i<4)arr(s,xs[i]+198,267);
-  }
-  ['Pixels','Local features','Spatial context','Decoder width','Answer tokens'].forEach((t,i)=>
-   text(s,t,xs[i],346,195,54,21,C.body,false,font,'center'));
-  block(s,'Question',985,443,195,62,C.gray,23);
-  rect(s,1180,473,30,2,C.teal);rect(s,1208,286,2,189,C.teal);
-  rect(s,1180,286,30,2,C.teal);text(s,'←',1177,267,38,40,28,C.teal,true,font,'center');
-  text(s,'Training: compare the answer with the target, then update weights',65,461,850,66,25,C.teal,true);
+  const training = await read('notebooks/results/04_training_flow.json');
+  const columns = [65, 460, 855];
+  ['Rocket photograph', 'Which side is brighter?', 'Cockatoo video'].forEach((title,i)=>heading(title,columns[i],171,355));
+  await pic(s,'photos/rocket.jpg',70,236,300,156);
+  tinyImage(training.fixed_inputs[0][0],480,252,110);
+  tinyImage(training.fixed_inputs[1][0],630,252,110);
+  await pic(s,'media/run/frame-0.jpg',860,236,300,156);
+  const steps = ['Apply 32 filters to each patch','Train on images and answers','Compare frames with captions'];
+  const outputs = ['576 patch vectors','LEFT or RIGHT','Four captions ranked'];
+  columns.forEach((x,i)=>{
+   text(s,steps[i],x,413,365,48,22,C.body);
+   text(s,outputs[i],x,475,355,55,26,C.teal,true);
+  });
   break;
  }
  case 'feedback_preprocess': {
@@ -183,7 +196,7 @@ export async function drawFeedbackDiagram(h, id) {
   text(s,'Resize to 504 × 336\nCrop to 336 × 336',445,440,360,72,22,C.body);
   text(s,'[1, 3, 336, 336]',860,439,355,42,24,C.teal,true,mono);
   text(s,'[B, Ch, H, W]',860,485,355,32,20,C.muted,false,mono);
-  text(s,'RGB values scaled to [0, 1]',65,524,1140,33,23,C.body);
+  text(s,'1 image    ·    3 color channels    ·    336 pixels high and 336 pixels wide',65,524,1140,33,23,C.body);
   break;
  }
  case 'feedback_filter_calculation': {
@@ -211,30 +224,35 @@ export async function drawFeedbackDiagram(h, id) {
  }
  case 'feedback_patch_sequence': {
   const r=await read('presentation/assets/feedback-results/patch-response.json');
-  heading('RGB image',65,171,260);heading('32 weighted-sum maps',385,171,360);heading('576 patch vectors',830,171,380);
+  heading('RGB image',65,171,260);heading('One map per filter',385,171,360);heading('Values at three patches',830,171,380);
   await pic(s,'feedback-results/rocket-crop.png',65,240,170,170);
-  rect(s,65+12*170/24,240+12*170/24,170/24,170/24,'none',C.teal,2);
+  
   arr(s,278,302);
   for(let j=2;j>0;j--)rect(s,400+j*13,240-j*13,192,192,C.light,C.line,1);
   const lim=Math.max(...r.response.flat().map(Math.abs));
   r.response.forEach((row,y)=>row.forEach((v,x)=>rect(s,400+x*8,240+y*8,8,8,heat(v,lim))));
-  rect(s,400+12*8,240+12*8,8,8,'none',C.teal,2);
+
   text(s,'F00: one weight set at all positions',378,439,380,30,18,C.body);
   arr(s,710,302);
-  const rows=['P0','P1','…','P300','…','P575'];
-  rows.forEach((label,i)=>{
-   const y=233+i*31;
-   text(s,label,815,y,75,30,18,C.muted,true,font,'right');
-   if(label==='…'){text(s,'⋮',1014,y,50,30,22,C.muted,false,font,'center');return;}
-   for(let j=0;j<32;j++)rect(s,895+j*9,y,7.8,27,label==='P300'?C.teal:C.mid);
+  const {patches} = await read('notebooks/results/05_input_examples.json');
+  const inks = [C.dark, C.teal, '#94522E'];
+  const columns = [818, 930, 1060];
+  ['Patch','F00','F01'].forEach((name,i)=>text(s,name,columns[i],221,115,35,19,C.muted,true));
+  patches.forEach((patch,i)=>{
+   const y=267+i*48;
+   rect(s,65+patch.col*170/24,240+patch.row*170/24,170/24,170/24,'none',inks[i],2);
+   rect(s,400+patch.col*8,240+patch.row*8,8,8,'none',inks[i],2);
+   text(s,'P'+patch.index,columns[0],y,106,40,23,inks[i],true);
+   patch.outputs.slice(0,2).forEach((value,j)=>text(s,value.toFixed(3),columns[j+1],y,125,40,23,C.navy,false,mono));
   });
+  text(s,'Three rows and two of the 32 features',818,419,401,42,19,C.muted);
   text(s,'[1, 3, 336, 336]',58,476,285,36,21,C.navy,true,mono);
   text(s,'[B, Ch, H, W]',58,513,285,30,20,C.muted,false,mono);
   text(s,'[1, 32, 24, 24]',378,476,330,36,21,C.navy,true,mono);
   text(s,'[B, D, H/P, W/P]',378,513,330,30,20,C.muted,false,mono);
   text(s,'[1, 576, 32]',830,476,380,36,24,C.teal,true,mono);
   text(s,'[B, N, D]',830,513,380,30,20,C.muted,false,mono);
-  text(s,'flatten(2), then transpose(1,2)',750,425,460,36,20,C.body,false,mono);
+
   break;
  }
  case 'feedback_patch_context': {
@@ -246,7 +264,7 @@ export async function drawFeedbackDiagram(h, id) {
    for(let k=1;k<n;k++){rect(s,x+k*180/n,235,.5,180,C.white);rect(s,x,235+k*180/n,180,.5,C.white);}
    text(s,`P=${P}: ${n*n} patches`,x,424,240,40,22,C.navy,true);
   }
-  text(s,'Reconstruction max error: 0',65,481,540,49,28,C.teal,true);
+  text(s,'Reassemble the raw pixels · error 0',65,481,540,49,28,C.teal,true);
   rect(s,624,185,2,350,C.line);
   await pic(s,'feedback-results/rocket-crop.png',680,235,180,180);
   await pic(s,'feedback-results/rocket-region-14.png',975,235,180,180);
@@ -260,7 +278,7 @@ export async function drawFeedbackDiagram(h, id) {
  case 'feedback_encoder': {
   const r=(await read('notebooks/results/05_input_examples.json')).attention;
   heading('Input: 8 × 8 image',65,171,330);heading('P1 attention weights',445,171,610);
-  note('Trained TinyVLM · head 0 of 4',65,210,1140,20);
+  note('Top-left patch (P1) reads all four positions · one trained attention head',65,210,1140,20);
   ['P1','P2','P3','P4'].forEach((v,j)=>text(s,v,445+j*140,242,125,33,21,C.muted,true,font,'center'));
   for(let i=0;i<2;i++){
    const y=290+i*120;
@@ -372,9 +390,10 @@ export async function drawFeedbackDiagram(h, id) {
  case 'feedback_text_matching': {
   const r=await read('notebooks/results/01_real_image_video.json'),names=['cockatoo','rocket launch','dog','car'];
   const xs=[260,450,640,830,1020];
-  heading('Candidate text',65,308,190);
+  text(s,'CLIP embeds each original image and each caption in 512 dimensions. Higher cosine scores indicate a closer match.',65,150,1145,37,20,C.body);
+  heading('Caption',65,308,190);
   for(let i=0;i<5;i++){
-   text(s,i<4?`${i} s`:'Rocket photo',xs[i],175,180,39,23,C.navy,true,font,'center');
+   text(s,i<4?`${i} s`:'Rocket photo',xs[i],188,180,36,23,C.navy,true,font,'center');
    await pic(s,i<4?`media/run/frame-${i}.jpg`:'photos/rocket.jpg',xs[i]+10,225,160,90);
    const values=r.frame_and_image_scores[i],best=values.indexOf(Math.max(...values));
    for(let j=0;j<4;j++){
@@ -384,7 +403,8 @@ export async function drawFeedbackDiagram(h, id) {
    }
   }
   names.forEach((v,i)=>text(s,v,65,348+i*43,190,37,22,C.body));
-  text(s,'Video mean vector: cockatoo 0.311, highest of four candidates',65,529,1140,30,21,C.teal,true);
+  const last = r.frame_and_image_scores[3];
+  text(s,`At 3 s the two closest captions are cockatoo (${last[0].toFixed(3)}) and dog (${last[2].toFixed(3)}).`,65,523,1140,35,22,C.teal,true);
   break;
  }
  case 'feedback_destinations': {

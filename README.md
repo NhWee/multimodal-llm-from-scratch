@@ -21,7 +21,7 @@ Sebastian Raschka의 *Build a Large Language Model (From Scratch)* 2·3·5·7장
 
 ## 발표: 용어 정의와 방법 시각화
 
-[이미지·비디오 임베딩 후속 발표 · 27장 HTML](slides/image-video-embeddings.html): 입력, 연산, 출력과 다음 전달 대상을 연결합니다. 실제 필터 응답과 패치 크기 실험, 합성 모델의 학습 과정과 전후 결과를 설명하고, 비디오 처리와 사전학습 CLIP 유사도 결과로 이어집니다. 영상 재생과 프레임 탐색, 한국어 발표 노트를 포함합니다.
+[이미지·비디오 임베딩 후속 발표 · 본문 20장과 부록 12장](slides/image-video-embeddings.html): 입력, 연산, 출력과 다음 전달 대상을 연결합니다. 실제 필터 응답과 패치 크기 실험, 합성 모델의 학습 과정과 전후 결과를 설명하고, 비디오 처리와 사전학습 CLIP 유사도 결과로 이어집니다. 영상 재생과 프레임 탐색, 한국어 발표 노트를 포함합니다.
 
 [실제 파일 처리 코드](advanced/real_media_embeddings.py) · [입력 데이터와 계산 결과](presentation/assets/media/README.md)
 

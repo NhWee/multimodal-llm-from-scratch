@@ -359,7 +359,7 @@ async function diagram(s,id){
   text(s,'channel → row → column',548,417,300,38,19,C.body);
   arr(s,850,301);
   const matrixX=961,matrixW=245;
-  for(const [label,y] of [['P1',224],['P2',270],['P576',383]]){
+  for(const [label,y] of [['P0',224],['P1',270],['P575',383]]){
    text(s,label,890,y,70,37,18,C.muted,true,font,'right');
    for(let j=0;j<3;j++)rect(s,matrixX+j*matrixW/3,y,matrixW/3-2,37,[red,green,blue][j],C.line,1);
   }
