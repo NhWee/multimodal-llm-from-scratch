@@ -98,14 +98,14 @@
     "backup": false
   },
   {
-    "title": "TinyVLM learns which half is brighter",
+    "title": "How TinyVLM learns to answer LEFT",
     "visual": "feedback_training_recipe",
     "kind": "wide_diagram",
     "topic": "TRAINING ON LABELED IMAGES",
-    "take": "Each training example pairs an 8 × 8 image and a question with a known LEFT or RIGHT answer.",
-    "note": "이제 입력과 목표가 바뀝니다. 이번에는 8×8 흑백 이미지와 “어느 쪽이 더 밝은가?”라는 질문을 넣습니다. 화면의 두 그림은 잡음이 섞인 실제 예시입니다. 밝은 절반에 따라 LEFT 또는 RIGHT를 정답으로 정합니다. 4×4 패치를 쓰므로 사진과 달리 패치가 네 개입니다. 이 모델은 무작위 가중치에서 시작해 한 번에 32개씩 140번 학습했습니다. 다음 장부터 학습한 모델이 그림 한 장으로 답을 내는 경로를 따라갑니다.",
-    "credit": "TinyVLM() · no pretrained weights · all modules trainable · batch 32 · AdamW · 140 steps",
-    "source": "https://github.com/NhWee/multimodal-llm-from-scratch/blob/main/notebooks/06_training_development.ipynb",
+    "take": "Lower probability on a target gives a larger loss. The gradients tell the optimizer how to adjust the weights.",
+    "note": "위쪽 그림은 학습 도중에 같은 질문을 반복해서 물어보는 고정 평가용 이미지입니다. 왼쪽 네 열은 밝고 오른쪽 네 열은 어둡습니다. 이 그림과 질문을 주면 초기 모델은 여섯 후보 중 정답 LEFT에 13.3%를 줍니다. 모델은 학습하면서 이 그림을 어떻게 읽는지가 달라집니다.\n\n아래쪽은 실제 첫 학습 배치입니다. 잡음이 섞인 새 그림 32장에 밝은 쪽을 정답으로 붙입니다. 모델이 정답 토큰에 낮은 확률을 줄수록 손실이 커집니다. 답과 문장 끝 토큰의 손실을 평균한 첫 배치 손실은 2.121입니다. 역전파는 각 가중치를 조금 움직일 때 손실이 어느 방향으로 변하는지 계산합니다. 표시한 필터 계수에서는 기울기가 +0.00110이었습니다. AdamW가 이 계수를 0.01746에서 0.01546으로 낮추고 다른 가중치들도 함께 바꿉니다.\n\n업데이트 직후 위쪽의 같은 평가 그림을 다시 넣자 LEFT 확률이 20.9%가 됐습니다. 새 배치로 총 140번 업데이트한 뒤에는 99.6%입니다. 이 확률 변화는 모델 전체를 학습한 결과입니다. 다음 장에서는 학습된 모델 안에서 네 패치가 어떻게 연결되는지 봅니다.",
+    "credit": "Notebook 04 · fixed 8 × 8 evaluation image · 32 new training images per update · seed 7",
+    "source": "https://github.com/NhWee/multimodal-llm-from-scratch/blob/main/notebooks/04_training_flow.ipynb",
     "rows": [],
     "backup": false
   },

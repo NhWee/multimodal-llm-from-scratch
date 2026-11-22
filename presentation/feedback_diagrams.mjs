@@ -93,22 +93,34 @@ export async function drawFeedbackDiagram(h, id) {
   break;
  }
  case 'feedback_training_recipe': {
-  const data = await read('notebooks/results/05_input_examples.json');
-  heading('One question for every image',65,171,640);
-  heading('How TinyVLM learns',765,171,450);
-  text(s,'Which half is brighter?',65,229,650,54,31,C.navy,true);
-  const examples = data.examples.slice(2,4);
-  examples.forEach((example,i)=>{
-   const x=75+i*310;
-   tinyImage(example.input,x,309,105);
-   text(s,'Target',x+115,316,150,32,18,C.muted);
-   text(s,example.target,x+115,353,155,50,27,C.teal,true);
+  const run = await read('notebooks/results/04_training_flow.json');
+  const step = run.first_step;
+  heading('Same image at each check',65,162,475);
+  tinyImage(run.fixed_inputs[0][0],73,232,118);
+  text(s,'Which half is brighter?',203,229,332,53,25,C.navy,true);
+  text(s,'Correct answer   LEFT',203,288,336,47,24,C.teal,true);
+  heading('Probability the model gives LEFT',584,162,625);
+  const checks = [
+   ['Before training',run.before.correct_probabilities[0]],
+   ['After 1 update',step.fixed_correct_probabilities[0]],
+   ['After 140 updates',run.after.correct_probabilities[0]],
+  ];
+  checks.forEach(([label,probability],i)=>{
+   const y=223+i*49;
+   text(s,label,584,y,195,39,22,C.body);
+   rect(s,790,y+9,267,23,C.light);
+   rect(s,790,y+9,267*probability,23,i===2?C.teal:C.dark);
+   text(s,(100*probability).toFixed(1)+'%',1071,y,132,39,24,C.navy,true);
   });
-  line(765,235,415);
-  text(s,'Start with random weights',765,250,450,51,24,C.navy,true);
-  text(s,'Predict an answer for 32 images.\nCompare each prediction with its target.\nUpdate the weights and repeat.',765,306,450,151,22,C.body);
-  text(s,'8 × 8 grayscale pixels → four 4 × 4 patches per image',65,477,710,58,22,C.body);
-  text(s,'140 batches in this run',765,477,450,58,23,C.teal,true);
+  line(65,380,1148);
+  heading('Inside the first update',65,387,1148);
+  const x=[65,466,853];
+  ['Score 32 labeled images','Trace the error backward','One filter weight after AdamW'].forEach((label,i)=>
+   text(s,label,x[i],444,355,43,23,C.navy,true));
+  text(s,'Batch loss   '+run.training.history[0].loss.toFixed(3),x[0],494,350,49,24,C.teal,true);
+  text(s,'Weight gradient   +'+step.patch_weight_gradient.toFixed(5),x[1],494,365,49,23,C.teal,true);
+  text(s,step.patch_weight_before.toFixed(5)+'  →  '+step.patch_weight_after.toFixed(5),x[2],494,364,49,25,C.teal,true);
+  arr(s,416,480);arr(s,807,480);
   break;
  }
  case 'feedback_learned_filters': {

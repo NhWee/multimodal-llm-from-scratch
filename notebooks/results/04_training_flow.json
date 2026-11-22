@@ -288,7 +288,11 @@
       "projector": 0.0930594727396965,
       "decoder_blocks": 2.2736704349517822
     },
-    "patch_weight_after": 0.015460938215255737
+    "patch_weight_after": 0.015460938215255737,
+    "fixed_correct_probabilities": [
+      0.20944368839263916,
+      0.1522320806980133
+    ]
   },
   "parameter_max_abs_change": {
     "patch": 0.0666503980755806,
