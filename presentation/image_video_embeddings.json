@@ -55,8 +55,8 @@
     "kind": "wide_diagram",
     "visual": "feedback_filter_calculation",
     "rows": [],
-    "take": "Each filter multiplies the same 588 pixels by its own weights, sums the products and adds its bias.",
-    "note": "P300의 588개 RGB 값 중 첫 세 개가 첫 행에 있습니다. 아래 두 행은 실제로 사용한 필터 F00과 F01입니다. 예를 들어 첫 입력 0.57255에는 각각 0.00288, 0.02455를 곱합니다. 같은 방식으로 588개의 곱을 더한 뒤 필터별 bias를 더한 결과가 오른쪽의 −0.1975와 0.1441입니다. 32개 필터에는 각각 다른 가중치와 bias가 있습니다. 한 필터의 가중치는 사진 전체 위치에서 공유합니다. 여기서는 seed 7의 초기값으로 계산했습니다. 아래 링크에서 32개 가중치 전체를 볼 수 있습니다.",
+    "take": "Each filter adds one bias to the sum of 588 pixel–weight products to produce one feature value.",
+    "note": "첫 열은 각 행이 무엇인지 표시합니다. 첫 행은 로켓 패치 P300의 픽셀값이고, 다음 두 행은 필터 F00과 F01의 가중치입니다. 가운데 세 열은 패치 맨 윗줄 왼쪽부터 첫째, 둘째, 셋째 픽셀의 빨강 채널입니다. 이번 텐서는 빨강 채널을 행 순서로 모두 읽고 초록, 파랑 채널을 이어 붙입니다.\n\n첫째 픽셀 열을 세로로 읽어 보세요. 같은 픽셀값 0.57255에 F00은 0.00288을 곱해 약 0.00165를 얻고, F01은 0.02455를 곱해 약 0.01406을 얻습니다. 각각은 출력에 들어가는 한 항입니다. 각 필터는 14×14픽셀의 RGB 값 588개 모두에 대해 이 곱을 구합니다. Bias는 그 합에 한 번 더하는 필터별 값이고, Output은 해당 필터가 P300에서 낸 특징값입니다. F00의 전체 곱의 합은 −0.20031이고 bias 0.00281을 더하면 약 −0.1975입니다. 입력 행의 대시는 bias와 출력이 필터에만 해당한다는 뜻입니다. 이 RGB 예제에서는 seed 7로 초기화한 값을 사용했습니다.",
     "source": "advanced/export_filter_explanation.py · presentation/assets/feedback-results/filter-explanation.json · notebooks/02_32_filters.ipynb",
     "credit": "Patch P300 · seed 7 · two of 32 outputs shown · notebook 02",
     "backup": false

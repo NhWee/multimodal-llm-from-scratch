@@ -201,25 +201,27 @@ export async function drawFeedbackDiagram(h, id) {
  }
  case 'feedback_filter_calculation': {
   const r=await read('presentation/assets/feedback-results/filter-explanation.json');
-  text(s,'torch.manual_seed(7)',65,168,1140,36,22,C.muted,false,mono);
-  text(s,'Conv2d(3, 32, kernel_size=14, stride=14)',65,205,1140,43,27,C.navy,true,mono);
-  await pic(s,'media/run/image-patch.png',65,314,145,145);
-  text(s,'P300: 588 values',65,463,220,39,21,C.body);
-  const xs=[285,480,625,770,915,1055],ws=[185,140,140,140,135,155];
-  ['Actual values','x0 / w0','x1 / w1','x2 / w2','Bias','Output'].forEach((v,i)=>text(s,v,xs[i],263,ws[i],38,20,C.muted,true,font,i?'center':'left'));
-  ['Input x','F00 weights','F01 weights'].forEach((v,i)=>{
-   const y=307+i*58;
-   text(s,v,285,y,185,43,22,C.navy,true);
-   const row=i?r.filters[i-1].weights_first_three:r.pixels_first_three;
-   row.forEach((v,j)=>text(s,v.toFixed(5),480+j*145,y,140,43,21,C.navy,false,mono,'center'));
-   if(i){
-    text(s,r.filters[i-1].bias.toFixed(5),915,y,135,43,21,C.body,false,mono,'center');
-    text(s,r.filters[i-1].output.toFixed(4),1055,y,155,43,25,C.teal,true,mono,'center');
-   }
-   line(285,y+48,925);
+  text(s,'Conv2d(3, 32, kernel_size=14, stride=14)',65,164,1140,48,27,C.navy,true,mono);
+  await pic(s,'media/run/image-patch.png',65,306,145,145);
+  text(s,'Patch P300',65,453,210,40,23,C.navy,true);
+  text(s,'14 × 14 × 3',65,492,210,35,21,C.body);
+  const xs=[270,466,608,750,910,1060], ws=[188,142,142,142,142,153];
+  rect(s,xs[1],218,426,3,C.teal);
+  text(s,'Top row of the patch · red channel',xs[1],223,426,37,22,C.teal,true,font,'center');
+  ['Source','1st pixel','2nd pixel','3rd pixel','Bias','Output'].forEach((label,i)=>
+   text(s,label,xs[i],263,ws[i],38,22,C.navy,true,font,i?'center':'left'));
+  ['Pixel value','F00 weight','F01 weight'].forEach((label,i)=>{
+   const y=304+i*53;
+   text(s,label,xs[0],y,ws[0],42,23,C.navy,true);
+   const values=i?r.filters[i-1].weights_first_three:r.pixels_first_three;
+   values.forEach((value,j)=>text(s,value.toFixed(5),xs[j+1],y,ws[j+1],42,22,C.navy,false,mono,'center'));
+   text(s,i?r.filters[i-1].bias.toFixed(5):'—',xs[4],y,ws[4],42,22,i?C.body:C.muted,false,mono,'center');
+   text(s,i?r.filters[i-1].output.toFixed(4):'—',xs[5],y,ws[5],42,25,i?C.teal:C.muted,true,mono,'center');
+   line(xs[0],y+46,940);
   });
-  text(s,'y = x0 × w0 + x1 × w1 + … + x587 × w587 + bias',285,486,925,43,24,C.teal,true,mono);
-  text(s,'First 3 of 588 components shown; every output uses all 588.',285,529,925,30,20,C.muted);
+  const f=r.filters[0];
+  text(s,`F00 · first product     ${r.pixels_first_three[0].toFixed(5)} × ${f.weights_first_three[0].toFixed(5)} ≈ ${f.products_first_three[0].toFixed(5)}`,270,472,940,41,22,C.body,false,mono);
+  text(s,`F00 · all 588 products summed     ${f.all_products_sum.toFixed(5)} + ${f.bias.toFixed(5)} ≈ ${f.output.toFixed(4)}`,270,515,940,41,21,C.teal,true,mono);
   break;
  }
  case 'feedback_patch_sequence': {
