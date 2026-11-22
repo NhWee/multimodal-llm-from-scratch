@@ -51,8 +51,11 @@ export async function drawFeedbackDiagram(h, id) {
   }else if(key==='training'){
    const r=await read('notebooks/results/04_training_flow.json');
    result('Loss · step 1 → step 140',`${r.training.history[0].loss.toFixed(3)} → ${r.training.history.at(-1).loss.toFixed(4)}`,220);
-   result('One filter weight · first update',`${r.first_step.patch_weight_before.toFixed(5)} → ${r.first_step.patch_weight_after.toFixed(5)}`,340,
-    'backward: compute gradients\nstep: update the weights');
+   result('One filter weight · first update',`${r.first_step.patch_weight_before.toFixed(5)} → ${r.first_step.patch_weight_after.toFixed(5)}`,315);
+   const checkpoints = [r.before.correct_probabilities[0], r.first_step.fixed_correct_probabilities[0], r.after.correct_probabilities[0]];
+   text(s,'P(LEFT) on the left-bright image',905,411,310,48,19,C.muted);
+   text(s,checkpoints.map(p=>(p*100).toFixed(1)+'%').join(' → '),905,459,310,38,22,C.teal,true);
+   text(s,'Before training, step 1, step 140',905,496,310,32,17,C.body);
    setup='Setup: TinyVLM() · AdamW(model.parameters(), lr=0.002) · all modules trainable';
   }else if(key==='data'){
    const r=await read('notebooks/results/06_training_development.json');
@@ -94,33 +97,20 @@ export async function drawFeedbackDiagram(h, id) {
  }
  case 'feedback_training_recipe': {
   const run = await read('notebooks/results/04_training_flow.json');
-  const step = run.first_step;
-  heading('Same image at each check',65,162,475);
-  tinyImage(run.fixed_inputs[0][0],73,232,118);
-  text(s,'Which half is brighter?',203,229,332,53,25,C.navy,true);
-  text(s,'Correct answer   LEFT',203,288,336,47,24,C.teal,true);
-  heading('Probability the model gives LEFT',584,162,625);
-  const checks = [
-   ['Before training',run.before.correct_probabilities[0]],
-   ['After 1 update',step.fixed_correct_probabilities[0]],
-   ['After 140 updates',run.after.correct_probabilities[0]],
-  ];
-  checks.forEach(([label,probability],i)=>{
-   const y=223+i*49;
-   text(s,label,584,y,195,39,22,C.body);
-   rect(s,790,y+9,267,23,C.light);
-   rect(s,790,y+9,267*probability,23,i===2?C.teal:C.dark);
-   text(s,(100*probability).toFixed(1)+'%',1071,y,132,39,24,C.navy,true);
+  text(s,'We built TinyVLM to answer one question about an image in one word.',65,161,1140,60,30,C.navy,true);
+  text(s,'Image input',65,242,285,41,22,C.muted,true);
+  text(s,'Question input',476,242,440,41,22,C.muted,true);
+  text(s,'Model answer',996,242,216,41,22,C.muted,true);
+  const answerWords = {'왼쪽':'LEFT','오른쪽':'RIGHT'};
+  run.fixed_inputs.forEach((image,i)=>{
+   const y=298+i*128;
+   tinyImage(image[0],74,y,96);
+   text(s,i?'Right half bright':'Left half bright',188,y+20,220,52,23,C.body);
+   text(s,'+',418,y+20,45,52,26,C.teal,true,font,'center');
+   text(s,'Which half is brighter?',476,y+20,415,52,29,C.navy);
+   arr(s,917,y+25);
+   text(s,answerWords[run.after.predicted_tokens[i]],996,y+18,216,60,33,C.teal,true);
   });
-  line(65,380,1148);
-  heading('Inside the first update',65,387,1148);
-  const x=[65,466,853];
-  ['Score 32 labeled images','Trace the error backward','One filter weight after AdamW'].forEach((label,i)=>
-   text(s,label,x[i],444,355,43,23,C.navy,true));
-  text(s,'Batch loss   '+run.training.history[0].loss.toFixed(3),x[0],494,350,49,24,C.teal,true);
-  text(s,'Weight gradient   +'+step.patch_weight_gradient.toFixed(5),x[1],494,365,49,23,C.teal,true);
-  text(s,step.patch_weight_before.toFixed(5)+'  →  '+step.patch_weight_after.toFixed(5),x[2],494,364,49,25,C.teal,true);
-  arr(s,416,480);arr(s,807,480);
   break;
  }
  case 'feedback_learned_filters': {

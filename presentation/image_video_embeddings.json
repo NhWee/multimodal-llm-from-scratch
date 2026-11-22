@@ -98,14 +98,14 @@
     "backup": false
   },
   {
-    "title": "How TinyVLM learns to answer LEFT",
+    "title": "TinyVLM is a small vision–language model",
     "visual": "feedback_training_recipe",
     "kind": "wide_diagram",
-    "topic": "TRAINING ON LABELED IMAGES",
-    "take": "Lower probability on a target gives a larger loss. The gradients tell the optimizer how to adjust the weights.",
-    "note": "위쪽 그림은 학습 도중에 같은 질문을 반복해서 물어보는 고정 평가용 이미지입니다. 왼쪽 네 열은 밝고 오른쪽 네 열은 어둡습니다. 이 그림과 질문을 주면 초기 모델은 여섯 후보 중 정답 LEFT에 13.3%를 줍니다. 모델은 학습하면서 이 그림을 어떻게 읽는지가 달라집니다.\n\n아래쪽은 실제 첫 학습 배치입니다. 잡음이 섞인 새 그림 32장에 밝은 쪽을 정답으로 붙입니다. 모델이 정답 토큰에 낮은 확률을 줄수록 손실이 커집니다. 답과 문장 끝 토큰의 손실을 평균한 첫 배치 손실은 2.121입니다. 역전파는 각 가중치를 조금 움직일 때 손실이 어느 방향으로 변하는지 계산합니다. 표시한 필터 계수에서는 기울기가 +0.00110이었습니다. AdamW가 이 계수를 0.01746에서 0.01546으로 낮추고 다른 가중치들도 함께 바꿉니다.\n\n업데이트 직후 위쪽의 같은 평가 그림을 다시 넣자 LEFT 확률이 20.9%가 됐습니다. 새 배치로 총 140번 업데이트한 뒤에는 99.6%입니다. 이 확률 변화는 모델 전체를 학습한 결과입니다. 다음 장에서는 학습된 모델 안에서 네 패치가 어떻게 연결되는지 봅니다.",
-    "credit": "Notebook 04 · fixed 8 × 8 evaluation image · 32 new training images per update · seed 7",
-    "source": "https://github.com/NhWee/multimodal-llm-from-scratch/blob/main/notebooks/04_training_flow.ipynb",
+    "topic": "THE MODEL",
+    "take": "The vision encoder represents the picture. The language decoder uses that representation and the question to predict a word.",
+    "note": "TinyVLM은 이 프로젝트에서 직접 만든 작은 시각·언어 모델입니다. VLM은 Vision–Language Model의 약자로, 여기서는 이미지와 질문을 함께 받아 답을 단어로 내놓는 모델을 뜻합니다. 앞의 로켓 예제에서 얻은 패치 특징이 답으로 어떻게 이어질 수 있는지 살펴보기 위해, 정답을 눈으로 바로 확인할 수 있는 과제를 골랐습니다.\n\n첫 번째 줄의 8×8 흑백 그림을 보여주고 “어느 쪽이 더 밝은가?”라고 물으면 학습된 모델은 ‘왼쪽’을 출력합니다. 두 번째 줄은 질문이 같고 밝은 쪽만 바뀌어서 답이 ‘오른쪽’입니다. 화면의 LEFT와 RIGHT는 노트북에서 나온 두 답변 토큰을 영어로 표시한 것입니다. 이 모델에서 질문은 전용 토큰 하나로 표현합니다.\n\n이름의 Tiny는 크기와 과제를 작게 정했다는 뜻입니다. 그림 한 장은 패치 네 개이며, 비전 인코더가 그림의 특징을 만들고 프로젝터가 이를 디코더의 입력 폭에 맞춥니다. 언어 디코더는 이 특징과 질문을 받아 다음 단어를 예측합니다. 다음 장부터 그림을 읽는 부분, 연결하는 부분, 답하는 부분을 차례로 보겠습니다.",
+    "credit": "TinyVLM · built from scratch for this experiment · two fixed 8 × 8 grayscale inputs · notebook 04",
+    "source": "advanced/tiny_vlm.py · https://github.com/NhWee/multimodal-llm-from-scratch/blob/main/notebooks/04_training_flow.ipynb",
     "rows": [],
     "backup": false
   },
@@ -152,7 +152,7 @@
     "visual": "feedback_code_training",
     "rows": [],
     "take": "The first update moves one filter weight from 0.01746 to 0.01546.",
-    "note": "32개 이미지와 정답을 받아 3행에서 예측하고 4–6행에서 손실을 계산합니다. ignore_index는 학습 대상에서 제외한 위치를 나타냅니다. 8행은 이전 기울기를 지웁니다. 9행은 현재 손실에서 각 가중치의 기울기를 계산하고, 10행의 AdamW가 가중치를 수정합니다. 오른쪽 아래는 필터 계수 하나의 첫 업데이트입니다. 오른쪽 위는 140번 학습한 첫 배치와 마지막 배치의 손실입니다. 다음에는 별도 예시에서도 정답을 맞히는지 봅니다.",
+    "note": "32개 이미지와 정답을 받아 3행에서 예측하고 4–6행에서 손실을 계산합니다. ignore_index는 학습 대상에서 제외한 위치를 나타냅니다. 8행은 이전 기울기를 지웁니다. 9행은 현재 손실에서 각 가중치의 기울기를 계산하고, 10행의 AdamW가 가중치를 수정합니다. 오른쪽 아래는 필터 계수 하나의 첫 업데이트입니다. 오른쪽 위는 140번 학습한 첫 배치와 마지막 배치의 손실입니다. 다음에는 별도 예시에서도 정답을 맞히는지 봅니다. 같은 왼쪽 밝기 평가 이미지에서 정답 확률은 학습 전 13.3%, 첫 업데이트 후 20.9%, 140회 후 99.6%였습니다. 첫 배치는 별도로 만든 학습 그림 32장입니다.",
     "source": "https://github.com/NhWee/multimodal-llm-from-scratch/blob/main/notebooks/04_training_flow.ipynb",
     "credit": "Notebook 04 · executed excerpt · setup / logging omitted",
     "backup": false
