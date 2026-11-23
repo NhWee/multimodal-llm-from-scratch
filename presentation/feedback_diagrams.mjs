@@ -222,23 +222,17 @@ export async function drawFeedbackDiagram(h, id) {
   line(65,208,1150);
   const rows=[
    ['Embedding','Token ID → embedding lookup','Patch → 32 filter outputs\nQuestion token → embedding lookup'],
-   ['Decoder context','“Every effort moves you”','4 patch vectors + start token + question'],
+   ['Decoder context','“Every effort moves you”','4 patch vectors (left half brighter)\n+ start token + “Which half is brighter?”'],
    ['Target token','“forward”','LEFT'],
+   ['Next-token loss','−ln P(forward | text)','−ln P(LEFT | image, question)'],
   ];
   rows.forEach(([label,earlier,now],i)=>{
-   const y=216+i*80;
+   const y=216+i*85;
    text(s,label,65,y,227,68,24,C.navy,true);
    text(s,earlier,304,y,385,68,24,C.body);
    text(s,now,700,y,515,68,24,C.body);
-   line(65,y+74,1150);
+   if(i<rows.length-1)line(65,y+77,1150);
   });
-  const training=await read('notebooks/results/04_training_flow.json');
-  await pic(s,'feedback-results/rocket-crop.png',70,474,68,68);
-  text(s,'Rocket photo\nPatch vectors',151,473,233,68,22,C.navy,true);
-  tinyImage(training.fixed_inputs[0][0],448,474,68);
-  text(s,'TinyVLM\nAnswer token',532,473,242,68,22,C.navy,true);
-  await pic(s,'media/run/frame-0.jpg',807,474,109,68);
-  text(s,'Video with CLIP\nCaption scores',929,473,283,68,22,C.navy,true);
   break;
  }
  case 'feedback_preprocess': {

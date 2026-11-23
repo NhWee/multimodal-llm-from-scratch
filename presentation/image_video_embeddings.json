@@ -19,8 +19,8 @@
     "kind": "wide_diagram",
     "visual": "feedback_overview",
     "rows": [],
-    "take": "Shared loss · Next-token cross-entropy · −ln P(target token | context)",
-    "note": "지난 GPT 수업에서 문장을 토큰 ID로 바꾸고 임베딩 표에서 각 벡터를 읽었습니다. “Every effort moves you”를 문맥으로 주었고 다음 단어 “forward”가 정답이었습니다. 지금도 텍스트 토큰은 같은 방식으로 벡터가 됩니다. 새로 들어온 이미지에는 연속적인 픽셀값이 있으므로, 작은 패치마다 필터를 적용해 벡터를 계산합니다.\n\n작은 시각·언어 모델 TinyVLM은 비전 인코더와 프로젝터를 거친 패치 벡터를 질문 앞에 놓습니다. 왼쪽이 밝은 그림의 질문 다음 정답은 LEFT입니다. 두 학습 모두 정답 토큰의 확률에 음의 로그를 취합니다. 이번에는 답변 손실의 기울기가 이미지 필터까지 전달됩니다.\n\n실험 세 가지의 출력을 짚고 시작합니다. 로켓 사진으로는 패치 벡터 계산을 확인하고, 밝기 그림으로는 정답 토큰을 예측하도록 학습합니다. 끝부분의 영상 실험에서는 이미 학습된 CLIP이 각 후보 설명에 유사도 점수를 줍니다. 이전 멀티모달 자료에서 다시 볼 부분은 10장의 패치 필터, 15장의 시각 벡터와 텍스트 연결, 16장의 학습 대상 위치입니다.",
+    "take": "Higher target-token probability → lower cross-entropy loss",
+    "note": "표를 한 열씩 위에서 아래로 읽습니다. GPT는 토큰 ID로 임베딩을 조회합니다. “Every effort moves you” 다음 정답은 “forward”이므로, 이 문맥에서 forward에 준 확률로 손실을 계산합니다.\n\nTinyVLM은 왼쪽이 밝은 그림을 네 패치 벡터로 바꾸고, 시작 토큰과 밝기 질문을 이어 붙입니다. 질문 다음 정답은 LEFT입니다. 따라서 마지막 행의 LEFT 확률은 바로 위에 나온 그림과 질문을 조건으로 계산한 값입니다. 양쪽 모두 정답 토큰에 준 확률이 높을수록 손실이 작습니다.\n\n다음 장에서는 표의 첫 행으로 돌아가, 실제 이미지의 픽셀에서 패치 벡터를 만드는 과정을 따라갑니다.",
     "source": "Earlier GPT lesson · Chapter 7 review, “Every effort moves you” · advanced/tiny_vlm.py · https://github.com/NhWee/multimodal-llm-from-scratch/tree/main/notebooks",
     "credit": "Text GPT next-token example · TinyVLM bright-side task · notebook 04",
     "backup": false
