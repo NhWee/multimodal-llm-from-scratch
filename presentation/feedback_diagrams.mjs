@@ -103,7 +103,7 @@ export async function drawFeedbackDiagram(h, id) {
   ];
   text(s,'TinyVLM takes a picture and a question and predicts one answer word.',65,152,1150,52,29,C.navy,true);
   heading('1. Make the picture and its label',65,211,617);
-  heading('2. Use the label during training',719,211,494);
+  heading('2. Follow the left-bright example',719,211,494);
   line(65,265,604);line(719,265,492);
   ['Random draw','8 × 8 image','Stored label'].forEach((label,i)=>
    text(s,label,[65,260,513][i],278,[155,240,150][i],34,20,C.muted,true));
@@ -117,14 +117,13 @@ export async function drawFeedbackDiagram(h, id) {
   });
   const trace=await read('notebooks/results/05_loss_trace.json');
   text(s,`Left example · mean pixel value: left ${trace.half_means[0].toFixed(3)}, right ≈ 0`,65,522,650,34,19,C.body);
-  text(s,'For the left-bright picture',719,277,492,40,23,C.navy,true);
-  text(s,'Input',719,334,96,39,20,C.muted,true);
-  text(s,'Picture + “Which half is brighter?”',820,325,395,58,22,C.navy);
-  text(s,'Predict',719,405,96,39,20,C.muted,true);
-  const initialLeft=(100*sides[0].example.before_correct_probability).toFixed(1);
-  text(s,`Before training, TinyVLM gives LEFT a ${initialLeft}% probability.`,820,396,395,62,22,C.navy);
-  text(s,'Learn',719,476,96,39,20,C.muted,true);
-  text(s,'A low score for the stored answer LEFT gives a larger loss.',820,460,395,76,22,C.teal,true);
+  text(s,'Which half is brighter?',719,277,492,40,23,C.navy,true);
+  text(s,'Image',719,334,96,39,20,C.muted,true);
+  text(s,'8 × 8 pixels split into four 4 × 4 patches',820,325,395,64,22,C.navy);
+  text(s,'Question',719,405,105,39,20,C.muted,true);
+  text(s,'One token for the fixed question',830,396,385,62,22,C.navy);
+  text(s,'Target',719,476,96,39,20,C.muted,true);
+  text(s,'LEFT is the next word to predict.',820,459,395,76,22,C.teal,true);
   break;
  }
  case 'feedback_learned_filters': {
@@ -337,9 +336,9 @@ export async function drawFeedbackDiagram(h, id) {
  }
  case 'feedback_training_loop': {
   const t=await read('notebooks/results/05_loss_trace.json');
-  heading('First training batch · 32 images',65,168,1120);
+  heading('A new batch of 32 labeled images',65,168,1120);
   const xs=[65,453,838];
-  ['32 answer targets','32 end-of-sequence targets','Mean of all 64 losses'].forEach((name,i)=>{
+  ['Mean answer loss (32 targets)','Mean EOS loss (32 targets)','Mean of all 64 losses'].forEach((name,i)=>{
    text(s,name,xs[i],231,370,38,21,C.muted,true);
    text(s,[t.batch_answer_loss,t.batch_eos_loss,t.batch_loss][i].toFixed(4),xs[i],273,370,63,32,i===2?C.teal:C.navy,true,mono);
   });
