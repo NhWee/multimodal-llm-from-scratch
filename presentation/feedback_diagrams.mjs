@@ -165,7 +165,7 @@ export async function drawFeedbackDiagram(h, id) {
   await pic(s,'feedback-results/rocket-crop.png',70,248,115,115);
   text(s,'Rocket photo',201,256,255,46,25,C.navy,true);
   text(s,'336 × 336 RGB pixels',201,306,255,38,21,C.body);
-  text(s,'Fixed random weights',478,250,384,46,25,C.navy,true);
+  text(s,'Fixed for the whole demo',478,250,384,46,25,C.navy,true);
   text(s,'All 32 filters measure each\n14 × 14 RGB patch.',478,295,384,67,22,C.body);
   text(s,`${patchCount} patch embeddings`,887,250,328,46,25,C.teal,true);
   text(s,`${featureCount} values per patch`,887,303,328,44,22,C.body);
@@ -176,8 +176,8 @@ export async function drawFeedbackDiagram(h, id) {
   rect(s,70,467,112,2,C.teal);
   text(s,'8 × 8 grayscale pixels',201,412,270,46,24,C.navy,true);
   text(s,'“Which half is brighter?”',201,464,265,56,21,C.body);
-  text(s,'Trainable weights',478,412,384,46,25,C.navy,true);
-  text(s,'TinyVLM embeds four patches.\nAnswer loss helps train its filters.',478,460,384,72,21,C.body);
+  text(s,'Updated after each batch',478,412,384,46,25,C.navy,true);
+  text(s,'All four patches use the same\n32 grayscale filters in each pass.',478,460,384,72,21,C.body);
   text(s,'TinyVLM predicts LEFT',887,412,328,46,25,C.teal,true);
   const pLeft=training.after.correct_probabilities[0];
   text(s,`P(LEFT) = ${(100*pLeft).toFixed(1)}%\nafter ${training.training.history.at(-1).step} updates`,887,460,328,72,22,C.body);
@@ -373,16 +373,37 @@ export async function drawFeedbackDiagram(h, id) {
  }
  case 'feedback_training_loop': {
   const t=await read('notebooks/results/05_loss_trace.json');
-  heading('A new batch of 32 labeled images',65,168,1120);
-  const xs=[65,453,838];
-  ['Mean answer loss (32 targets)','Mean EOS loss (32 targets)','Mean of all 64 losses'].forEach((name,i)=>{
-   text(s,name,xs[i],231,370,38,21,C.muted,true);
-   text(s,[t.batch_answer_loss,t.batch_eos_loss,t.batch_loss][i].toFixed(4),xs[i],273,370,63,32,i===2?C.teal:C.navy,true,mono);
+  const {examples}=await read('notebooks/results/05_input_examples.json');
+  const image=examples.find(e=>e.name===t.image).input;
+  heading('Same image in both passes',65,153,420);
+  tinyImage(image,70,211,168);
+  rect(s,153,211,2,168,C.teal);
+  rect(s,70,294,168,2,C.teal);
+  block(s,'P1',76,217,43,33,C.white,17);
+  block(s,'P2',160,217,43,33,C.white,17);
+  text(s,'Four 4 × 4 patches',65,382,395,37,21,C.body);
+  heading('Filter F00',481,153,285);
+  text(s,'Before step 1',783,154,192,42,23,C.navy,true,font,'right');
+  text(s,'After step 1',995,154,203,42,23,C.navy,true,font,'right');
+  const probe=t.f00_top_patches;
+  const rows=[
+   ['Top-left weight', t.weight_before, t.weight_after, 5],
+   ['Output on P1', probe.before[0], probe.after[0], 4],
+   ['Output on P2', probe.before[1], probe.after[1], 4],
+  ];
+  rows.forEach(([label,before,after,places],i)=>{
+   const y=211+i*54;
+   text(s,label,481,y,290,42,22,C.body);
+   text(s,before.toFixed(places),781,y,194,42,23,C.navy,false,mono,'right');
+   text(s,after.toFixed(places),996,y,202,42,23,C.teal,true,mono,'right');
+   line(481,y+46,716);
   });
-  line(65,356,1146);
-  heading(`One filter weight before and after AdamW     ${t.weight_before.toFixed(5)} → ${t.weight_after.toFixed(5)}`,65,372,1146);
-  text(s,`backward() gives g = ${t.gradient.toFixed(6)}.    Learning rate = ${t.learning_rate}    Weight decay = ${t.weight_decay}`,65,426,1146,47,24,C.body);
-  text(s,'w₁ = (1 − lr × decay) × w₀ − lr × g / (|g| + ε)',65,486,1146,54,27,C.teal,true,mono);
+  text(s,'Each output sums 16 pixel–weight products and adds F00’s bias.',481,373,721,45,20,C.body);
+  line(65,427,1146);
+  heading('Between passes, one batch of 32 training images updates the model',65,437,1146);
+  text(s,'Mean of answer loss and end-of-sequence loss',65,483,652,30,18,C.muted);
+  text(s,`(${t.batch_answer_loss.toFixed(4)} + ${t.batch_eos_loss.toFixed(4)}) / 2 = ${t.batch_loss.toFixed(4)}`,65,513,660,37,22,C.navy,true,mono);
+  text(s,`Gradient on this weight: +${t.gradient.toFixed(6)}\nAdamW applies the update.`,740,477,462,77,21,C.body);
   break;
  }
  case 'feedback_training_result': {
