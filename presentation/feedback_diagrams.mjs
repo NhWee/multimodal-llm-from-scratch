@@ -216,7 +216,14 @@ export async function drawFeedbackDiagram(h, id) {
  }
  case 'feedback_filter_calculation': {
   const r=await read('presentation/assets/feedback-results/filter-explanation.json');
-  text(s,'Conv2d(3, 32, kernel_size=14, stride=14)',65,164,1140,48,27,C.navy,true,mono);
+  text(s,'Input patch',65,148,255,33,22,C.navy,true);
+  text(s,'588 pixel values from P300',65,182,292,32,19,C.body);
+  arr(s,351,157);
+  text(s,'Filter parameters',466,148,435,33,22,C.navy,true);
+  text(s,'32 sets of random weights and biases',466,182,435,32,19,C.body);
+  arr(s,890,157);
+  text(s,'Patch embedding',972,148,244,33,22,C.teal,true);
+  text(s,'32 computed values',972,182,244,32,19,C.body);
   await pic(s,'media/run/image-patch.png',65,306,145,145);
   text(s,'Patch P300',65,453,210,40,23,C.navy,true);
   text(s,'14 × 14 × 3',65,492,210,35,21,C.body);
@@ -241,7 +248,7 @@ export async function drawFeedbackDiagram(h, id) {
  }
  case 'feedback_patch_sequence': {
   const r=await read('presentation/assets/feedback-results/patch-response.json');
-  heading('RGB image',65,171,260);heading('One map per filter',385,171,360);heading('Values at three patches',830,171,380);
+  heading('Image pixels',65,171,260);heading('One map per filter',385,171,360);heading('Patch embeddings',830,171,380);
   await pic(s,'feedback-results/rocket-crop.png',65,240,170,170);
   
   arr(s,278,302);
@@ -249,7 +256,7 @@ export async function drawFeedbackDiagram(h, id) {
   const lim=Math.max(...r.response.flat().map(Math.abs));
   r.response.forEach((row,y)=>row.forEach((v,x)=>rect(s,400+x*8,240+y*8,8,8,heat(v,lim))));
 
-  text(s,'F00: one weight set at all positions',378,439,380,30,18,C.body);
+  text(s,'F00 uses the same weights at every patch',378,439,398,30,18,C.body);
   arr(s,710,302);
   const {patches} = await read('notebooks/results/05_input_examples.json');
   const inks = [C.dark, C.teal, '#94522E'];
@@ -343,7 +350,7 @@ export async function drawFeedbackDiagram(h, id) {
    text(s,[t.batch_answer_loss,t.batch_eos_loss,t.batch_loss][i].toFixed(4),xs[i],273,370,63,32,i===2?C.teal:C.navy,true,mono);
   });
   line(65,356,1146);
-  heading('One patch-filter weight at the first AdamW step',65,372,1146);
+  heading(`One filter weight before and after AdamW     ${t.weight_before.toFixed(5)} → ${t.weight_after.toFixed(5)}`,65,372,1146);
   text(s,`backward() gives g = ${t.gradient.toFixed(6)}.    Learning rate = ${t.learning_rate}    Weight decay = ${t.weight_decay}`,65,426,1146,47,24,C.body);
   text(s,'w₁ = (1 − lr × decay) × w₀ − lr × g / (|g| + ε)',65,486,1146,54,27,C.teal,true,mono);
   break;
@@ -396,10 +403,10 @@ export async function drawFeedbackDiagram(h, id) {
   for(let i=0;i<4;i++)await pic(s,'media/run/frame-'+i+'.jpg',65+(i%2)*95,235+Math.floor(i/2)*57,87,49);
   note('4 frames, 224 × 224',65,350,250,20);
   block(s,'CLIP vision encoder',325,247,265,81,C.white,24);arr(s,282,268);arr(s,604,268);
-  block(s,'4 × 512 features',680,247,230,81,C.mid,24);
+  block(s,'512 values\nper frame',680,247,230,81,C.mid,24);
   block(s,'Four candidate\ncaptions',65,439,220,80,C.gray,23);arr(s,282,459);
   block(s,'CLIP text encoder',325,439,265,80,C.white,24);arr(s,604,459);
-  block(s,'4 × 512 features',680,439,230,80,C.mid,24);
+  block(s,'512 values\nper caption',680,439,230,80,C.mid,24);
   rect(s,945,287,2,193,C.teal);rect(s,912,287,33,2,C.teal);rect(s,912,478,33,2,C.teal);
   arr(s,947,355);block(s,'Cosine\nsimilarity',1000,328,205,104,C.white,26);
   text(s,'Pretraining aligns paired images and captions',65,386,840,40,23,C.teal,true);
