@@ -56,7 +56,7 @@ export async function drawFeedbackDiagram(h, id) {
    text(s,'P(LEFT) on the clean left image',905,411,310,48,19,C.muted);
    text(s,checkpoints.map(p=>(p*100).toFixed(1)+'%').join(' → '),905,459,310,38,22,C.teal,true);
    text(s,'Before training, step 1, step 140',905,496,310,32,17,C.body);
-   setup='First batch: average the 32 answer losses and 32 end-of-sequence losses. All model weights receive gradients.';
+   setup='Targets by input position    [V1, V2, V3, V4, BOS, Q, A]  →  [−100, −100, −100, −100, −100, answer, EOS]';
   }else if(key==='data'){
    const r=await read('notebooks/results/06_training_development.json');
    result('Original training data',`${r.runs.baseline.validation_correct} / 512 correct`,220);
@@ -311,7 +311,7 @@ export async function drawFeedbackDiagram(h, id) {
    text(s,'sum = 1',1020,y+14,190,46,23,C.body);
   }
   text(s,'P1 / P2: top row    P3 / P4: bottom row',65,514,600,35,20,C.muted);
-  text(s,'Weighted values → encoder → 4 × 32 features',650,514,560,35,21,C.teal,true);
+  text(s,'Attention output = sum of weighted patch values',650,514,560,35,21,C.teal,true);
   break;
  }
  case 'feedback_decoder': {

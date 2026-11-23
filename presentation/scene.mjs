@@ -238,22 +238,32 @@ async function diagram(s,id){
   break;
  }
  case 'projector_rows': {
-  text(s,'Vision features',65,171,330,42,27,C.navy,true);
-  text(s,'Match the GPT input width',428,171,365,60,24,C.navy,true,font,'center');
-  text(s,'GPT-width vectors',835,171,375,42,27,C.navy,true);
-  text(s,'Encoder mixes 32 filter outputs',65,216,330,32,18,C.muted);
-  text(s,'48 = GPT embedding width',835,216,375,32,20,C.muted);
-  for(let r=0;r<4;r++){
-   const y=255+r*48;
-   text(s,'P'+(r+1),65,y,42,36,19,C.muted,true);
-   for(let k=0;k<32;k++)rect(s,113+k*7.5,y,6.5,36,r%2?C.light:C.blue);
-   for(let k=0;k<48;k++)rect(s,839+k*7.5,y,6.5,36,r%2?C.light:C.mid);
+  text(s,'Four patch vectors from the encoder',65,167,480,45,25,C.navy,true);
+  text(s,'Projector',541,167,195,45,25,C.navy,true,font,'center');
+  text(s,'Four GPT-width vectors',825,167,390,45,25,C.navy,true);
+  for(let row=0;row<4;row++){
+   const y=223+row*24;
+   text(s,'P'+(row+1),65,y-2,42,27,17,C.muted,true);
+   for(let k=0;k<32;k++)rect(s,112+k*9,y,8,19,row%2?C.light:C.blue);
+   for(let k=0;k<48;k++)rect(s,825+k*8,y,7,19,row%2?C.light:C.mid);
   }
-  arr(s,370,316);block(s,'MLP\n32 → 48 → 48',445,264,290,150,C.white,28);arr(s,770,316);
-  text(s,'4 vectors × 32 features',65,453,330,45,24,C.body);
-  text(s,'Shared MLP per patch',445,453,290,45,21,C.body,false,font,'center');
-  text(s,'4 vectors × 48 features',835,453,375,45,24,C.body);
-  text(s,'Linear(32,48) → GELU → Linear(48,48)',65,512,1140,40,23,C.navy,false,mono);
+  arr(s,440,247);block(s,'MLP\n32 → 48 → 48',506,222,265,92,C.white,24);arr(s,780,247);
+  text(s,'32 features per patch',65,320,365,33,20,C.body);
+  text(s,'48 values per patch or text token',825,320,390,33,20,C.body);
+  rect(s,65,365,1144,2,C.line);
+  text(s,'Context given to the decoder',267,377,658,35,22,C.muted,true);
+  text(s,'Next-token target',972,377,240,35,22,C.muted,true);
+  const cases=[
+   ['Earlier GPT','Every effort moves you','forward'],
+   ['TinyVLM','4 patch vectors + BOS + “Which half is brighter?”','LEFT'],
+  ];
+  cases.forEach(([label,context,target],i)=>{
+   const y=426+i*62;
+   text(s,label,65,y,195,45,24,C.navy,true);
+   text(s,context,267,y,640,45,23,C.body);
+   arr(s,916,y+3);
+   text(s,target,972,y,237,45,26,C.teal,true);
+  });
   break;
  }
  case 'image_question_sequence': {
