@@ -217,19 +217,19 @@ export async function drawFeedbackDiagram(h, id) {
  }
 
  case 'feedback_overview': {
-  heading('Earlier text-only GPT',314,155,389);
-  heading('TinyVLM with an image and a question',708,155,506);
+  heading('Text-only GPT',304,155,390);
+  heading('TinyVLM',700,155,515);
   line(65,208,1150);
   const rows=[
-   ['Input vectors','Each token ID selects a vector\nfrom an embedding table.','32 filters turn each patch into a vector.\nThe question token still uses a lookup.'],
-   ['Decoder context','“Every effort moves you”','Four projected patch vectors, then\nthe start token and the question'],
-   ['Next-token loss','Target word: “forward”\n−ln P(forward | text)','Target answer: LEFT\n−ln P(LEFT | image, question)'],
+   ['Embedding','Token ID → embedding lookup','Patch → 32 filter outputs\nQuestion token → embedding lookup'],
+   ['Decoder context','“Every effort moves you”','4 patch vectors + start token + question'],
+   ['Target token','“forward”','LEFT'],
   ];
   rows.forEach(([label,earlier,now],i)=>{
    const y=216+i*80;
-   text(s,label,65,y,242,68,22,C.navy,true);
-   text(s,earlier,314,y,386,68,21,C.body);
-   text(s,now,708,y,507,68,21,C.body);
+   text(s,label,65,y,227,68,24,C.navy,true);
+   text(s,earlier,304,y,385,68,24,C.body);
+   text(s,now,700,y,515,68,24,C.body);
    line(65,y+74,1150);
   });
   const training=await read('notebooks/results/04_training_flow.json');
