@@ -101,7 +101,9 @@ export async function drawFeedbackDiagram(h, id) {
    {draw:0, half:'left', example:examples.find(row=>row.name==='Noisy left')},
    {draw:1, half:'right', example:examples.find(row=>row.name==='Noisy right')},
   ];
-  text(s,'TinyVLM takes a picture and a question and predicts one answer word.',65,152,1150,52,29,C.navy,true);
+  text(s,'Both layers use 32 filters. Each filter sums pixel × weight products and adds a bias.',65,148,1150,37,25,C.navy,true);
+  text(s,'Rocket F00 · 14 × 14 × 3 = 588 fixed RGB weights',65,183,648,32,20,C.body);
+  text(s,'TinyVLM F00 · 4 × 4 × 1 = 16 trainable weights',719,183,504,32,19,C.teal,true);
   heading('1. Make the picture and its label',65,211,617);
   heading('2. Follow the left-bright example',719,211,494);
   line(65,265,604);line(719,265,492);
@@ -136,7 +138,9 @@ export async function drawFeedbackDiagram(h, id) {
  case 'feedback_data_improvement': {
   const r=await read('notebooks/results/06_training_development.json');
   const base=r.runs.baseline,aug=r.runs.varied_brightness;
-  heading('Change the training data',65,171,535);heading('Same independent validation set',680,171,535);
+  text(s,'Two fresh runs start with identical weights and train for 140 updates each.',65,150,1148,43,25,C.navy,true);
+  text(s,'Training images',65,201,535,33,22,C.muted,true);
+  text(s,'Correct answers on the same 512 images',680,201,535,33,22,C.muted,true);
   text(s,'Baseline',65,236,200,42,25,C.navy,true);text(s,'Dark 0 · bright 1',260,236,325,42,25,C.body);
   text(s,'Varied',65,298,200,42,25,C.teal,true);text(s,'Base 0–0.4 · contrast 0.1–0.6',260,298,340,72,23,C.body);
   text(s,'Noise standard deviation: 0.08 in both runs',65,390,535,64,23,C.body);
@@ -150,7 +154,7 @@ export async function drawFeedbackDiagram(h, id) {
   tinyImage(missed.input,70,453,58);
   text(s,'Same image · left 0.7, right 0.3',147,460,510,43,23,C.navy,true);
   text(s,`P(LEFT)   ${(100*base.fixed_correct_probabilities[4]).toFixed(1)}% → ${(100*aug.fixed_correct_probabilities[4]).toFixed(1)}%`,680,476,535,42,27,C.teal,true);
-  text(s,'Same initialization, model, optimizer, batch size and 140 updates',65,526,1140,31,20,C.muted);
+  text(s,'Both runs use the same LEFT / RIGHT label rule, cross-entropy loss and AdamW optimizer.',65,526,1140,31,20,C.muted);
   break;
  }
  case 'feedback_image_recap': {
@@ -213,19 +217,28 @@ export async function drawFeedbackDiagram(h, id) {
  }
 
  case 'feedback_overview': {
-  const training = await read('notebooks/results/04_training_flow.json');
-  const columns = [65, 460, 855];
-  ['Rocket photograph', 'Which side is brighter?', 'Cockatoo video'].forEach((title,i)=>heading(title,columns[i],171,355));
-  await pic(s,'photos/rocket.jpg',70,236,300,156);
-  tinyImage(training.fixed_inputs[0][0],480,252,110);
-  tinyImage(training.fixed_inputs[1][0],630,252,110);
-  await pic(s,'media/run/frame-0.jpg',860,236,300,156);
-  const steps = ['Apply 32 filters to each patch','Train on images and answers','Compare frames with captions'];
-  const outputs = ['576 patch vectors','LEFT or RIGHT','Four captions ranked'];
-  columns.forEach((x,i)=>{
-   text(s,steps[i],x,413,365,48,22,C.body);
-   text(s,outputs[i],x,475,355,55,26,C.teal,true);
+  heading('Earlier text-only GPT',314,155,389);
+  heading('TinyVLM with an image and a question',708,155,506);
+  line(65,208,1150);
+  const rows=[
+   ['Input vectors','Each token ID selects a vector\nfrom an embedding table.','32 filters turn each patch into a vector.\nThe question token still uses a lookup.'],
+   ['Decoder context','“Every effort moves you”','Four projected patch vectors, then\nthe start token and the question'],
+   ['Next-token loss','Target word: “forward”\n−ln P(forward | text)','Target answer: LEFT\n−ln P(LEFT | image, question)'],
+  ];
+  rows.forEach(([label,earlier,now],i)=>{
+   const y=216+i*80;
+   text(s,label,65,y,242,68,22,C.navy,true);
+   text(s,earlier,314,y,386,68,21,C.body);
+   text(s,now,708,y,507,68,21,C.body);
+   line(65,y+74,1150);
   });
+  const training=await read('notebooks/results/04_training_flow.json');
+  await pic(s,'feedback-results/rocket-crop.png',70,474,68,68);
+  text(s,'Rocket photo\nPatch vectors',151,473,233,68,22,C.navy,true);
+  tinyImage(training.fixed_inputs[0][0],448,474,68);
+  text(s,'TinyVLM\nAnswer token',532,473,242,68,22,C.navy,true);
+  await pic(s,'media/run/frame-0.jpg',807,474,109,68);
+  text(s,'Video with CLIP\nCaption scores',929,473,283,68,22,C.navy,true);
   break;
  }
  case 'feedback_preprocess': {
