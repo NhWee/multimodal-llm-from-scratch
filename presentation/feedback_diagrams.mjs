@@ -96,21 +96,33 @@ export async function drawFeedbackDiagram(h, id) {
   break;
  }
  case 'feedback_training_recipe': {
-  const run = await read('notebooks/results/04_training_flow.json');
-  text(s,'We built TinyVLM to answer one question about an image in one word.',65,161,1140,60,30,C.navy,true);
-  text(s,'Image input',65,242,285,41,22,C.muted,true);
-  text(s,'Question input',476,242,440,41,22,C.muted,true);
-  text(s,'Model answer',996,242,216,41,22,C.muted,true);
-  const answerWords = {'왼쪽':'LEFT','오른쪽':'RIGHT'};
-  run.fixed_inputs.forEach((image,i)=>{
-   const y=298+i*128;
-   tinyImage(image[0],74,y,96);
-   text(s,i?'Right half bright':'Left half bright',188,y+20,220,52,23,C.body);
-   text(s,'+',418,y+20,45,52,26,C.teal,true,font,'center');
-   text(s,'Which half is brighter?',476,y+20,415,52,29,C.navy);
-   arr(s,917,y+25);
-   text(s,answerWords[run.after.predicted_tokens[i]],996,y+18,216,60,33,C.teal,true);
+  const {examples} = await read('notebooks/results/05_input_examples.json');
+  const sides = [
+   {draw:0, half:'left', example:examples.find(row=>row.name==='Noisy left')},
+   {draw:1, half:'right', example:examples.find(row=>row.name==='Noisy right')},
+  ];
+  text(s,'TinyVLM takes a picture and a question and predicts one answer word.',65,152,1150,52,29,C.navy,true);
+  heading('1. Make the picture and its label',65,211,617);
+  heading('2. Use the label during training',719,211,494);
+  line(65,265,604);line(719,265,492);
+  ['Random draw','8 × 8 image','Stored label'].forEach((label,i)=>
+   text(s,label,[65,260,513][i],278,[155,240,150][i],34,20,C.muted,true));
+  sides.forEach(({draw,half,example},i)=>{
+   const y=330+i*110;
+   block(s,String(draw),78,y+7,60,60,C.light,27);
+   arr(s,168,y+17);
+   tinyImage(example.input,263,y,76);
+   text(s,`+1 to ${half}\n4 columns`,347,y+4,145,70,20,C.body);
+   text(s,example.target,513,y+12,153,51,27,C.teal,true);
   });
+  text(s,'For the left-bright picture',719,277,492,40,23,C.navy,true);
+  text(s,'Input',719,334,96,39,20,C.muted,true);
+  text(s,'Picture + “Which half is brighter?”',820,325,395,58,22,C.navy);
+  text(s,'Predict',719,405,96,39,20,C.muted,true);
+  const initialLeft=(100*sides[0].example.before_correct_probability).toFixed(1);
+  text(s,`Before training, TinyVLM gives LEFT a ${initialLeft}% probability.`,820,396,395,62,22,C.navy);
+  text(s,'Learn',719,476,96,39,20,C.muted,true);
+  text(s,'A low score for the stored answer LEFT gives a larger loss.',820,460,395,76,22,C.teal,true);
   break;
  }
  case 'feedback_learned_filters': {
