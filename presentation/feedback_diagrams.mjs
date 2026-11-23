@@ -153,6 +153,36 @@ export async function drawFeedbackDiagram(h, id) {
   text(s,'Same initialization, model, optimizer, batch size and 140 updates',65,526,1140,31,20,C.muted);
   break;
  }
+ case 'feedback_image_recap': {
+  const projection=await read('notebooks/results/02_32_filters.json');
+  const training=await read('notebooks/results/04_training_flow.json');
+  const [,patchCount,featureCount]=projection.sequence_shape;
+  heading('Image input',65,164,330);
+  heading('What the filters do',478,164,360);
+  heading('Recorded output',887,164,328);
+  line(65,219,1150);
+
+  await pic(s,'feedback-results/rocket-crop.png',70,248,115,115);
+  text(s,'Rocket photo',201,256,255,46,25,C.navy,true);
+  text(s,'336 × 336 RGB pixels',201,306,255,38,21,C.body);
+  text(s,'Fixed random weights',478,250,384,46,25,C.navy,true);
+  text(s,'All 32 filters measure each\n14 × 14 RGB patch.',478,295,384,67,22,C.body);
+  text(s,`${patchCount} patch embeddings`,887,250,328,46,25,C.teal,true);
+  text(s,`${featureCount} values per patch`,887,303,328,44,22,C.body);
+  line(65,384,1150);
+
+  tinyImage(training.fixed_inputs[0][0],70,412,112);
+  rect(s,125,412,2,112,C.teal);
+  rect(s,70,467,112,2,C.teal);
+  text(s,'8 × 8 grayscale pixels',201,412,270,46,24,C.navy,true);
+  text(s,'“Which half is brighter?”',201,464,265,56,21,C.body);
+  text(s,'Trainable weights',478,412,384,46,25,C.navy,true);
+  text(s,'TinyVLM embeds four patches.\nAnswer loss helps train its filters.',478,460,384,72,21,C.body);
+  text(s,'TinyVLM predicts LEFT',887,412,328,46,25,C.teal,true);
+  const pLeft=training.after.correct_probabilities[0];
+  text(s,`P(LEFT) = ${(100*pLeft).toFixed(1)}%\nafter ${training.training.history.at(-1).step} updates`,887,460,328,72,22,C.body);
+  break;
+ }
  case 'feedback_development_plan': {
   const heads=['Data coverage','Model size','Training','Final evaluation'];
   const descriptions=['Vary brightness,\ncontrast and noise','Compare patch size,\nfilter count and layers','Compare learning rates\nand training steps','Repeat with more seeds;\nuse a held-out test set'];

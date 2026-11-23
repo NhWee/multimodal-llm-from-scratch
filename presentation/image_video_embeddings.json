@@ -7,7 +7,7 @@
     "visual": "A rocket photograph, a model that learns left from right, and a cockatoo video",
     "rows": [],
     "take": "",
-    "note": "발표에는 세 가지 입력이 등장합니다. 로켓 사진 한 장으로 픽셀이 특징 벡터가 되는 계산을 봅니다. 밝은 쪽이 정해진 흑백 그림으로는 가중치가 어떻게 학습되는지 확인합니다. 마지막에는 실제 앵무새 영상으로 프레임을 처리하고 설명 문장을 고릅니다. 본문은 20장입니다. 각 결과 아래 링크에서 코드와 추가 실험을 열 수 있습니다.",
+    "note": "발표에는 세 가지 입력이 등장합니다. 로켓 사진 한 장으로 픽셀이 특징 벡터가 되는 계산을 봅니다. 밝은 쪽이 정해진 흑백 그림으로는 가중치가 어떻게 학습되는지 확인합니다. 마지막에는 실제 앵무새 영상으로 프레임을 처리하고 설명 문장을 고릅니다. 본문은 21장입니다. 각 결과 아래 링크에서 코드와 추가 실험을 열 수 있습니다.",
     "source": "Based on the image/video sections of slides/multimodal-attention.html",
     "backup": false,
     "credit": "Image/video embedding implementation",
@@ -163,11 +163,23 @@
     "kind": "wide_diagram",
     "topic": "TRAINING ON LABELED IMAGES",
     "take": "On the same 512 synthetic validation images, correct answers rise from 383 to 512.",
-    "note": "같은 실패 입력을 다시 봅니다. 두 모델은 초기 가중치와 학습 횟수가 같고, 두 번째 모델에는 배경 밝기와 대비를 바꾼 예시를 넣었습니다. 정답 LEFT의 확률이 0.7%에서 99.5%로 바뀌었습니다. 이어서 같은 밝기 범위에서 별도로 만든 512장에 두 모델을 적용하자 각각 383장, 512장을 맞혔습니다. 이 수치는 한 seed로 수행한 합성 이미지 개발 실험의 결과입니다. 여기까지는 정답으로 TinyVLM을 학습시켰습니다. 영상 실험에서는 같은 패치 계산을 여러 프레임에 먼저 적용한 뒤, 이미 학습된 CLIP으로 설명 후보를 비교합니다.",
+    "note": "같은 실패 입력을 다시 봅니다. 두 모델은 초기 가중치와 학습 횟수가 같고, 두 번째 모델에는 배경 밝기와 대비를 바꾼 예시를 넣었습니다. 정답 LEFT의 확률이 0.7%에서 99.5%로 바뀌었습니다. 이어서 같은 밝기 범위에서 별도로 만든 512장에 두 모델을 적용하자 각각 383장, 512장을 맞혔습니다. 이 수치는 한 seed로 수행한 합성 이미지 개발 실험의 결과입니다.",
     "credit": "One seed · same 512 validation inputs · synthetic brightness task · notebook 06",
     "source": "https://github.com/NhWee/multimodal-llm-from-scratch/blob/main/notebooks/06_training_development.ipynb",
     "rows": [],
     "backup": false
+  },
+  {
+    "topic": "IMAGE RECAP",
+    "title": "What the filters do in each image experiment",
+    "kind": "wide_diagram",
+    "visual": "feedback_image_recap",
+    "rows": [],
+    "take": "For video, we sample frames in time order and apply the same image-to-patch calculation to each frame.",
+    "note": "위쪽 로켓 사진에서 원본은 입력이고 패치는 픽셀을 묶은 단위입니다. 고정된 필터 32개가 한 패치에서 값 하나씩을 내면 그 32개 값이 패치 임베딩입니다. 사진 전체에서 576개를 얻었습니다.\n\n아래 그림은 TinyVLM의 깨끗한 왼쪽 밝기 평가 예시입니다. 이 모델은 흑백용 필터로 4×4 패치 네 개를 임베딩한 뒤 질문과 함께 처리합니다. 학습 때 정답 토큰의 손실을 역전파하면 필터를 포함한 모델 가중치가 바뀝니다. 학습 140회 뒤 이 그림에서 LEFT의 확률은 99.6%였습니다.\n\n다음 영상 실험에서는 위쪽 사진에서 했던 패치 계산을 다시 사용합니다. 이번에는 일정한 간격으로 프레임을 골라 각각을 이미지로 처리하고, 그 결과를 시간 순서로 놓습니다.",
+    "source": "https://github.com/NhWee/multimodal-llm-from-scratch/blob/main/notebooks/02_32_filters.ipynb · https://github.com/NhWee/multimodal-llm-from-scratch/blob/main/notebooks/04_training_flow.ipynb",
+    "backup": false,
+    "credit": "Rocket photo · notebook 02 | Fixed clean LEFT image · notebook 04"
   },
   {
     "topic": "COCKATOO VIDEO",
