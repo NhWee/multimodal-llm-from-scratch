@@ -53,10 +53,10 @@ export async function drawFeedbackDiagram(h, id) {
    result('Loss · step 1 → step 140',`${r.training.history[0].loss.toFixed(3)} → ${r.training.history.at(-1).loss.toFixed(4)}`,220);
    result('One filter weight · first update',`${r.first_step.patch_weight_before.toFixed(5)} → ${r.first_step.patch_weight_after.toFixed(5)}`,315);
    const checkpoints = [r.before.correct_probabilities[0], r.first_step.fixed_correct_probabilities[0], r.after.correct_probabilities[0]];
-   text(s,'P(LEFT) on the left-bright image',905,411,310,48,19,C.muted);
+   text(s,'P(LEFT) on the clean left image',905,411,310,48,19,C.muted);
    text(s,checkpoints.map(p=>(p*100).toFixed(1)+'%').join(' → '),905,459,310,38,22,C.teal,true);
    text(s,'Before training, step 1, step 140',905,496,310,32,17,C.body);
-   setup='Setup: TinyVLM() · AdamW(model.parameters(), lr=0.002) · all modules trainable';
+   setup='First batch: average the 32 answer losses and 32 end-of-sequence losses. All model weights receive gradients.';
   }else if(key==='data'){
    const r=await read('notebooks/results/06_training_development.json');
    result('Original training data',`${r.runs.baseline.validation_correct} / 512 correct`,220);
@@ -115,6 +115,8 @@ export async function drawFeedbackDiagram(h, id) {
    text(s,`+1 to ${half}\n4 columns`,347,y+4,145,70,20,C.body);
    text(s,example.target,513,y+12,153,51,27,C.teal,true);
   });
+  const trace=await read('notebooks/results/05_loss_trace.json');
+  text(s,`Left example · mean pixel value: left ${trace.half_means[0].toFixed(3)}, right ≈ 0`,65,522,650,34,19,C.body);
   text(s,'For the left-bright picture',719,277,492,40,23,C.navy,true);
   text(s,'Input',719,334,96,39,20,C.muted,true);
   text(s,'Picture + “Which half is brighter?”',820,325,395,58,22,C.navy);
@@ -313,37 +315,38 @@ export async function drawFeedbackDiagram(h, id) {
   break;
  }
  case 'feedback_decoder': {
-  const t=await read('notebooks/results/04_training_flow.json');
-  heading('Image',65,171,145);heading('Four visual vectors',230,171,510);heading('Text input',820,171,390);
-  tinyImage(t.fixed_inputs[0][0],65,237,104);
-  for(let i=0;i<4;i++)block(s,'V'+(i+1),230+i*110,250,100,63,C.mid,22);
-  block(s,'BOS',820,250,110,63,C.gray,22);block(s,'Question',940,250,140,63,C.gray,22);
-  note('8 × 8, left bright',65,345,250,20);
-  note('BOS: Beginning of Sequence',820,318,390,19);
-  text(s,'Q: Which side is bright?',820,358,390,31,20,C.body);
-  text(s,'One decoder input',65,384,650,42,27,C.teal,true);
-  ['V1','V2','V3','V4','BOS','Question'].forEach((v,i)=>block(s,v,65+i*132,435,120,63,i<4?C.mid:C.gray,22));
-  arr(s,873,446);block(s,'GPT decoder',940,435,265,63,C.white,25);
-  note('6 positions, each with width 48',65,508,710,24);
-  text(s,'LEFT   '+(100*t.after.correct_probabilities[0]).toFixed(1)+'%',940,508,265,42,27,C.teal,true,font,'center');
+  const t=await read('notebooks/results/05_loss_trace.json');
+  const example=(await read('notebooks/results/05_input_examples.json')).examples.find(row=>row.name===t.image);
+  heading('The same image, before training',65,162,570);
+  tinyImage(example.input,75,230,108);
+  text(s,'4 patch vectors + BOS + question',208,224,420,49,24,C.navy,true);
+  text(s,'At the question position the decoder\nproduces 48 numbers (h).',208,279,440,65,22,C.body);
+  heading('One score per possible token',667,162,549);
+  const tokens=['PAD','BOS','Question','LEFT','RIGHT','EOS'];
+  tokens.forEach((token,i)=>{
+   const x=667+(i%3)*180,y=222+Math.floor(i/3)*84;
+   block(s,token+'  '+t.logits[i].toFixed(3),x,y,170,65,i===t.left_index?C.mid:C.light,20);
+  });
+  text(s,'Token score = dot product of h and its 48 output weights',65,357,582,57,20,C.body);
+  line(65,421,1145);
+  heading('Divide by the sum of all six exponentials',65,434,635);
+  text(s,`P(LEFT) = exp(${t.logits[t.left_index].toFixed(4)}) / ${t.exp_sum.toFixed(4)} = ${(100*t.probabilities[t.left_index]).toFixed(2)}%`,65,488,620,53,22,C.teal,true,mono);
+  heading('Use the label to select LEFT',715,434,498);
+  text(s,`Loss = −ln(${t.probabilities[t.left_index].toFixed(5)}) ≈ ${t.single_answer_loss.toFixed(4)}`,715,488,498,53,24,C.teal,true,mono);
   break;
  }
  case 'feedback_training_loop': {
-  const t=await read('notebooks/results/04_training_flow.json');
-  const xs=[65,360,660,960],ws=[225,240,230,245];
-  const labs=['Image + question','Predict next-token\nprobabilities','Compare with\nLEFT or RIGHT','Answer error\n(cross-entropy)'];
-  xs.forEach((x,i)=>{block(s,labs[i],x,225,ws[i],102,i===3?C.mid:C.white,24);if(i<3)arr(s,x+ws[i]+10,256);});
-  text(s,'Forward computation',65,171,1140,43,25,C.navy,true);
-  rect(s,1080,328,2,62,C.teal);rect(s,155,389,927,2,C.teal);
-  text(s,'←',113,369,46,40,30,C.teal,true,font,'center');
-  text(s,'Backward: how each weight affects the loss',300,342,740,40,24,C.teal,true);
-  for(const x of [190,480,770,1065]){
-   rect(s,x,391,2,25,C.teal);text(s,'↓',x-17,400,36,34,23,C.teal,true,font,'center');
-  }
-  const modules=['Patch filters','Vision encoder','Projector','GPT decoder'];
-  modules.forEach((v,i)=>block(s,v,65+i*290,431,i===3?270:250,61,C.light,24));
-  text(s,'optimizer.step(): update the trainable weights',65,493,1140,43,24,C.navy,true);
-  text(s,`One filter coefficient: ${t.first_step.patch_weight_before.toFixed(5)} to ${t.first_step.patch_weight_after.toFixed(5)} after step 1`,65,533,1140,28,18,C.muted);
+  const t=await read('notebooks/results/05_loss_trace.json');
+  heading('First training batch · 32 images',65,168,1120);
+  const xs=[65,453,838];
+  ['32 answer targets','32 end-of-sequence targets','Mean of all 64 losses'].forEach((name,i)=>{
+   text(s,name,xs[i],231,370,38,21,C.muted,true);
+   text(s,[t.batch_answer_loss,t.batch_eos_loss,t.batch_loss][i].toFixed(4),xs[i],273,370,63,32,i===2?C.teal:C.navy,true,mono);
+  });
+  line(65,356,1146);
+  heading('One patch-filter weight at the first AdamW step',65,372,1146);
+  text(s,`backward() gives g = ${t.gradient.toFixed(6)}.    Learning rate = ${t.learning_rate}    Weight decay = ${t.weight_decay}`,65,426,1146,47,24,C.body);
+  text(s,'w₁ = (1 − lr × decay) × w₀ − lr × g / (|g| + ε)',65,486,1146,54,27,C.teal,true,mono);
   break;
  }
  case 'feedback_training_result': {
