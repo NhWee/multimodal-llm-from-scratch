@@ -53,7 +53,7 @@ export async function drawFeedbackDiagram(h, id) {
    result('Loss · step 1 → step 140',`${r.training.history[0].loss.toFixed(3)} → ${r.training.history.at(-1).loss.toFixed(4)}`,220);
    result('One filter weight · first update',`${r.first_step.patch_weight_before.toFixed(5)} → ${r.first_step.patch_weight_after.toFixed(5)}`,315);
    const checkpoints = [r.before.correct_probabilities[0], r.first_step.fixed_correct_probabilities[0], r.after.correct_probabilities[0]];
-   text(s,'P(LEFT) on the clean left image',905,411,310,48,19,C.muted);
+   text(s,'P(LEFT) on a clean synthetic image',905,411,310,48,19,C.muted);
    text(s,checkpoints.map(p=>(p*100).toFixed(1)+'%').join(' → '),905,459,310,38,22,C.teal,true);
    text(s,'Before training, step 1, step 140',905,496,310,32,17,C.body);
    setup='Targets by input position    [V1, V2, V3, V4, BOS, Q, A]  →  [−100, −100, −100, −100, −100, answer, EOS]';
@@ -96,36 +96,31 @@ export async function drawFeedbackDiagram(h, id) {
   break;
  }
  case 'feedback_training_recipe': {
-  const {examples} = await read('notebooks/results/05_input_examples.json');
-  const sides = [
-   {draw:0, half:'left', example:examples.find(row=>row.name==='Noisy left')},
-   {draw:1, half:'right', example:examples.find(row=>row.name==='Noisy right')},
-  ];
-  text(s,'Both layers use 32 filters. Each filter sums pixel × weight products and adds a bias.',65,148,1150,37,25,C.navy,true);
-  text(s,'Rocket F00 · 14 × 14 × 3 = 588 fixed RGB weights',65,183,648,32,20,C.body);
-  text(s,'TinyVLM F00 · 4 × 4 × 1 = 16 trainable weights',719,183,504,32,19,C.teal,true);
-  heading('1. Make the picture and its label',65,211,617);
-  heading('2. Follow the left-bright example',719,211,494);
-  line(65,265,604);line(719,265,492);
-  ['Random draw','8 × 8 image','Stored label'].forEach((label,i)=>
-   text(s,label,[65,260,513][i],278,[155,240,150][i],34,20,C.muted,true));
-  sides.forEach(({draw,half,example},i)=>{
-   const y=330+i*110;
-   block(s,String(draw),78,y+7,60,60,C.light,27);
-   arr(s,168,y+17);
-   tinyImage(example.input,263,y,76);
-   text(s,`+1 to ${half}\n4 columns`,347,y+4,145,70,20,C.body);
-   text(s,example.target,513,y+12,153,51,27,C.teal,true);
+  const photo=await read('notebooks/results/07_rocket_photo_training.json');
+  heading('Same rocket photo',65,163,350);
+  heading('TinyVLM input',472,163,325);
+  heading('Which half is brighter?',863,163,352);
+  await pic(s,'feedback-results/rocket-crop.png',72,226,196,196);
+  tinyImage(photo.image,479,226,196);
+  // The outlined source block maps to one cell in the model input.
+  const cell=196/8;
+  for(const x of [72,479])rect(s,x+4*cell,226+4*cell,cell,cell,'none',C.teal,3);
+  rect(s,576,226,2,196,C.teal);
+  rect(s,479,323,196,2,C.teal);
+  arr(s,355,301);
+  arr(s,747,301);
+  text(s,'336 × 336 RGB crop',65,432,356,40,24,C.navy,true);
+  text(s,'Outlined block: 42 × 42 pixels',65,478,370,52,21,C.body);
+  text(s,'8 × 8 grayscale values',472,432,345,40,24,C.navy,true);
+  text(s,'Block means → four 4 × 4 patches',472,478,365,52,21,C.body);
+  text(s,'Mean brightness',863,229,345,43,23,C.muted,true);
+  ['Left','Right'].forEach((half,i)=>{
+   const y=280+i*55;
+   text(s,half,863,y,145,40,24,C.body);
+   text(s,photo.half_means[i].toFixed(3),1006,y,175,40,26,C.navy,true,mono);
   });
-  const trace=await read('notebooks/results/05_loss_trace.json');
-  text(s,`Left example · mean pixel value: left ${trace.half_means[0].toFixed(3)}, right ≈ 0`,65,522,650,34,19,C.body);
-  text(s,'Which half is brighter?',719,277,492,40,23,C.navy,true);
-  text(s,'Image',719,334,96,39,20,C.muted,true);
-  text(s,'8 × 8 pixels split into four 4 × 4 patches',820,325,395,64,22,C.navy);
-  text(s,'Question',719,405,105,39,20,C.muted,true);
-  text(s,'One token for the fixed question',830,396,385,62,22,C.navy);
-  text(s,'Target',719,476,96,39,20,C.muted,true);
-  text(s,'LEFT is the next word to predict.',820,459,395,76,22,C.teal,true);
+  line(863,397,332);
+  text(s,'Target token   LEFT',863,422,345,61,29,C.teal,true);
   break;
  }
  case 'feedback_learned_filters': {
@@ -159,7 +154,7 @@ export async function drawFeedbackDiagram(h, id) {
  }
  case 'feedback_image_recap': {
   const projection=await read('notebooks/results/02_32_filters.json');
-  const training=await read('notebooks/results/04_training_flow.json');
+  const photo=await read('notebooks/results/07_rocket_photo_training.json');
   const [,patchCount,featureCount]=projection.sequence_shape;
   heading('Image input',65,164,330);
   heading('What the filters do',478,164,360);
@@ -175,16 +170,16 @@ export async function drawFeedbackDiagram(h, id) {
   text(s,`${featureCount} values per patch`,887,303,328,44,22,C.body);
   line(65,384,1150);
 
-  tinyImage(training.fixed_inputs[0][0],70,412,112);
+  tinyImage(photo.image,70,412,112);
   rect(s,125,412,2,112,C.teal);
   rect(s,70,467,112,2,C.teal);
-  text(s,'8 × 8 grayscale pixels',201,412,270,46,24,C.navy,true);
+  text(s,'Same photo, grayscale',201,412,270,46,24,C.navy,true);
   text(s,'“Which half is brighter?”',201,464,265,56,21,C.body);
-  text(s,'Updated after each batch',478,412,384,46,25,C.navy,true);
+  text(s,'One training update',478,412,384,46,25,C.navy,true);
   text(s,'All four patches use the same\n32 grayscale filters in each pass.',478,460,384,72,21,C.body);
-  text(s,'TinyVLM predicts LEFT',887,412,328,46,25,C.teal,true);
-  const pLeft=training.after.correct_probabilities[0];
-  text(s,`P(LEFT) = ${(100*pLeft).toFixed(1)}%\nafter ${training.training.history.at(-1).step} updates`,887,460,328,72,22,C.body);
+  text(s,'P(LEFT) on the original',887,412,328,46,25,C.teal,true);
+  const pLeft=photo.probabilities[photo.left_index];
+  text(s,`${(100*pLeft).toFixed(1)}% → ${(100*photo.after_one_step_left_probability).toFixed(1)}%\nbefore → after one step`,887,460,328,72,22,C.body);
   break;
  }
  case 'feedback_development_plan': {
@@ -358,10 +353,9 @@ export async function drawFeedbackDiagram(h, id) {
   break;
  }
  case 'feedback_decoder': {
-  const t=await read('notebooks/results/05_loss_trace.json');
-  const example=(await read('notebooks/results/05_input_examples.json')).examples.find(row=>row.name===t.image);
-  heading('The same image, before training',65,162,570);
-  tinyImage(example.input,75,230,108);
+  const t=await read('notebooks/results/07_rocket_photo_training.json');
+  heading('The rocket photo, before training',65,162,570);
+  tinyImage(t.image,75,230,108);
   text(s,'4 patch vectors + BOS + question',208,224,420,49,24,C.navy,true);
   text(s,'At the question position the decoder\nproduces 48 numbers (h).',208,279,440,65,22,C.body);
   heading('One score per possible token',667,162,549);
@@ -371,6 +365,8 @@ export async function drawFeedbackDiagram(h, id) {
    block(s,token+'  '+t.logits[i].toFixed(3),x,y,170,65,i===t.left_index?C.mid:C.light,20);
   });
   text(s,'Token score = dot product of h and its 48 output weights',65,357,582,57,20,C.body);
+  const top=t.logits.indexOf(Math.max(...t.logits));
+  text(s,`Top prediction: ${tokens[top]}     Target: ${tokens[t.left_index]}`,667,366,540,43,22,C.navy,true);
   line(65,421,1145);
   heading('Divide by the sum of all six exponentials',65,434,635);
   text(s,`P(LEFT) = exp(${t.logits[t.left_index].toFixed(4)}) / ${t.exp_sum.toFixed(4)} = ${(100*t.probabilities[t.left_index]).toFixed(2)}%`,65,488,620,53,22,C.teal,true,mono);
@@ -379,11 +375,9 @@ export async function drawFeedbackDiagram(h, id) {
   break;
  }
  case 'feedback_training_loop': {
-  const t=await read('notebooks/results/05_loss_trace.json');
-  const {examples}=await read('notebooks/results/05_input_examples.json');
-  const image=examples.find(e=>e.name===t.image).input;
-  heading('Same image in both passes',65,153,420);
-  tinyImage(image,70,211,168);
+  const t=await read('notebooks/results/07_rocket_photo_training.json');
+  heading('Same photo in both passes',65,153,420);
+  tinyImage(t.image,70,211,168);
   rect(s,153,211,2,168,C.teal);
   rect(s,70,294,168,2,C.teal);
   block(s,'P1',76,217,43,33,C.white,17);
@@ -407,7 +401,7 @@ export async function drawFeedbackDiagram(h, id) {
   });
   text(s,'Each output sums 16 pixel–weight products and adds F00’s bias.',481,373,721,45,20,C.body);
   line(65,427,1146);
-  heading('Between passes, one batch of 32 training images updates the model',65,437,1146);
+  heading('One training batch: original photo (LEFT) + flipped photo (RIGHT)',65,437,1146);
   text(s,'Mean of answer loss and end-of-sequence loss',65,483,652,30,18,C.muted);
   text(s,`(${t.batch_answer_loss.toFixed(4)} + ${t.batch_eos_loss.toFixed(4)}) / 2 = ${t.batch_loss.toFixed(4)}`,65,513,660,37,22,C.navy,true,mono);
   text(s,`Gradient on this weight: +${t.gradient.toFixed(6)}\nAdamW applies the update.`,740,477,462,77,21,C.body);

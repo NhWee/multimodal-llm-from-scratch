@@ -14,6 +14,7 @@ Sebastian Raschka의 *Build a Large Language Model (From Scratch)* 2·3·5·7장
 | 시각 입력과 답변의 학습 | [04 · 학습 과정과 결과](notebooks/04_training_flow.ipynb) | 합성 이미지의 학습 전후 확률, 답변 손실, 필터와 모듈별 가중치 변화 |
 | 여러 입력의 비교 | [05 · 입력별 결과와 attention](notebooks/05_input_examples.ipynb) | 패치3개, 합성입력6개, attention 가중치와 낮은 대비의 실패 사례 |
 | 필터 전체와 학습 개발 | [06 · 필터와 처음부터 학습](notebooks/06_training_development.ipynb) | 32개 필터 전체, 학습 전후, 밝기 데이터 개선, 검증 비교 |
+| 실제 사진의 밝기 질문 | [07 · 로켓 사진으로 첫 업데이트](notebooks/07_rocket_photo_training.ipynb) | 원본·반전본의 밝기 라벨, 토큰 확률, 첫 업데이트 전후 필터 출력 |
 
 [설치와 실행 결과](notebooks/README.md) · [수치 JSON](notebooks/results/)
 
