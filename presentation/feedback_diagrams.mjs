@@ -97,30 +97,24 @@ export async function drawFeedbackDiagram(h, id) {
  }
  case 'feedback_training_recipe': {
   const photo=await read('notebooks/results/07_rocket_photo_training.json');
-  heading('Same rocket photo',65,163,350);
-  heading('TinyVLM input',472,163,325);
-  heading('Which half is brighter?',863,163,352);
-  await pic(s,'feedback-results/rocket-crop.png',72,226,196,196);
-  tinyImage(photo.image,479,226,196);
-  // The outlined source block maps to one cell in the model input.
-  const cell=196/8;
-  for(const x of [72,479])rect(s,x+4*cell,226+4*cell,cell,cell,'none',C.teal,3);
-  rect(s,576,226,2,196,C.teal);
-  rect(s,479,323,196,2,C.teal);
-  arr(s,355,301);
-  arr(s,747,301);
-  text(s,'336 × 336 RGB crop',65,432,356,40,24,C.navy,true);
-  text(s,'Outlined block: 42 × 42 pixels',65,478,370,52,21,C.body);
-  text(s,'8 × 8 grayscale values',472,432,345,40,24,C.navy,true);
-  text(s,'Block means → four 4 × 4 patches',472,478,365,52,21,C.body);
-  text(s,'Mean brightness',863,229,345,43,23,C.muted,true);
-  ['Left','Right'].forEach((half,i)=>{
-   const y=280+i*55;
-   text(s,half,863,y,145,40,24,C.body);
-   text(s,photo.half_means[i].toFixed(3),1006,y,175,40,26,C.navy,true,mono);
-  });
-  line(863,397,332);
-  text(s,'Target token   LEFT',863,422,345,61,29,C.teal,true);
+  heading('Same 336 × 336 RGB crop',65,162,413);
+  await pic(s,'feedback-results/rocket-crop.png',72,221,228,228);
+  const cell=228/24;
+  for(let k=1;k<24;k++){
+   rect(s,72+k*cell,221,.65,228,'rgba(255,255,255,0.45)');
+   rect(s,72,221+k*cell,228,.65,'rgba(255,255,255,0.45)');
+  }
+  rect(s,72+12*cell,221+12*cell,cell,cell,'none',C.teal,3);
+  text(s,'24 × 24 patches · P300 outlined',65,462,398,54,22,C.body);
+  heading('Model input from slide 7',505,162,704);
+  text(s,'576 patch vectors × 32 filter outputs',505,219,702,50,29,C.teal,true);
+  const first=photo.p300_first_features.map(v=>v.toFixed(4)).join(', ');
+  text(s,`P300 = [${first}, …]`,505,274,702,44,23,C.navy,false,mono);
+  text(s,'All 576 rows enter the vision encoder in patch order.',505,320,706,42,22,C.body);
+  line(505,383,698);
+  heading('Answer label from the photo',505,397,708);
+  text(s,`Mean brightness     Left ${photo.half_means[0].toFixed(3)}     Right ${photo.half_means[1].toFixed(3)}`,505,448,700,42,22,C.body);
+  text(s,'Which half is brighter?   →   LEFT',505,497,705,49,26,C.teal,true);
   break;
  }
  case 'feedback_learned_filters': {
@@ -164,22 +158,20 @@ export async function drawFeedbackDiagram(h, id) {
   await pic(s,'feedback-results/rocket-crop.png',70,248,115,115);
   text(s,'Rocket photo',201,256,255,46,25,C.navy,true);
   text(s,'336 × 336 RGB pixels',201,306,255,38,21,C.body);
-  text(s,'Fixed for the whole demo',478,250,384,46,25,C.navy,true);
+  text(s,'Initial RGB filters',478,250,384,46,25,C.navy,true);
   text(s,'All 32 filters measure each\n14 × 14 RGB patch.',478,295,384,67,22,C.body);
   text(s,`${patchCount} patch embeddings`,887,250,328,46,25,C.teal,true);
   text(s,`${featureCount} values per patch`,887,303,328,44,22,C.body);
   line(65,384,1150);
 
-  tinyImage(photo.image,70,412,112);
-  rect(s,125,412,2,112,C.teal);
-  rect(s,70,467,112,2,C.teal);
-  text(s,'Same photo, grayscale',201,412,270,46,24,C.navy,true);
+  await pic(s,'feedback-results/rocket-crop.png',70,412,112,112);
+  text(s,'Same RGB patches',201,412,270,46,24,C.navy,true);
   text(s,'“Which half is brighter?”',201,464,265,56,21,C.body);
   text(s,'One training update',478,412,384,46,25,C.navy,true);
-  text(s,'All four patches use the same\n32 grayscale filters in each pass.',478,460,384,72,21,C.body);
+  text(s,'Answer loss reaches the same\n32 RGB filters.',478,460,384,72,21,C.body);
   text(s,'P(LEFT) on the original',887,412,328,46,25,C.teal,true);
   const pLeft=photo.probabilities[photo.left_index];
-  text(s,`${(100*pLeft).toFixed(1)}% → ${(100*photo.after_one_step_left_probability).toFixed(1)}%\nbefore → after one step`,887,460,328,72,22,C.body);
+  text(s,`${(100*pLeft).toFixed(2)}% → ${(100*photo.after_one_step_left_probability).toFixed(2)}%\nbefore → after one step`,887,460,328,72,22,C.body);
   break;
  }
  case 'feedback_development_plan': {
@@ -217,7 +209,7 @@ export async function drawFeedbackDiagram(h, id) {
   line(65,208,1150);
   const rows=[
    ['Embedding','Token ID → embedding lookup','Patch → 32 filter outputs\nQuestion token → embedding lookup'],
-   ['Decoder context','“Every effort moves you”','4 patch vectors (left half brighter)\n+ start token + “Which half is brighter?”'],
+   ['Decoder context','“Every effort moves you”','576 patch vectors (rocket photo)\n+ start token + “Which half is brighter?”'],
    ['Target token','“forward”','LEFT'],
    ['Next-token loss','−ln P(forward | text)','−ln P(LEFT | image, question)'],
   ];
@@ -355,8 +347,8 @@ export async function drawFeedbackDiagram(h, id) {
  case 'feedback_decoder': {
   const t=await read('notebooks/results/07_rocket_photo_training.json');
   heading('The rocket photo, before training',65,162,570);
-  tinyImage(t.image,75,230,108);
-  text(s,'4 patch vectors + BOS + question',208,224,420,49,24,C.navy,true);
+  await pic(s,'feedback-results/rocket-crop.png',75,230,108,108);
+  text(s,'576 patch vectors + BOS + question',208,224,420,49,24,C.navy,true);
   text(s,'At the question position the decoder\nproduces 48 numbers (h).',208,279,440,65,22,C.body);
   heading('One score per possible token',667,162,549);
   const tokens=['PAD','BOS','Question','LEFT','RIGHT','EOS'];
@@ -377,20 +369,21 @@ export async function drawFeedbackDiagram(h, id) {
  case 'feedback_training_loop': {
   const t=await read('notebooks/results/07_rocket_photo_training.json');
   heading('Same photo in both passes',65,153,420);
-  tinyImage(t.image,70,211,168);
-  rect(s,153,211,2,168,C.teal);
-  rect(s,70,294,168,2,C.teal);
-  block(s,'P1',76,217,43,33,C.white,17);
-  block(s,'P2',160,217,43,33,C.white,17);
-  text(s,'Four 4 × 4 patches',65,382,395,37,21,C.body);
+  await pic(s,'feedback-results/rocket-crop.png',70,211,168,168);
+  const probe=t.f00_patches;
+  for(const index of probe.indices){
+   const x=70+index%24*7,y=211+Math.floor(index/24)*7;
+   rect(s,x,y,7,7,'none',C.teal,2);
+   block(s,'P'+index,x+11,y-7,68,27,C.white,15);
+  }
+  text(s,'576 RGB patches · 14 × 14 pixels each',65,382,409,37,20,C.body);
   heading('Filter F00',481,153,285);
   text(s,'Before step 1',783,154,192,42,23,C.navy,true,font,'right');
   text(s,'After step 1',995,154,203,42,23,C.navy,true,font,'right');
-  const probe=t.f00_top_patches;
   const rows=[
-   ['Top-left weight', t.weight_before, t.weight_after, 5],
-   ['Output on P1', probe.before[0], probe.after[0], 4],
-   ['Output on P2', probe.before[1], probe.after[1], 4],
+   ['Top-left red weight', t.weight_before, t.weight_after, 5],
+   ['Output on P'+probe.indices[0], probe.before[0], probe.after[0], 4],
+   ['Output on P'+probe.indices[1], probe.before[1], probe.after[1], 4],
   ];
   rows.forEach(([label,before,after,places],i)=>{
    const y=211+i*54;
@@ -399,12 +392,12 @@ export async function drawFeedbackDiagram(h, id) {
    text(s,after.toFixed(places),996,y,202,42,23,C.teal,true,mono,'right');
    line(481,y+46,716);
   });
-  text(s,'Each output sums 16 pixel–weight products and adds F00’s bias.',481,373,721,45,20,C.body);
+  text(s,'Each output sums 588 pixel–weight products and adds F00’s bias.',481,373,721,45,20,C.body);
   line(65,427,1146);
   heading('One training batch: original photo (LEFT) + flipped photo (RIGHT)',65,437,1146);
   text(s,'Mean of answer loss and end-of-sequence loss',65,483,652,30,18,C.muted);
   text(s,`(${t.batch_answer_loss.toFixed(4)} + ${t.batch_eos_loss.toFixed(4)}) / 2 = ${t.batch_loss.toFixed(4)}`,65,513,660,37,22,C.navy,true,mono);
-  text(s,`Gradient on this weight: +${t.gradient.toFixed(6)}\nAdamW applies the update.`,740,477,462,77,21,C.body);
+  text(s,`Gradient on this weight: ${t.gradient.toFixed(6)}\nAdamW applies the update.`,740,477,462,77,21,C.body);
   break;
  }
  case 'feedback_training_result': {

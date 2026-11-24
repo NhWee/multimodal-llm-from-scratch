@@ -238,24 +238,25 @@ async function diagram(s,id){
   break;
  }
  case 'projector_rows': {
-  text(s,'Four patch vectors from the encoder',65,167,480,45,25,C.navy,true);
+  text(s,'576 patch vectors from the encoder',65,167,480,45,25,C.navy,true);
   text(s,'Projector',541,167,195,45,25,C.navy,true,font,'center');
-  text(s,'Four GPT-width vectors',825,167,390,45,25,C.navy,true);
-  for(let row=0;row<4;row++){
+  text(s,'576 GPT-width vectors',825,167,390,45,25,C.navy,true);
+  const samples=[0,75,300,575];
+  for(let row=0;row<samples.length;row++){
    const y=223+row*24;
-   text(s,'P'+(row+1),65,y-2,42,27,17,C.muted,true);
+   text(s,'P'+samples[row],56,y-2,54,27,16,C.muted,true);
    for(let k=0;k<32;k++)rect(s,112+k*9,y,8,19,row%2?C.light:C.blue);
    for(let k=0;k<48;k++)rect(s,825+k*8,y,7,19,row%2?C.light:C.mid);
   }
   arr(s,440,247);block(s,'MLP\n32 → 48 → 48',506,222,265,92,C.white,24);arr(s,780,247);
-  text(s,'32 features per patch',65,320,365,33,20,C.body);
+  text(s,'32 features · 4 example rows shown',65,320,365,33,20,C.body);
   text(s,'48 values per patch or text token',825,320,390,33,20,C.body);
   rect(s,65,365,1144,2,C.line);
   text(s,'Context given to the decoder',267,377,658,35,22,C.muted,true);
   text(s,'Next-token target',972,377,240,35,22,C.muted,true);
   const cases=[
    ['Earlier GPT','Every effort moves you','forward'],
-   ['TinyVLM','4 patch vectors + BOS + “Which half is brighter?”','LEFT'],
+   ['TinyVLM','576 patch vectors + BOS + question (578 positions)','LEFT'],
   ];
   cases.forEach(([label,context,target],i)=>{
    const y=426+i*62;

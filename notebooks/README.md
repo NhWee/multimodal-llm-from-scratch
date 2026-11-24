@@ -10,7 +10,7 @@
 | 4 | [시각 입력과 답변의 학습](04_training_flow.ipynb) | 합성 이미지의 예측, 손실, gradient와 가중치 수정, 학습 전후 결과 |
 | 5 | [여러 입력의 비교](05_input_examples.ipynb) | 실제 패치 3개의 필터 응답, 합성 이미지 6개의 답변, 실제 attention 가중치 |
 | 6 | [필터 전체와 처음부터 학습](06_training_development.ipynb) | 전체 32개 필터·출력 맵, 난수 초기화부터 학습, 밝기 개선 실험 |
-| 7 | [로켓 사진으로 첫 업데이트](07_rocket_photo_training.ipynb) | 실제 사진에서 만든 8×8 입력, 평균 밝기 정답, 원본과 반전본으로 학습한 결과 |
+| 7 | [로켓 사진으로 첫 업데이트](07_rocket_photo_training.ipynb) | 앞 실습의 576×32 RGB 패치 임베딩으로 예측하고, 원본·반전본의 정답으로 같은 필터를 업데이트한 결과 |
 
 ## 실습 내용
 
@@ -39,7 +39,7 @@ python -m pip install -r notebooks/requirements.txt
 python notebooks/execute.py
 ```
 
-여섯 노트북을 각각 새 커널에서 위부터 끝까지 실행하고 성공한 노트북만 출력과 함께 저장합니다. `execute.py`는 명령을 실행한 Python 환경을 커널로 사용합니다. 전역 Jupyter 커널 설정은 바꾸지 않습니다.
+각 노트북을 새 커널에서 위부터 끝까지 실행하고 성공한 노트북만 출력과 함께 저장합니다. `execute.py`는 명령을 실행한 Python 환경을 커널로 사용합니다. 전역 Jupyter 커널 설정은 바꾸지 않습니다.
 
 한 노트북만 재실행:
 

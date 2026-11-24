@@ -1,6 +1,6 @@
 """A trainable VLM from scratch: patches -> vision transformer -> GPT decoder.
 
-Synthetic 8x8 images only; this is an educational model, not LLaVA or GPT-2.
+The CLI trains on synthetic 8x8 images. Notebook 07 uses the RGB patch sequence.
 Run: python advanced/tiny_vlm.py --steps 250
 """
 import argparse
@@ -13,11 +13,11 @@ VOCAB = {PAD:'<pad>', BOS:'<bos>', QUESTION:'밝은곳?', LEFT:'왼쪽', RIGHT:'
 IGNORE = -100
 
 class VisionEncoder(nn.Module):
-    def __init__(self, image_size=8, patch=4, vision_dim=32, lm_dim=48):
+    def __init__(self, image_size=8, patch=4, vision_dim=32, lm_dim=48, *, in_channels=1):
         super().__init__()
         assert image_size % patch == 0
         self.num_patches = (image_size // patch) ** 2
-        self.patch = nn.Conv2d(1, vision_dim, kernel_size=patch, stride=patch)
+        self.patch = nn.Conv2d(in_channels, vision_dim, kernel_size=patch, stride=patch)
         self.pos = nn.Parameter(torch.randn(1, self.num_patches, vision_dim) * .02)
         layer = nn.TransformerEncoderLayer(vision_dim, nhead=4, dim_feedforward=vision_dim*2,
                                            dropout=0., batch_first=True, norm_first=True)
@@ -25,8 +25,10 @@ class VisionEncoder(nn.Module):
         self.projector = nn.Sequential(nn.Linear(vision_dim, lm_dim), nn.GELU(),
                                        nn.Linear(lm_dim, lm_dim))
     def forward(self, image):
-        # [B,1,8,8] -> [B,32,2,2] -> [B,4,32] -> [B,4,48]
         patches = self.patch(image).flatten(2).transpose(1, 2)
+        return self.encode_patches(patches)
+
+    def encode_patches(self, patches):
         assert patches.size(1) == self.num_patches
         return self.projector(self.encoder(patches + self.pos))
 
@@ -57,21 +59,24 @@ class GPTBlock(nn.Module):
         return x + self.ff(self.norm2(x))
 
 class TinyVLM(nn.Module):
-    def __init__(self, dim=48):
+    def __init__(self, dim=48, *, image_size=8, patch=4, in_channels=1):
         super().__init__()
-        self.vision = VisionEncoder(lm_dim=dim)
+        self.vision = VisionEncoder(image_size=image_size, patch=patch, lm_dim=dim, in_channels=in_channels)
         self.tok = nn.Embedding(len(VOCAB), dim)
-        self.pos = nn.Embedding(32, dim)
+        # Training appends BOS, question and answer to the patch sequence.
+        self.pos = nn.Embedding(max(32, self.vision.num_patches + 3), dim)
         self.blocks = nn.Sequential(GPTBlock(dim), GPTBlock(dim))
         self.norm = nn.LayerNorm(dim)
         self.head = nn.Linear(dim, len(VOCAB), bias=False)
     def forward(self, image, text_ids):
-        visual = self.vision(image)                    # [B,4,48]
-        text = self.tok(text_ids)                      # [B,T,48]
-        x = torch.cat([visual, text], dim=1)            # [B,4+T,48]
+        return self.decode(self.vision(image), text_ids)
+
+    def decode(self, visual, text_ids):
+        text = self.tok(text_ids)
+        x = torch.cat([visual, text], dim=1)            # [B, patches + text tokens, dim]
         pos = torch.arange(x.size(1), device=x.device)
         x = x + self.pos(pos)[None]
-        return self.head(self.norm(self.blocks(x)))     # [B,4+T,V]
+        return self.head(self.norm(self.blocks(x)))
 
 def build_batch(batch_size, device='cpu'):
     labels = torch.randint(0, 2, (batch_size,), device=device)
