@@ -350,7 +350,7 @@ export async function drawFeedbackDiagram(h, id) {
   await pic(s,'feedback-results/rocket-crop.png',75,230,108,108);
   text(s,'576 patch vectors + BOS + question',208,224,420,49,24,C.navy,true);
   text(s,'At the question position the decoder\nproduces 48 numbers (h).',208,279,440,65,22,C.body);
-  heading('One score per possible token',667,162,549);
+  heading('One logit per possible token',667,162,549);
   const tokens=['PAD','BOS','Question','LEFT','RIGHT','EOS'];
   tokens.forEach((token,i)=>{
    const x=667+(i%3)*180,y=222+Math.floor(i/3)*84;
@@ -358,9 +358,9 @@ export async function drawFeedbackDiagram(h, id) {
   });
   text(s,'Token score = dot product of h and its 48 output weights',65,357,582,57,20,C.body);
   const top=t.logits.indexOf(Math.max(...t.logits));
-  text(s,`Top prediction: ${tokens[top]}     Target: ${tokens[t.left_index]}`,667,366,540,43,22,C.navy,true);
+  text(s,`Argmax → ${tokens[top].toUpperCase()}     Label → ${tokens[t.left_index]}`,667,366,540,43,22,C.navy,true);
   line(65,421,1145);
-  heading('Divide by the sum of all six exponentials',65,434,635);
+  heading('Softmax over the six tokens',65,434,635);
   text(s,`P(LEFT) = exp(${t.logits[t.left_index].toFixed(4)}) / ${t.exp_sum.toFixed(4)} = ${(100*t.probabilities[t.left_index]).toFixed(2)}%`,65,488,620,53,22,C.teal,true,mono);
   heading('Use the label to select LEFT',715,434,498);
   text(s,`Loss = −ln(${t.probabilities[t.left_index].toFixed(5)}) ≈ ${t.single_answer_loss.toFixed(4)}`,715,488,498,53,24,C.teal,true,mono);
@@ -454,13 +454,44 @@ export async function drawFeedbackDiagram(h, id) {
   block(s,'512 values\nper caption',680,439,230,80,C.mid,24);
   rect(s,945,287,2,193,C.teal);rect(s,912,287,33,2,C.teal);rect(s,912,478,33,2,C.teal);
   arr(s,947,355);block(s,'Cosine\nsimilarity',1000,328,205,104,C.white,26);
-  text(s,'Pretraining aligns paired images and captions',65,386,840,40,23,C.teal,true);
+  text(s,'49 image patches → one vector for the whole frame',65,386,840,40,23,C.teal,true);
+  break;
+ }
+ case 'feedback_clip_pairs': {
+  const r=await read('notebooks/results/01_real_image_video.json');
+  const inputs=[
+   {label:'Frame at 0 s',file:'media/run/frame-0.jpg',scores:r.frame_and_image_scores[0]},
+   {label:'Rocket photo',file:'photos/rocket.jpg',scores:r.frame_and_image_scores.at(-1)}
+  ];
+  heading('Cosine scores from our frozen model',65,165,660);
+  text(s,'Caption',327,220,366,32,19,C.muted,true,font,'center');
+  for(const [j,name] of ['Cockatoo','Rocket launch'].entries()){
+   text(s,name,325+j*182,255,170,39,23,C.navy,true,font,'center');
+  }
+  for(const [i,input] of inputs.entries()){
+   const y=310+i*96;
+   await pic(s,input.file,65,y,103,64);
+   text(s,input.label,170,y,148,64,22,C.navy,true);
+   for(let j=0;j<2;j++){
+    const x=325+j*182;
+    rect(s,x,y,170,64,i===j?C.mid:C.light);
+    text(s,input.scores[j].toFixed(3),x,y,170,64,27,i===j?C.teal:C.navy,i===j,mono,'center');
+   }
+  }
+  rect(s,70,503,23,22,C.mid);
+  text(s,'Paired image and caption',99,490,585,47,22,C.body);
+  rect(s,723,186,2,345,C.line);
+  heading('How pretraining uses each pair',757,165,470);
+  text(s,'Image → caption',757,245,457,39,24,C.navy,true);
+  text(s,'For the bird frame, select the cockatoo caption.',757,290,450,75,23,C.body);
+  text(s,'Caption → image',757,383,457,39,24,C.navy,true);
+  text(s,'For the cockatoo caption, select the bird frame.',757,428,450,75,23,C.body);
   break;
  }
  case 'feedback_text_matching': {
   const r=await read('notebooks/results/01_real_image_video.json'),names=['cockatoo','rocket launch','dog','car'];
   const xs=[260,450,640,830,1020];
-  text(s,'CLIP embeds each original image and each caption in 512 dimensions. Higher cosine scores indicate a closer match.',65,150,1145,37,20,C.body);
+  text(s,'Read down each column. The highest cosine score selects the caption for that image.',65,150,1145,37,21,C.body);
   heading('Caption',65,308,190);
   for(let i=0;i<5;i++){
    text(s,i<4?`${i} s`:'Rocket photo',xs[i],188,180,36,23,C.navy,true,font,'center');
@@ -473,8 +504,11 @@ export async function drawFeedbackDiagram(h, id) {
    }
   }
   names.forEach((v,i)=>text(s,v,65,348+i*43,190,37,22,C.body));
-  const last = r.frame_and_image_scores[3];
-  text(s,`At 3 s the two closest captions are cockatoo (${last[0].toFixed(3)}) and dog (${last[2].toFixed(3)}).`,65,523,1140,35,22,C.teal,true);
+  const gap=r.frame_and_image_scores.slice(0,4).map(row=>{
+   const [first,second]=[...row].sort((a,b)=>b-a);
+   return first-second;
+  });
+  text(s,`Lead over runner-up     0 s   ${gap[0].toFixed(4)}        3 s   ${gap[3].toFixed(4)}`,65,523,1140,35,22,C.navy,true,mono);
   break;
  }
  case 'feedback_destinations': {
