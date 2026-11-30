@@ -444,17 +444,38 @@ export async function drawFeedbackDiagram(h, id) {
   break;
  }
  case 'feedback_clip_path': {
-  heading('Images or frames',65,171,300);heading('Pretrained encoders',325,171,350);heading('Normalized vectors',680,171,530);
-  for(let i=0;i<4;i++)await pic(s,'media/run/frame-'+i+'.jpg',65+(i%2)*95,235+Math.floor(i/2)*57,87,49);
-  note('4 frames, 224 × 224',65,350,250,20);
-  block(s,'CLIP vision encoder',325,247,265,81,C.white,24);arr(s,282,268);arr(s,604,268);
-  block(s,'512 values\nper frame',680,247,230,81,C.mid,24);
-  block(s,'Four candidate\ncaptions',65,439,220,80,C.gray,23);arr(s,282,459);
-  block(s,'CLIP text encoder',325,439,265,80,C.white,24);arr(s,604,459);
-  block(s,'512 values\nper caption',680,439,230,80,C.mid,24);
-  rect(s,945,287,2,193,C.teal);rect(s,912,287,33,2,C.teal);rect(s,912,478,33,2,C.teal);
-  arr(s,947,355);block(s,'Cosine\nsimilarity',1000,328,205,104,C.white,26);
-  text(s,'49 image patches → one vector for the whole frame',65,386,840,40,23,C.teal,true);
+  const run=await read('notebooks/results/01_real_image_video.json');
+  const scores=run.frame_and_image_scores[0];
+  heading('Contrastive Language–Image Pre-training',65,148,1145);
+  text(s,'During training, CLIP compares each image with several captions and learns to rank its paired caption first.',65,193,1150,45,23,C.body);
+  line(65,249,1148);
+
+  await pic(s,'media/run/frame-0.jpg',72,289,190,107);
+  text(s,'Video frame at 0 s',65,253,238,33,20,C.navy,true);
+  text(s,'Candidate captions',65,413,275,35,22,C.navy,true);
+  [0,1].forEach((j)=>{
+   text(s,'“'+run.prompts[j]+'”',65,458+j*36,300,34,20,C.body);
+  });
+
+  block(s,'Image encoder',371,295,210,62,C.white,23);
+  block(s,'Text encoder',371,459,210,62,C.white,23);
+  arr(s,325,307);arr(s,325,471);
+  arr(s,586,307);arr(s,586,471);
+  block(s,'One frame vector',630,295,244,62,C.mid,23);
+  block(s,'One vector per caption',630,459,244,62,C.mid,21);
+  text(s,'49 image patches → 512 values',365,362,517,36,21,C.body,false,font,'center');
+  text(s,'512 values per caption',623,522,262,32,19,C.body,false,font,'center');
+
+  rect(s,900,326,2,165,C.teal);
+  rect(s,874,326,28,2,C.teal);
+  rect(s,874,489,28,2,C.teal);
+  arr(s,901,389);
+  text(s,'Cosine similarity',945,308,264,41,24,C.navy,true);
+  ['Cockatoo','Rocket launch'].forEach((label,j)=>{
+   const y=373+58*j;
+   text(s,label,945,y,167,41,22,j===0?C.teal:C.body,j===0);
+   text(s,scores[j].toFixed(3),1110,y,99,41,23,j===0?C.teal:C.navy,j===0,mono,'right');
+  });
   break;
  }
  case 'feedback_clip_pairs': {
