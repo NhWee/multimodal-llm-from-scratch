@@ -5,7 +5,7 @@ import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {buildScene} from './scene.mjs';
 import {buildResearchPlanScene} from './research_plan_scene.mjs';
-import {buildEmbeddingScene} from './embedding_scene.mjs';
+import {buildEmbeddingScene,mainSlideCount} from './embedding_scene.mjs';
 import {labs} from './labs.mjs';
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const short=process.argv.includes('--short');
@@ -14,6 +14,7 @@ if((short&&embeddings)||process.argv.slice(2).some(arg=>!['--short','--embedding
 const input=embeddings?'presentation/image_video_embeddings.json':short?'presentation/research_intro.json':'presentation/slides.json';
 const deckTitle=embeddings?'Image and Video Embeddings':'Multimodal LLMs and Efficient Attention';
 const slides=JSON.parse(await fs.readFile(path.join(root,input),'utf8'));
+const mainCount=embeddings?mainSlideCount(slides):slides.length;
 
 class Shape {
   constructor(spec){this.spec=spec;this.content={value:'',style:{}};}
@@ -114,7 +115,7 @@ ${labsCss}
 .frame-seek{position:absolute;cursor:pointer;border:2px solid transparent;background:transparent;padding:0;border-radius:0}.frame-seek:hover,.frame-seek:focus-visible{border-color:#007d82;outline:2px solid #007d82;outline-offset:3px}.real-media video:focus-visible{outline:3px solid #007d82;outline-offset:3px}
 @media print{html,body{overflow:visible;background:white;height:auto} .toolbar,.notes,.progress{display:none!important}#viewer{position:static;overflow:visible}.deck{position:static!important;width:auto!important;height:auto!important;transform:none!important;box-shadow:none}.slide,.slide[hidden]{position:relative;display:block!important;width:1280px;height:720px;page-break-after:always;print-color-adjust:exact;-webkit-print-color-adjust:exact}@page{size:13.333in 7.5in;margin:0}}
 </style></head><body>
-<header class="toolbar"><div class="brand">${embeddings?'IMAGE + VIDEO · EMBEDDINGS':"MULTIMODAL LLM · "+(short?'RESEARCH PLAN':'STUDY')}</div><div class="navgroup"><button id="prev" aria-label="이전 슬라이드">← 이전</button><span class="counter" id="counter" aria-live="polite">1 / ${slides.length}</span><button id="next" aria-label="다음 슬라이드">다음 →</button></div><button id="contents">목차</button><button id="toggle-notes" aria-pressed="false">발표자 노트</button><button id="fullscreen">전체화면</button><span class="shortcut">← → 이동 · N 노트 · F 전체화면</span></header>
+<header class="toolbar"><div class="brand">${embeddings?'IMAGE + VIDEO · EMBEDDINGS':"MULTIMODAL LLM · "+(short?'RESEARCH PLAN':'STUDY')}</div><div class="navgroup"><button id="prev" aria-label="이전 슬라이드">← 이전</button><span class="counter" id="counter" aria-live="polite">1 / ${mainCount}</span><button id="next" aria-label="다음 슬라이드">다음 →</button></div><button id="contents">목차</button><button id="toggle-notes" aria-pressed="false">발표자 노트</button><button id="fullscreen">전체화면</button><span class="shortcut">← → 이동 · N 노트 · F 전체화면</span></header>
 <main id="viewer"><div id="deck" class="deck">${sections}</div></main>
 <aside class="notes" id="notes" aria-label="발표자 노트"><h2>발표자 노트</h2><h3 id="note-title"></h3><p id="note-body"></p><div class="source" id="note-source"></div></aside>
 <dialog id="overview" aria-labelledby="overview-title"><div class="overview-head"><h2 id="overview-title">슬라이드 목차</h2><button id="close-overview">닫기</button></div><div id="overview-list" class="overview-list"></div></dialog><div class="progress" id="progress"></div>
@@ -124,18 +125,37 @@ const data=${json};
 const items=Array.from(document.querySelectorAll('.slide'));const deck=document.getElementById('deck');const viewer=document.getElementById('viewer');const counter=document.getElementById('counter');const noteTitle=document.getElementById('note-title');const noteBody=document.getElementById('note-body');const noteSource=document.getElementById('note-source');const notes=document.getElementById('notes');const notesBtn=document.getElementById('toggle-notes');const overview=document.getElementById('overview');const overviewList=document.getElementById('overview-list');const progress=document.getElementById('progress');let current=0;
 function fit(){const w=viewer.clientWidth,h=viewer.clientHeight;const scale=Math.min((w-24)/1280,(h-24)/720);deck.style.left=((w-1280*scale)/2)+'px';deck.style.top=((h-720*scale)/2)+'px';deck.style.transform='scale('+Math.max(.05,scale)+')'}
 function sourceText(s){noteSource.replaceChildren();if(!s)return;const label=document.createElement('strong');label.textContent='출처: ';noteSource.append(label);const parts=s.split(/(https?:\\/\\/[^\\s·]+)/g);for(const part of parts){if(/^https?:\\/\\//.test(part)){const a=document.createElement('a');a.href=part;a.textContent=part;a.target='_blank';a.rel='noopener noreferrer';noteSource.append(a)}else noteSource.append(document.createTextNode(part))}}
-function show(index){current=Math.max(0,Math.min(items.length-1,index));items.forEach((el,i)=>{el.hidden=i!==current;if(el.hidden)el.querySelectorAll('video').forEach(v=>v.pause())});counter.textContent=(current+1)+' / '+items.length;noteTitle.textContent=(current+1)+'. '+data[current].title;noteBody.textContent=data[current].note;sourceText(data[current].source);progress.style.width=((current+1)/items.length*100)+'%';document.title=(current+1)+' / '+items.length+' · '+${JSON.stringify(deckTitle)};try{history.replaceState(null,'','#slide-'+(current+1))}catch(e){};document.getElementById('prev').disabled=current===0;document.getElementById('next').disabled=current===items.length-1}
+const mainCount=${mainCount};
+function sectionEnd(){return current<mainCount?mainCount-1:items.length-1}
+function numberLabel(i){return i<mainCount?String(i+1):'A'+(i-mainCount+1)}
+function show(index){
+ current=Math.max(0,Math.min(items.length-1,index));
+ items.forEach((el,i)=>{el.hidden=i!==current;if(el.hidden)el.querySelectorAll('video').forEach(v=>v.pause())});
+ const appendix=current>=mainCount;
+ const total=appendix?items.length-mainCount:mainCount;
+ const page=appendix?current-mainCount+1:current+1;
+ counter.textContent=numberLabel(current)+' / '+total;
+ noteTitle.textContent=numberLabel(current)+'. '+data[current].title;
+ noteBody.textContent=data[current].note;
+ sourceText(data[current].source);
+ progress.style.width=(page/total*100)+'%';
+ document.title=counter.textContent+' · '+${JSON.stringify(deckTitle)};
+ try{history.replaceState(null,'','#slide-'+(current+1))}catch(e){}
+ document.getElementById('prev').disabled=current===0;
+ document.getElementById('next').disabled=current===sectionEnd();
+}
+function nextPage(){show(Math.min(current+1,sectionEnd()))}
 function toggleNotes(force){const open=typeof force==='boolean'?force:!notes.classList.contains('open');notes.classList.toggle('open',open);document.body.classList.toggle('notes-open',open);notesBtn.setAttribute('aria-pressed',String(open));fit()}
 async function fullscreen(){try{if(!document.fullscreenElement)await document.documentElement.requestFullscreen();else await document.exitFullscreen()}catch(e){alert('이 브라우저에서는 전체화면을 사용할 수 없습니다.')}}
-data.forEach((s,i)=>{const b=document.createElement('button');const n=document.createElement('b');n.textContent=String(i+1).padStart(2,'0');b.append(n,document.createTextNode(s.title+(s.backup?' (Backup)':'')));b.addEventListener('click',()=>{overview.close();show(i)});overviewList.append(b)});
+data.forEach((s,i)=>{const b=document.createElement('button');const n=document.createElement('b');n.textContent=numberLabel(i).padStart(2,'0');b.append(n,document.createTextNode(s.title+(s.backup?' (Backup)':'')));b.addEventListener('click',()=>{overview.close();show(i)});overviewList.append(b)});
 document.querySelectorAll('.slide-links a').forEach(link=>link.addEventListener('click',e=>{if(e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;e.preventDefault();show(Number(link.dataset.page));document.getElementById('next').focus()}));
-document.getElementById('prev').addEventListener('click',()=>show(current-1));document.getElementById('next').addEventListener('click',()=>show(current+1));notesBtn.addEventListener('click',()=>toggleNotes());document.getElementById('fullscreen').addEventListener('click',fullscreen);document.getElementById('contents').addEventListener('click',()=>overview.showModal());document.getElementById('close-overview').addEventListener('click',()=>overview.close());
-document.addEventListener('keydown',e=>{if(overview.open)return;if(['INPUT','TEXTAREA','SELECT','VIDEO'].includes(document.activeElement.tagName)||document.activeElement.closest('.real-media'))return;if(document.activeElement.closest('.lab') && e.key===' ')return;if(['ArrowRight','PageDown',' '].includes(e.key)){e.preventDefault();show(current+1)}else if(['ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();show(current-1)}else if(e.key==='Home'){e.preventDefault();show(0)}else if(e.key==='End'){e.preventDefault();show(items.length-1)}else if(e.key.toLowerCase()==='n'){e.preventDefault();toggleNotes()}else if(e.key.toLowerCase()==='f'){e.preventDefault();fullscreen()}});
+document.getElementById('prev').addEventListener('click',()=>show(current-1));document.getElementById('next').addEventListener('click',nextPage);notesBtn.addEventListener('click',()=>toggleNotes());document.getElementById('fullscreen').addEventListener('click',fullscreen);document.getElementById('contents').addEventListener('click',()=>overview.showModal());document.getElementById('close-overview').addEventListener('click',()=>overview.close());
+document.addEventListener('keydown',e=>{if(overview.open)return;if(['INPUT','TEXTAREA','SELECT','VIDEO'].includes(document.activeElement.tagName)||document.activeElement.closest('.real-media'))return;if(document.activeElement.closest('.lab') && e.key===' ')return;if(['ArrowRight','PageDown',' '].includes(e.key)){e.preventDefault();nextPage()}else if(['ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();show(current-1)}else if(e.key==='Home'){e.preventDefault();show(0)}else if(e.key==='End'){e.preventDefault();show(sectionEnd())}else if(e.key.toLowerCase()==='n'){e.preventDefault();toggleNotes()}else if(e.key.toLowerCase()==='f'){e.preventDefault();fullscreen()}});
 const patchDemoImages=${JSON.stringify(patchDemoImages)};
 ${demoJs}
 ${labsJs}
 document.querySelectorAll('.real-media').forEach(root=>{const video=root.querySelector('video');root.querySelectorAll('[data-seek]').forEach(button=>button.addEventListener('click',()=>{const seek=()=>{video.pause();video.currentTime=Number(button.dataset.seek)};if(video.readyState>=1)seek();else{video.addEventListener('loadedmetadata',seek,{once:true});video.load()}}))});
-window.addEventListener('resize',fit);document.addEventListener('fullscreenchange',fit);let initial=/^#slide-(\\d+)$/.exec(location.hash);show(initial?Number(initial[1])-1:0);fit();
+window.addEventListener('resize',fit);document.addEventListener('fullscreenchange',fit);let initial=/^#slide-(\\d+)$/.exec(location.hash);show(initial&&Number(initial[1])<=items.length?Number(initial[1])-1:0);fit();
 </script></body></html>`;
 const output=path.join(root,embeddings?'slides/image-video-embeddings.html':short?'slides/research-introduction.html':'slides/multimodal-attention.html');await fs.writeFile(output,html,'utf8');
 console.log(`Built ${built.length} editable HTML slides: ${output} (${Buffer.byteLength(html)} bytes)`);

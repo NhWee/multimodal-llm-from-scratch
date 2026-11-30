@@ -1,3 +1,10 @@
-// The embedding follow-up uses the same diagrams, code layout and labs as
-// the detailed deck. Content is kept in image_video_embeddings.json.
-export {buildScene as buildEmbeddingScene} from './scene.mjs';
+import {buildScene} from './scene.mjs';
+
+export function mainSlideCount(slides){
+ const firstBackup=slides.findIndex(slide=>slide.backup);
+ return firstBackup<0?slides.length:firstBackup;
+}
+
+export function buildEmbeddingScene(root,slides,presentation){
+ return buildScene(root,slides,presentation,mainSlideCount(slides));
+}

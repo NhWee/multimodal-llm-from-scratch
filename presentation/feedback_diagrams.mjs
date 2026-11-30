@@ -79,6 +79,88 @@ export async function drawFeedbackDiagram(h, id) {
   return;
  }
  switch(id){
+ case 'feedback_talk_patch': {
+  const r=await read('notebooks/results/07_rocket_photo_training.json');
+  heading('Rocket photo',66,165,306);
+  await pic(s,'feedback-results/rocket-crop.png',72,224,243,243);
+  const cell=243/24;
+  for(let k=1;k<24;k++){
+   rect(s,72+k*cell,224,.65,243,'rgba(255,255,255,0.45)');
+   rect(s,72,224+k*cell,243,.65,'rgba(255,255,255,0.45)');
+  }
+  rect(s,72+12*cell,224+12*cell,cell,cell,'none',C.teal,4);
+  note('24 × 24 patch grid',66,479,306,23);
+  arr(s,354,335);
+  heading('One patch, enlarged',429,165,304);
+  await pic(s,'media/run/image-patch.png',435,251,180,180);
+  note('P300 · 14 × 14 RGB pixels',429,479,349,22);
+  arr(s,738,335);
+  heading('One patch vector',817,165,390);
+  text(s,'32 filters',817,250,373,56,34,C.navy,true);
+  text(s,'32 values for P300',817,319,390,53,31,C.teal,true);
+  const pair=r.p300_first_features.map(v=>v.toFixed(3)).join(', ');
+  text(s,'['+pair+', …]',817,396,390,52,25,C.body,false,mono);
+  break;
+ }
+ case 'feedback_talk_question': {
+  const r=await read('notebooks/results/07_rocket_photo_training.json');
+  const [,count,width]=r.patch_shape;
+  const projected=r.projected_shape[2];
+  heading('The same rocket patches',65,174,416);
+  await pic(s,'feedback-results/rocket-crop.png',72,243,165,165);
+  text(s,count+' vectors',66,421,340,48,28,C.navy,true);
+  text(s,width+' values per patch',66,469,340,44,24,C.body);
+  arr(s,355,320);
+  heading('Vision encoder + projector',407,174,410);
+  text(s,'Patch context',407,259,390,55,29,C.navy,true);
+  text(s,width+' → '+projected+' values',407,331,400,69,40,C.teal,true);
+  text(s,'Same projector at every patch',407,427,415,56,23,C.body);
+  arr(s,818,320);
+  heading('Decoder input',900,174,312);
+  text(s,count+' patch vectors',900,251,320,54,28,C.navy,true);
+  text(s,'+ start token\n+ question token',900,309,318,93,26,C.body);
+  text(s,'“Which half is brighter?”',900,428,314,65,22,C.teal,true);
+  break;
+ }
+ case 'feedback_talk_update': {
+  const r=await read('notebooks/results/07_rocket_photo_training.json');
+  heading('Label from the photo',65,169,507);
+  await pic(s,'feedback-results/rocket-crop.png',74,230,190,190);
+  rect(s,168,230,2,190,C.white);
+  text(s,'Mean brightness',286,243,265,37,22,C.muted);
+  ['Left','Right'].forEach((v,i)=>text(s,v+'    '+r.half_means[i].toFixed(3),286,295+50*i,260,43,25,C.navy,true));
+  text(s,'Correct answer   LEFT',66,444,494,55,31,C.teal,true);
+  rect(s,584,176,2,327,C.line);
+  heading('Probability of LEFT on this photo',622,169,585);
+  const values=[r.probabilities[r.left_index],r.after_one_step_left_probability];
+  values.forEach((v,i)=>{
+   const y=243+i*101;
+   text(s,i?'After one update':'Before training',623,y,318,38,23,C.body);
+   rect(s,630,y+49,359*values[i]/.15,15,i?C.teal:C.blue);
+   text(s,(v*100).toFixed(2)+'%',1016,y+12,183,61,34,i?C.teal:C.navy,true,mono,'right');
+  });
+  text(s,'Training pair: original (LEFT) and mirror image (RIGHT)',622,444,594,64,22,C.body);
+  break;
+ }
+ case 'feedback_talk_ranking': {
+  const run=await read('notebooks/results/01_real_image_video.json');
+  const labels=['Cockatoo','Rocket launch','Dog','Car'];
+  for(const [col,frame] of [0,3].entries()){
+   const x=65+col*603;
+   const top=run.frame_and_image_scores[frame].map((score,i)=>({name:labels[i],score})).sort((a,b)=>b.score-a.score).slice(0,2);
+   heading('Frame at '+frame+' s',x,160,522);
+   await pic(s,'media/run/frame-'+frame+'.jpg',x+6,224,246,139);
+   for(const [j,entry] of top.entries()){
+    text(s,entry.name,x+266,229+j*63,147,52,23,j?C.body:C.navy,!j);
+    text(s,entry.score.toFixed(3),x+409,229+j*63,120,52,24,j?C.body:C.teal,!j,mono,'right');
+   }
+   line(x,397,525);
+   text(s,'Lead over second place',x,422,345,60,23,C.body);
+   text(s,(top[0].score-top[1].score).toFixed(4),x+345,419,185,65,31,C.teal,true,mono,'right');
+  }
+  text(s,'Cosine similarity · top two of four candidate captions shown',65,513,1150,35,20,C.muted);
+  break;
+ }
  case 'feedback_all_rgb_weights': {
   heading('32 different weight arrays · each tile: R | G | B',65,166,1140);
   await pic(s,'training-development/rgb-32-weights.png',65,211,1150,244);

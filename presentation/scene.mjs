@@ -1,7 +1,7 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import {drawFeedbackDiagram} from './feedback_diagrams.mjs';
-export async function buildScene(root,data,p){
+export async function buildScene(root,data,p,mainCount=data.length){
 const C={navy:'#102A43',body:'#344E5C',muted:'#587183',bg:'#F7FAFC',teal:'#007D82',line:'#B3CED3',light:'#E8F2F5',mid:'#C4E2E4',white:'#FFFFFF',gray:'#E4EAEE',blue:'#BCD3E2',dark:'#1A5266'};
 const titleFont='Source Serif 4',font='IBM Plex Sans',mono='IBM Plex Mono';
 function rect(s,x,y,w,h,fill,stroke='none',sw=0){return s.shapes.add({geometry:'rect',position:{left:x,top:y,width:w,height:h},fill,line:{style:'solid',fill:stroke,width:sw}})}
@@ -128,7 +128,7 @@ async function diagram(s,id){
   // The HTML player overlays this exact poster rectangle.
   await pic(s,'media/run/frame-0.jpg',65,235,320,180);
   text(s,r.video.duration_seconds+' s source · '+r.video.fps+' fps',65,423,350,37,22,C.body);
-  text(s,'[1, 4, 3, 336, 336]',65,468,380,43,21,C.navy,true,mono);
+
   text(s,'Play the clip or select a sampled frame',65,517,380,35,17,C.muted);
   arr(s,413,293);
   for(let i=0;i<4;i++){
@@ -137,8 +137,8 @@ async function diagram(s,id){
    for(let k=1;k<24;k++){rect(s,x+k*134/24,235,.5,134,C.white);rect(s,x,235+k*134/24,134,.5,C.white);}
    text(s,'t = '+r.video.sampled_seconds[i]+' s',x,377,134,39,21,C.navy,true,font,'center');
   }
-  text(s,'Decode → RGB crop → shared Conv2d',480,425,730,43,24,C.body);
-  text(s,'[1, 4, 576, 32] → [1, 2304, 32]',480,479,730,58,24,C.teal,true,mono);
+  text(s,'Each frame uses the same RGB patch filters.',480,433,730,43,24,C.body);
+  text(s,'4 frames × 576 patches = 2,304 vectors',480,484,730,56,30,C.teal,true);
   break;
  }
  case 'shared_patch_filters': {
@@ -497,7 +497,8 @@ for(let i=0;i<data.length;i++){
    if(d.kind!=='patch_demo' && d.kind!=='lab' && d.kind!=='wide_diagram')d.rows.forEach((r,j)=>{let y=170+j*117;rect(s,770,y+8,4,52,C.teal);text(s,r[0],789,y,420,47,r[0].length>36?22:24,C.navy,true);text(s,r[1],789,y+49,420,54,20,C.body)});
    if(d.take){rect(s,60,562,1158,2,C.line);text(s,d.take,65,574,1138,71,d.take.length>88?21:25,C.teal,true)}
   }
-  text(s,(d.credit||d.source||'Implementation study')+'  ·  '+String(i+1).padStart(2,'0')+' / '+data.length,61,675,1150,22,12,C.muted);
+  const number=i<mainCount?String(i+1).padStart(2,'0')+' / '+mainCount:'A'+(i-mainCount+1)+' / '+(data.length-mainCount);
+  text(s,(d.credit||d.source||'Implementation study')+'  ·  '+number,61,675,1150,22,12,C.muted);
  }
  s.speakerNotes.text=d.note+'\n\n'+(d.source?'출처: '+d.source:'');
 }
