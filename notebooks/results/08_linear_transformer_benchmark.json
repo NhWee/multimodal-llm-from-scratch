@@ -1,0 +1,549 @@
+{
+  "notebook": "08_linear_transformer_benchmark.ipynb",
+  "hardware": {
+    "python": "3.12.13",
+    "torch": "2.15.0+cpu",
+    "device": "cpu",
+    "cpu_model": "Intel(R) Core(TM) i7-7500U CPU @ 2.70GHz",
+    "torch_threads": 2
+  },
+  "verification": {
+    "softmax_vs_sdpa_max_err": 5.960464477539062e-07,
+    "additive_recurrent_vs_chunked_max_err": 4.76837158203125e-07,
+    "deltanet_recurrent_vs_chunked_max_err": 4.172325134277344e-07,
+    "single_key_overwrite_additive_err": 0.5,
+    "single_key_overwrite_additive_out": [
+      0.5,
+      0.5,
+      0.0,
+      0.0
+    ],
+    "single_key_overwrite_deltanet_err": 0.0,
+    "single_key_overwrite_deltanet_out": [
+      0.0,
+      1.0,
+      0.0,
+      0.0
+    ]
+  },
+  "exp1_tinyvlm_decoder_swap": {
+    "setup": "NB 06 varied-brightness 8x8 synthetic task, 512 fixed val samples (seed=20261116), 140 steps, batch=32, lr=0.002, 3 seeds [7,17,27], identical batches per seed",
+    "results": {
+      "Softmax (2x)": {
+        "params": 71904,
+        "val_acc_per_seed": [
+          1.0,
+          0.99805,
+          1.0
+        ],
+        "val_acc_mean": 0.9993489583333334,
+        "val_acc_std": 0.0009207119546699837,
+        "low_contrast_left_prob_mean": 0.9947849710782369,
+        "loss_steps": [
+          1,
+          5,
+          10,
+          20,
+          30,
+          40,
+          60,
+          80,
+          100,
+          120,
+          140
+        ],
+        "loss_mean": [
+          2.10024,
+          0.64546,
+          0.42552,
+          0.3725,
+          0.35552,
+          0.25995,
+          0.06428,
+          0.00941,
+          0.05159,
+          0.02425,
+          0.00385
+        ],
+        "loss_std": [
+          0.13763,
+          0.08613,
+          0.03386,
+          0.01319,
+          0.0094,
+          0.07355,
+          0.04767,
+          0.0021,
+          0.05773,
+          0.02742,
+          0.00015
+        ]
+      },
+      "Additive Linear (2x)": {
+        "params": 71904,
+        "val_acc_per_seed": [
+          1.0,
+          1.0,
+          0.99219
+        ],
+        "val_acc_mean": 0.9973958333333334,
+        "val_acc_std": 0.003682847818679935,
+        "low_contrast_left_prob_mean": 0.9947825868924459,
+        "loss_steps": [
+          1,
+          5,
+          10,
+          20,
+          30,
+          40,
+          60,
+          80,
+          100,
+          120,
+          140
+        ],
+        "loss_mean": [
+          2.09635,
+          0.6647,
+          0.43025,
+          0.37428,
+          0.36325,
+          0.34305,
+          0.13714,
+          0.01572,
+          0.0073,
+          0.00483,
+          0.0039
+        ],
+        "loss_std": [
+          0.13225,
+          0.08676,
+          0.034,
+          0.01305,
+          0.005,
+          0.01408,
+          0.15354,
+          0.01067,
+          0.00273,
+          0.00123,
+          0.00093
+        ]
+      },
+      "Gated DeltaNet (2x)": {
+        "params": 72688,
+        "val_acc_per_seed": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "val_acc_mean": 1.0,
+        "val_acc_std": 0.0,
+        "low_contrast_left_prob_mean": 0.9960736433664957,
+        "loss_steps": [
+          1,
+          5,
+          10,
+          20,
+          30,
+          40,
+          60,
+          80,
+          100,
+          120,
+          140
+        ],
+        "loss_mean": [
+          1.72146,
+          0.59049,
+          0.42556,
+          0.33468,
+          0.21141,
+          0.05391,
+          0.01498,
+          0.00912,
+          0.00582,
+          0.00429,
+          0.00336
+        ],
+        "loss_std": [
+          0.21573,
+          0.02455,
+          0.01432,
+          0.03958,
+          0.12512,
+          0.03591,
+          0.00186,
+          0.00163,
+          0.00062,
+          0.00035,
+          0.00028
+        ]
+      },
+      "Hybrid (DN+SM)": {
+        "params": 72296,
+        "val_acc_per_seed": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "val_acc_mean": 1.0,
+        "val_acc_std": 0.0,
+        "low_contrast_left_prob_mean": 0.9951630234718323,
+        "loss_steps": [
+          1,
+          5,
+          10,
+          20,
+          30,
+          40,
+          60,
+          80,
+          100,
+          120,
+          140
+        ],
+        "loss_mean": [
+          2.13802,
+          0.6747,
+          0.4282,
+          0.36477,
+          0.25238,
+          0.14452,
+          0.04661,
+          0.00976,
+          0.00643,
+          0.00488,
+          0.00407
+        ],
+        "loss_std": [
+          0.33886,
+          0.08122,
+          0.02425,
+          0.02351,
+          0.12322,
+          0.15241,
+          0.04712,
+          0.00267,
+          0.00145,
+          0.00096,
+          0.00096
+        ]
+      }
+    }
+  },
+  "exp2_sequence_scaling": {
+    "setup": "B=1, H=4, d_head=32, CPU float32; Prefill N=128..4096 (chunk=64), Decode N=128..8192",
+    "empirical_memory_exponents_N_ge_512": {
+      "softmax": 1.867,
+      "gated_deltanet": 0.871
+    },
+    "prefill": [
+      {
+        "N": 128,
+        "softmax_ms": 0.2,
+        "softmax_alloc_mb": 0.91,
+        "softmax_max_tensor_mb": 0.25,
+        "linear_ms": 0.49,
+        "linear_alloc_mb": 0.68,
+        "linear_max_tensor_mb": 0.06,
+        "deltanet_ms": 0.82,
+        "deltanet_alloc_mb": 1.77,
+        "deltanet_max_tensor_mb": 0.06
+      },
+      {
+        "N": 256,
+        "softmax_ms": 1.48,
+        "softmax_alloc_mb": 3.38,
+        "softmax_max_tensor_mb": 1.0,
+        "linear_ms": 1.96,
+        "linear_alloc_mb": 1.4,
+        "linear_max_tensor_mb": 0.12,
+        "deltanet_ms": 2.61,
+        "deltanet_alloc_mb": 1.97,
+        "deltanet_max_tensor_mb": 0.12
+      },
+      {
+        "N": 512,
+        "softmax_ms": 7.62,
+        "softmax_alloc_mb": 17.0,
+        "softmax_max_tensor_mb": 4.0,
+        "linear_ms": 2.14,
+        "linear_alloc_mb": 2.24,
+        "linear_max_tensor_mb": 0.25,
+        "deltanet_ms": 4.32,
+        "deltanet_alloc_mb": 3.19,
+        "deltanet_max_tensor_mb": 0.25
+      },
+      {
+        "N": 1024,
+        "softmax_ms": 26.94,
+        "softmax_alloc_mb": 51.0,
+        "softmax_max_tensor_mb": 16.0,
+        "linear_ms": 4.68,
+        "linear_alloc_mb": 3.93,
+        "linear_max_tensor_mb": 0.5,
+        "deltanet_ms": 10.94,
+        "deltanet_alloc_mb": 4.92,
+        "deltanet_max_tensor_mb": 0.5
+      },
+      {
+        "N": 2048,
+        "softmax_ms": 140.73,
+        "softmax_alloc_mb": 202.0,
+        "softmax_max_tensor_mb": 64.0,
+        "linear_ms": 9.54,
+        "linear_alloc_mb": 6.62,
+        "linear_max_tensor_mb": 1.0,
+        "deltanet_ms": 20.85,
+        "deltanet_alloc_mb": 8.89,
+        "deltanet_max_tensor_mb": 1.0
+      },
+      {
+        "N": 4096,
+        "softmax_ms": 497.29,
+        "softmax_alloc_mb": 802.0,
+        "softmax_max_tensor_mb": 256.0,
+        "linear_ms": 18.0,
+        "linear_alloc_mb": 13.75,
+        "linear_max_tensor_mb": 2.0,
+        "deltanet_ms": 33.2,
+        "deltanet_alloc_mb": 19.58,
+        "deltanet_max_tensor_mb": 2.0
+      }
+    ],
+    "decode": [
+      {
+        "N": 128,
+        "kv_cache_kb": 128.0,
+        "state_kb": 16.0,
+        "softmax_step_ms": 0.062,
+        "deltanet_step_ms": 0.0996
+      },
+      {
+        "N": 256,
+        "kv_cache_kb": 256.0,
+        "state_kb": 16.0,
+        "softmax_step_ms": 0.0473,
+        "deltanet_step_ms": 0.0706
+      },
+      {
+        "N": 512,
+        "kv_cache_kb": 512.0,
+        "state_kb": 16.0,
+        "softmax_step_ms": 0.0476,
+        "deltanet_step_ms": 0.0646
+      },
+      {
+        "N": 1024,
+        "kv_cache_kb": 1024.0,
+        "state_kb": 16.0,
+        "softmax_step_ms": 0.0507,
+        "deltanet_step_ms": 0.0562
+      },
+      {
+        "N": 2048,
+        "kv_cache_kb": 2048.0,
+        "state_kb": 16.0,
+        "softmax_step_ms": 0.074,
+        "deltanet_step_ms": 0.0571
+      },
+      {
+        "N": 4096,
+        "kv_cache_kb": 4096.0,
+        "state_kb": 16.0,
+        "softmax_step_ms": 0.1632,
+        "deltanet_step_ms": 0.0599
+      },
+      {
+        "N": 8192,
+        "kv_cache_kb": 8192.0,
+        "state_kb": 16.0,
+        "softmax_step_ms": 0.3955,
+        "deltanet_step_ms": 0.0656
+      }
+    ]
+  },
+  "exp3_multi_overwrite_recall": {
+    "setup": "16 channels, 8 values, 40 random updates + 16 queries (N=56), 4 layers, dim=32, H=4 (d_head=8 < K=16), 320 steps, 2 seeds [7,17]",
+    "val_slice_counts": {
+      "1x": 865,
+      "2x": 1443,
+      "3plus_x": 1788
+    },
+    "results": {
+      "Softmax (4x)": {
+        "params": 53728,
+        "all_mean": 0.9969482421875,
+        "all_std": 0.0020751953125,
+        "w1_mean": 0.9953757226467133,
+        "w2_mean": 0.9986140131950378,
+        "w3p_mean": 0.9963646531105042,
+        "per_seed_all": [
+          0.99902,
+          0.99487
+        ],
+        "eval_steps": [
+          40,
+          80,
+          120,
+          160,
+          200,
+          240,
+          280,
+          320
+        ],
+        "curve_mean": [
+          0.1427,
+          0.28003,
+          0.74182,
+          0.95288,
+          0.98645,
+          0.9939,
+          0.99622,
+          0.99695
+        ],
+        "curve_std": [
+          0.01233,
+          0.06543,
+          0.09998,
+          0.02222,
+          0.00696,
+          0.00439,
+          0.00256,
+          0.00208
+        ]
+      },
+      "Additive Linear (4x)": {
+        "params": 53728,
+        "all_mean": 0.679443359375,
+        "all_std": 0.047119140625,
+        "w1_mean": 0.6306358277797699,
+        "w2_mean": 0.707900196313858,
+        "w3p_mean": 0.6800895035266876,
+        "per_seed_all": [
+          0.72656,
+          0.63232
+        ],
+        "eval_steps": [
+          40,
+          80,
+          120,
+          160,
+          200,
+          240,
+          280,
+          320
+        ],
+        "curve_mean": [
+          0.14221,
+          0.17529,
+          0.2312,
+          0.32153,
+          0.44714,
+          0.57544,
+          0.64429,
+          0.67944
+        ],
+        "curve_std": [
+          0.01184,
+          0.01929,
+          0.01636,
+          0.05396,
+          0.07532,
+          0.06543,
+          0.0498,
+          0.04712
+        ]
+      },
+      "Gated DeltaNet (4x)": {
+        "params": 54784,
+        "all_mean": 0.87744140625,
+        "all_std": 0.072998046875,
+        "w1_mean": 0.827745646238327,
+        "w2_mean": 0.8707553446292877,
+        "w3p_mean": 0.906879186630249,
+        "per_seed_all": [
+          0.80444,
+          0.95044
+        ],
+        "eval_steps": [
+          40,
+          80,
+          120,
+          160,
+          200,
+          240,
+          280,
+          320
+        ],
+        "curve_mean": [
+          0.14075,
+          0.23169,
+          0.4281,
+          0.59277,
+          0.68909,
+          0.78589,
+          0.84485,
+          0.87744
+        ],
+        "curve_std": [
+          0.00134,
+          0.02295,
+          0.03577,
+          0.00562,
+          0.03259,
+          0.06836,
+          0.07727,
+          0.073
+        ]
+      },
+      "Hybrid 3:1 (3DN+1SM)": {
+        "params": 54520,
+        "all_mean": 0.99267578125,
+        "all_std": 0.002685546875,
+        "w1_mean": 0.9965317845344543,
+        "w2_mean": 0.9927234947681427,
+        "w3p_mean": 0.9907718300819397,
+        "per_seed_all": [
+          0.99536,
+          0.98999
+        ],
+        "eval_steps": [
+          40,
+          80,
+          120,
+          160,
+          200,
+          240,
+          280,
+          320
+        ],
+        "curve_mean": [
+          0.13257,
+          0.18884,
+          0.47986,
+          0.82971,
+          0.9635,
+          0.98401,
+          0.99109,
+          0.99268
+        ],
+        "curve_std": [
+          0.00195,
+          0.02112,
+          0.16321,
+          0.11145,
+          0.0177,
+          0.00476,
+          0.00208,
+          0.00269
+        ]
+      }
+    }
+  },
+  "scope_and_limitations": [
+    "All timings and memories are measured on CPU float32 (no CUDA GPU available in this environment).",
+    "CUDA FlashAttention (HBM-tiled SRAM softmax) and GPU Triton/FLA DeltaNet kernels will shift absolute crossover latency while preserving O(N^2) vs O(N) prefill and O(N) vs O(1) decode state scaling.",
+    "Exp 1 uses synthetic 8x8 visual brightness data and Exp 3 uses synthetic channel streams; real long-video and scientific detector benchmarks are the next step."
+  ]
+}
