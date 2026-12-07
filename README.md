@@ -22,7 +22,8 @@ Sebastian Raschka의 *Build a Large Language Model (From Scratch)* 2·3·5·7장
 
 ## 발표: 용어 정의와 방법 시각화
 
-[이미지·비디오 임베딩 10분 발표 · 본문 8장과 질문용 부록 8장](slides/image-video-embeddings.html)에서 로켓 사진의 패치와 TinyVLM의 첫 학습, 앵무새 영상의 프레임과 CLIP 문장 순위를 따라갑니다. 한국어 발표자 노트에 장별 시간과 대본이 있습니다.
+- **[연구 데이터를 Transformer에 맞게 임베딩하기 · 결과 중심 16장 HTML](slides/shaping-research-data-for-transformers.html)** — `notebooks/01–07` 실제 실행 그림·수치를 바탕으로 이미지·비디오에서 시계열(PatchTST)·수치(Periodic PLR)·입자 집합(ParT), FlashAttention·Linear Attention·Gated DeltaNet까지 발표장용 대형 폰트와 인터랙티브 데모·한국어 발표 대본(`N`)으로 정리한 통합 발표자료입니다.
+- [이미지·비디오 임베딩 10분 발표 · 본문 8장과 질문용 부록 8장](slides/image-video-embeddings.html)에서 로켓 사진의 패치와 TinyVLM의 첫 학습, 앵무새 영상의 프레임과 CLIP 문장 순위를 따라갑니다. 한국어 발표자 노트에 장별 시간과 대본이 있습니다.
 
 [실제 파일 처리 코드](advanced/real_media_embeddings.py) · [입력 데이터와 계산 결과](presentation/assets/media/README.md)
 
