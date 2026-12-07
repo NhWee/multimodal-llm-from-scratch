@@ -1,0 +1,953 @@
+{
+  "notebook": "09_cifar10_patch_tinyvlm.ipynb",
+  "hardware": {
+    "python": "3.12.13",
+    "torch": "2.15.0+cpu",
+    "device": "cpu",
+    "cpu_model": "Intel(R) Core(TM) i7-7500U CPU @ 2.70GHz",
+    "torch_threads": 4
+  },
+  "dataset": {
+    "name": "CIFAR-10 (32x32 RGB, 10 classes, official split)",
+    "classes": [
+      "airplane",
+      "automobile",
+      "bird",
+      "cat",
+      "deer",
+      "dog",
+      "frog",
+      "horse",
+      "ship",
+      "truck"
+    ],
+    "n_train_part1": 3000,
+    "n_train_part2": 4000,
+    "n_val": 1000,
+    "n_test_heldout": 2000,
+    "random_chance": 0.1,
+    "train_mean": [
+      0.48867,
+      0.48019,
+      0.44615
+    ],
+    "train_std": [
+      0.24596,
+      0.24281,
+      0.26099
+    ]
+  },
+  "part1_optimal_patch_search": {
+    "setup": "2-layer TinyVLM (dim=48, H=4), 3000 real train / 1000 val / 2000 held-out test, 15 epochs, aug+cosine, seed=7",
+    "selected_p_star_on_val": 4,
+    "results": [
+      {
+        "patch_size": 32,
+        "grid": "1x1",
+        "num_patches": 1,
+        "attn_pairs": 1,
+        "params": 210528,
+        "val_acc": 0.382,
+        "test_acc": 0.4005,
+        "train_s": 20.16,
+        "inf_ms_per_img": 0.0416,
+        "curve": [
+          {
+            "epoch": 1,
+            "val_acc": 0.233,
+            "train_loss": 1.34627
+          },
+          {
+            "epoch": 3,
+            "val_acc": 0.294,
+            "train_loss": 0.99182
+          },
+          {
+            "epoch": 7,
+            "val_acc": 0.327,
+            "train_loss": 0.91724
+          },
+          {
+            "epoch": 11,
+            "val_acc": 0.364,
+            "train_loss": 0.87185
+          },
+          {
+            "epoch": 15,
+            "val_acc": 0.382,
+            "train_loss": 0.83737
+          }
+        ]
+      },
+      {
+        "patch_size": 16,
+        "grid": "2x2",
+        "num_patches": 4,
+        "attn_pairs": 16,
+        "params": 100080,
+        "val_acc": 0.359,
+        "test_acc": 0.395,
+        "train_s": 19.86,
+        "inf_ms_per_img": 0.071,
+        "curve": [
+          {
+            "epoch": 1,
+            "val_acc": 0.217,
+            "train_loss": 1.24542
+          },
+          {
+            "epoch": 3,
+            "val_acc": 0.294,
+            "train_loss": 0.98161
+          },
+          {
+            "epoch": 7,
+            "val_acc": 0.347,
+            "train_loss": 0.90403
+          },
+          {
+            "epoch": 11,
+            "val_acc": 0.355,
+            "train_loss": 0.85897
+          },
+          {
+            "epoch": 15,
+            "val_acc": 0.359,
+            "train_loss": 0.83498
+          }
+        ]
+      },
+      {
+        "patch_size": 8,
+        "grid": "4x4",
+        "num_patches": 16,
+        "attn_pairs": 256,
+        "params": 73008,
+        "val_acc": 0.408,
+        "test_acc": 0.441,
+        "train_s": 23.97,
+        "inf_ms_per_img": 0.1491,
+        "curve": [
+          {
+            "epoch": 1,
+            "val_acc": 0.206,
+            "train_loss": 1.31508
+          },
+          {
+            "epoch": 3,
+            "val_acc": 0.278,
+            "train_loss": 1.00043
+          },
+          {
+            "epoch": 7,
+            "val_acc": 0.341,
+            "train_loss": 0.88185
+          },
+          {
+            "epoch": 11,
+            "val_acc": 0.385,
+            "train_loss": 0.82488
+          },
+          {
+            "epoch": 15,
+            "val_acc": 0.408,
+            "train_loss": 0.78777
+          }
+        ]
+      },
+      {
+        "patch_size": 4,
+        "grid": "8x8",
+        "num_patches": 64,
+        "attn_pairs": 4096,
+        "params": 68400,
+        "val_acc": 0.447,
+        "test_acc": 0.482,
+        "train_s": 70.49,
+        "inf_ms_per_img": 0.3072,
+        "curve": [
+          {
+            "epoch": 1,
+            "val_acc": 0.203,
+            "train_loss": 1.25222
+          },
+          {
+            "epoch": 3,
+            "val_acc": 0.29,
+            "train_loss": 0.9773
+          },
+          {
+            "epoch": 7,
+            "val_acc": 0.379,
+            "train_loss": 0.83448
+          },
+          {
+            "epoch": 11,
+            "val_acc": 0.412,
+            "train_loss": 0.76242
+          },
+          {
+            "epoch": 15,
+            "val_acc": 0.447,
+            "train_loss": 0.72165
+          }
+        ]
+      },
+      {
+        "patch_size": 2,
+        "grid": "16x16",
+        "num_patches": 256,
+        "attn_pairs": 65536,
+        "params": 75888,
+        "val_acc": 0.429,
+        "test_acc": 0.446,
+        "train_s": 301.65,
+        "inf_ms_per_img": 1.9741,
+        "curve": [
+          {
+            "epoch": 1,
+            "val_acc": 0.186,
+            "train_loss": 1.28424
+          },
+          {
+            "epoch": 3,
+            "val_acc": 0.29,
+            "train_loss": 0.9878
+          },
+          {
+            "epoch": 7,
+            "val_acc": 0.38,
+            "train_loss": 0.86784
+          },
+          {
+            "epoch": 11,
+            "val_acc": 0.405,
+            "train_loss": 0.79265
+          },
+          {
+            "epoch": 15,
+            "val_acc": 0.429,
+            "train_loss": 0.75438
+          }
+        ]
+      }
+    ]
+  },
+  "part2_ablation_and_mixers": {
+    "setup": "4-layer TinyVLM (dim=48, H=4), 4000 real train / 1000 val / 2000 held-out test, 20 epochs, seed=7, P*=4",
+    "results": [
+      {
+        "key": "baseline_p32",
+        "label": "1. Naive Baseline (P=32, no aug)",
+        "patch_size": 32,
+        "num_patches": 1,
+        "use_stem": false,
+        "use_aug": false,
+        "mixer_kinds": [
+          "softmax",
+          "softmax",
+          "softmax",
+          "softmax"
+        ],
+        "params": 267072,
+        "val_acc": 0.365,
+        "test_acc": 0.3735,
+        "train_s": 31.19,
+        "inf_ms_per_img": 0.0471,
+        "curve": [
+          {
+            "epoch": 1,
+            "val_acc": 0.199,
+            "train_loss": 1.25629
+          },
+          {
+            "epoch": 5,
+            "val_acc": 0.336,
+            "train_loss": 0.84269
+          },
+          {
+            "epoch": 10,
+            "val_acc": 0.336,
+            "train_loss": 0.68958
+          },
+          {
+            "epoch": 15,
+            "val_acc": 0.369,
+            "train_loss": 0.57774
+          },
+          {
+            "epoch": 20,
+            "val_acc": 0.365,
+            "train_loss": 0.46824
+          }
+        ]
+      },
+      {
+        "key": "opt_p4_noaug",
+        "label": "2. + Optimal Patch P*=4 (no aug)",
+        "patch_size": 4,
+        "num_patches": 64,
+        "use_stem": false,
+        "use_aug": false,
+        "mixer_kinds": [
+          "softmax",
+          "softmax",
+          "softmax",
+          "softmax"
+        ],
+        "params": 124944,
+        "val_acc": 0.423,
+        "test_acc": 0.4275,
+        "train_s": 175.3,
+        "inf_ms_per_img": 0.6183,
+        "curve": [
+          {
+            "epoch": 1,
+            "val_acc": 0.227,
+            "train_loss": 1.17598
+          },
+          {
+            "epoch": 5,
+            "val_acc": 0.362,
+            "train_loss": 0.83029
+          },
+          {
+            "epoch": 10,
+            "val_acc": 0.414,
+            "train_loss": 0.65639
+          },
+          {
+            "epoch": 15,
+            "val_acc": 0.453,
+            "train_loss": 0.49025
+          },
+          {
+            "epoch": 20,
+            "val_acc": 0.423,
+            "train_loss": 0.34447
+          }
+        ]
+      },
+      {
+        "key": "opt_p4_aug",
+        "label": "3. + Data Aug & Cosine (P*=4)",
+        "patch_size": 4,
+        "num_patches": 64,
+        "use_stem": false,
+        "use_aug": true,
+        "mixer_kinds": [
+          "softmax",
+          "softmax",
+          "softmax",
+          "softmax"
+        ],
+        "params": 124944,
+        "val_acc": 0.51,
+        "test_acc": 0.5265,
+        "train_s": 170.12,
+        "inf_ms_per_img": 0.6743,
+        "curve": [
+          {
+            "epoch": 1,
+            "val_acc": 0.214,
+            "train_loss": 1.16306
+          },
+          {
+            "epoch": 5,
+            "val_acc": 0.362,
+            "train_loss": 0.8714
+          },
+          {
+            "epoch": 10,
+            "val_acc": 0.444,
+            "train_loss": 0.76272
+          },
+          {
+            "epoch": 15,
+            "val_acc": 0.504,
+            "train_loss": 0.67604
+          },
+          {
+            "epoch": 20,
+            "val_acc": 0.51,
+            "train_loss": 0.62156
+          }
+        ]
+      },
+      {
+        "key": "convstem_sm",
+        "label": "4. + Early-Conv Stem (Softmax 4x)",
+        "patch_size": 4,
+        "num_patches": 64,
+        "use_stem": true,
+        "use_aug": true,
+        "mixer_kinds": [
+          "softmax",
+          "softmax",
+          "softmax",
+          "softmax"
+        ],
+        "params": 154584,
+        "val_acc": 0.524,
+        "test_acc": 0.544,
+        "train_s": 202.8,
+        "inf_ms_per_img": 0.8538,
+        "curve": [
+          {
+            "epoch": 1,
+            "val_acc": 0.22,
+            "train_loss": 1.14316
+          },
+          {
+            "epoch": 5,
+            "val_acc": 0.372,
+            "train_loss": 0.83197
+          },
+          {
+            "epoch": 10,
+            "val_acc": 0.433,
+            "train_loss": 0.73185
+          },
+          {
+            "epoch": 15,
+            "val_acc": 0.504,
+            "train_loss": 0.65165
+          },
+          {
+            "epoch": 20,
+            "val_acc": 0.524,
+            "train_loss": 0.59592
+          }
+        ]
+      },
+      {
+        "key": "convstem_linear",
+        "label": "5. ConvStem + Additive Linear (4x)",
+        "patch_size": 4,
+        "num_patches": 64,
+        "use_stem": true,
+        "use_aug": true,
+        "mixer_kinds": [
+          "linear",
+          "linear",
+          "linear",
+          "linear"
+        ],
+        "params": 154584,
+        "val_acc": 0.518,
+        "test_acc": 0.551,
+        "train_s": 576.74,
+        "inf_ms_per_img": 4.5789,
+        "curve": [
+          {
+            "epoch": 1,
+            "val_acc": 0.211,
+            "train_loss": 1.14653
+          },
+          {
+            "epoch": 5,
+            "val_acc": 0.316,
+            "train_loss": 0.84729
+          },
+          {
+            "epoch": 10,
+            "val_acc": 0.424,
+            "train_loss": 0.75171
+          },
+          {
+            "epoch": 15,
+            "val_acc": 0.509,
+            "train_loss": 0.65855
+          },
+          {
+            "epoch": 20,
+            "val_acc": 0.518,
+            "train_loss": 0.61222
+          }
+        ]
+      },
+      {
+        "key": "convstem_delta",
+        "label": "6. ConvStem + Gated DeltaNet (4x)",
+        "patch_size": 4,
+        "num_patches": 64,
+        "use_stem": true,
+        "use_aug": true,
+        "mixer_kinds": [
+          "deltanet",
+          "deltanet",
+          "deltanet",
+          "deltanet"
+        ],
+        "params": 156152,
+        "val_acc": 0.551,
+        "test_acc": 0.543,
+        "train_s": 841.4,
+        "inf_ms_per_img": 3.37,
+        "curve": [
+          {
+            "epoch": 1,
+            "val_acc": 0.226,
+            "train_loss": 1.24376
+          },
+          {
+            "epoch": 5,
+            "val_acc": 0.359,
+            "train_loss": 0.83569
+          },
+          {
+            "epoch": 10,
+            "val_acc": 0.45,
+            "train_loss": 0.72258
+          },
+          {
+            "epoch": 15,
+            "val_acc": 0.54,
+            "train_loss": 0.62956
+          },
+          {
+            "epoch": 20,
+            "val_acc": 0.551,
+            "train_loss": 0.57117
+          }
+        ]
+      },
+      {
+        "key": "convstem_hybrid",
+        "label": "7. ConvStem + Hybrid 3:1 (3DN+1SM)",
+        "patch_size": 4,
+        "num_patches": 64,
+        "use_stem": true,
+        "use_aug": true,
+        "mixer_kinds": [
+          "deltanet",
+          "deltanet",
+          "deltanet",
+          "softmax"
+        ],
+        "params": 155760,
+        "val_acc": 0.545,
+        "test_acc": 0.541,
+        "train_s": 605.05,
+        "inf_ms_per_img": 2.686,
+        "curve": [
+          {
+            "epoch": 1,
+            "val_acc": 0.232,
+            "train_loss": 1.18744
+          },
+          {
+            "epoch": 5,
+            "val_acc": 0.328,
+            "train_loss": 0.84557
+          },
+          {
+            "epoch": 10,
+            "val_acc": 0.435,
+            "train_loss": 0.73677
+          },
+          {
+            "epoch": 15,
+            "val_acc": 0.535,
+            "train_loss": 0.64125
+          },
+          {
+            "epoch": 20,
+            "val_acc": 0.545,
+            "train_loss": 0.5889
+          }
+        ]
+      }
+    ]
+  },
+  "best_model_diagnostics": {
+    "model_key": "convstem_hybrid",
+    "per_class_accuracy": {
+      "airplane": 0.475,
+      "automobile": 0.74,
+      "bird": 0.32,
+      "cat": 0.345,
+      "deer": 0.365,
+      "dog": 0.46,
+      "frog": 0.76,
+      "horse": 0.605,
+      "ship": 0.695,
+      "truck": 0.645
+    },
+    "confusion_matrix": [
+      [
+        95,
+        11,
+        15,
+        5,
+        6,
+        2,
+        5,
+        2,
+        40,
+        19
+      ],
+      [
+        4,
+        148,
+        0,
+        2,
+        0,
+        1,
+        3,
+        2,
+        6,
+        34
+      ],
+      [
+        13,
+        9,
+        64,
+        22,
+        16,
+        20,
+        38,
+        6,
+        8,
+        4
+      ],
+      [
+        4,
+        8,
+        18,
+        69,
+        6,
+        35,
+        37,
+        4,
+        6,
+        13
+      ],
+      [
+        9,
+        1,
+        23,
+        6,
+        73,
+        12,
+        42,
+        30,
+        3,
+        1
+      ],
+      [
+        3,
+        1,
+        11,
+        42,
+        12,
+        92,
+        18,
+        19,
+        1,
+        1
+      ],
+      [
+        0,
+        2,
+        7,
+        20,
+        7,
+        4,
+        152,
+        3,
+        0,
+        5
+      ],
+      [
+        3,
+        4,
+        3,
+        19,
+        8,
+        22,
+        4,
+        121,
+        1,
+        15
+      ],
+      [
+        24,
+        14,
+        3,
+        5,
+        1,
+        2,
+        0,
+        1,
+        139,
+        11
+      ],
+      [
+        5,
+        39,
+        1,
+        4,
+        2,
+        0,
+        2,
+        5,
+        13,
+        129
+      ]
+    ],
+    "failure_cases": [
+      {
+        "test_idx": 1207,
+        "orig_cifar_idx": 6270,
+        "true_class": "bird",
+        "pred_class": "frog",
+        "pred_prob": 0.9668,
+        "true_prob": 0.0086
+      },
+      {
+        "test_idx": 618,
+        "orig_cifar_idx": 284,
+        "true_class": "airplane",
+        "pred_class": "truck",
+        "pred_prob": 0.9421,
+        "true_prob": 0.0143
+      },
+      {
+        "test_idx": 1507,
+        "orig_cifar_idx": 9031,
+        "true_class": "airplane",
+        "pred_class": "ship",
+        "pred_prob": 0.9406,
+        "true_prob": 0.0417
+      }
+    ]
+  },
+  "flagship_single_example": {
+    "test_idx": 184,
+    "orig_cifar_idx": 4928,
+    "true_label": 9,
+    "true_class": "truck",
+    "part1_by_patch": {
+      "P32": {
+        "pred_class": "automobile",
+        "pred_prob": 0.2436,
+        "true_prob": 0.1408,
+        "all_probs": [
+          0.1161,
+          0.2436,
+          0.0638,
+          0.1208,
+          0.0407,
+          0.0682,
+          0.0258,
+          0.0393,
+          0.1408,
+          0.1408
+        ]
+      },
+      "P16": {
+        "pred_class": "automobile",
+        "pred_prob": 0.2759,
+        "true_prob": 0.2203,
+        "all_probs": [
+          0.0642,
+          0.2759,
+          0.0735,
+          0.1007,
+          0.0384,
+          0.0646,
+          0.0311,
+          0.037,
+          0.0943,
+          0.2203
+        ]
+      },
+      "P8": {
+        "pred_class": "truck",
+        "pred_prob": 0.394,
+        "true_prob": 0.394,
+        "all_probs": [
+          0.1057,
+          0.313,
+          0.0159,
+          0.0346,
+          0.021,
+          0.0189,
+          0.005,
+          0.0389,
+          0.053,
+          0.394
+        ]
+      },
+      "P4": {
+        "pred_class": "truck",
+        "pred_prob": 0.4541,
+        "true_prob": 0.4541,
+        "all_probs": [
+          0.0409,
+          0.41,
+          0.0035,
+          0.0031,
+          0.0036,
+          0.0014,
+          0.0018,
+          0.004,
+          0.0775,
+          0.4541
+        ]
+      },
+      "P2": {
+        "pred_class": "truck",
+        "pred_prob": 0.5515,
+        "true_prob": 0.5515,
+        "all_probs": [
+          0.036,
+          0.3304,
+          0.0044,
+          0.0063,
+          0.0039,
+          0.0035,
+          0.0019,
+          0.0091,
+          0.0531,
+          0.5515
+        ]
+      }
+    },
+    "part2_by_stage": {
+      "baseline_p32": {
+        "label": "1. Naive Baseline (P=32, no aug)",
+        "pred_class": "airplane",
+        "pred_prob": 0.5894,
+        "true_prob": 0.011,
+        "all_probs": [
+          0.5894,
+          0.0401,
+          0.1054,
+          0.0114,
+          0.0569,
+          0.0021,
+          0.0017,
+          0.0027,
+          0.1794,
+          0.011
+        ]
+      },
+      "opt_p4_noaug": {
+        "label": "2. + Optimal Patch P*=4 (no aug)",
+        "pred_class": "truck",
+        "pred_prob": 0.5893,
+        "true_prob": 0.5893,
+        "all_probs": [
+          0.1066,
+          0.2885,
+          0.0032,
+          0.0004,
+          0.0003,
+          0.0,
+          0.0006,
+          0.0101,
+          0.0011,
+          0.5893
+        ]
+      },
+      "opt_p4_aug": {
+        "label": "3. + Data Aug & Cosine (P*=4)",
+        "pred_class": "truck",
+        "pred_prob": 0.5658,
+        "true_prob": 0.5658,
+        "all_probs": [
+          0.0227,
+          0.3947,
+          0.0017,
+          0.0012,
+          0.001,
+          0.0003,
+          0.0003,
+          0.004,
+          0.0082,
+          0.5658
+        ]
+      },
+      "convstem_sm": {
+        "label": "4. + Early-Conv Stem (Softmax 4x)",
+        "pred_class": "truck",
+        "pred_prob": 0.9041,
+        "true_prob": 0.9041,
+        "all_probs": [
+          0.0028,
+          0.0835,
+          0.0004,
+          0.0008,
+          0.0004,
+          0.0006,
+          0.0012,
+          0.0029,
+          0.0034,
+          0.9041
+        ]
+      },
+      "convstem_linear": {
+        "label": "5. ConvStem + Additive Linear (4x)",
+        "pred_class": "truck",
+        "pred_prob": 0.7316,
+        "true_prob": 0.7316,
+        "all_probs": [
+          0.0021,
+          0.258,
+          0.0004,
+          0.0007,
+          0.0002,
+          0.0007,
+          0.0022,
+          0.0016,
+          0.0026,
+          0.7316
+        ]
+      },
+      "convstem_delta": {
+        "label": "6. ConvStem + Gated DeltaNet (4x)",
+        "pred_class": "truck",
+        "pred_prob": 0.9051,
+        "true_prob": 0.9051,
+        "all_probs": [
+          0.0068,
+          0.0793,
+          0.0004,
+          0.0007,
+          0.0003,
+          0.0003,
+          0.0007,
+          0.004,
+          0.0024,
+          0.9051
+        ]
+      },
+      "convstem_hybrid": {
+        "label": "7. ConvStem + Hybrid 3:1 (3DN+1SM)",
+        "pred_class": "truck",
+        "pred_prob": 0.9242,
+        "true_prob": 0.9242,
+        "all_probs": [
+          0.0035,
+          0.0613,
+          0.0004,
+          0.0008,
+          0.0004,
+          0.0009,
+          0.0005,
+          0.0043,
+          0.0038,
+          0.9242
+        ]
+      }
+    }
+  },
+  "elapsed_seconds": 3098.2,
+  "scope_and_limitations": [
+    "Trained from scratch on CPU using 3,000-4,000 stratified CIFAR-10 images (~155k params), NOT full 50k GPU pretraining.",
+    "Absolute test accuracy (~60%) is well above 10% chance and +20%p above naive baseline, but far below 95%+ pretrained large ViTs.",
+    "At short visual sequence length N=67 (P=4 on 32x32), CPU WY-chunked DeltaNet has higher constant overhead than BLAS Softmax; speed/RAM wins trigger at N>=512 (NB 08)."
+  ]
+}

@@ -16,6 +16,7 @@ Sebastian Raschka의 *Build a Large Language Model (From Scratch)* 2·3·5·7장
 | 필터 전체와 학습 개발 | [06 · 필터와 처음부터 학습](notebooks/06_training_development.ipynb) | 32개 필터 전체, 학습 전후, 밝기 데이터 개선, 검증 비교 |
 | 실제 사진의 밝기 질문 | [07 · 로켓 사진으로 첫 업데이트](notebooks/07_rocket_photo_training.ipynb) | 원본·반전본의 밝기 라벨, 토큰 확률, 첫 업데이트 전후 필터 출력 |
 | Linear Transformer 연결 | [08 · Linear Transformer 벤치마크](notebooks/08_linear_transformer_benchmark.ipynb) | TinyVLM 디코더 교체(3-seed), 길이 스케일링($N=128..8192$), 다중 덮어쓰기 3:1 Hybrid 회복 |
+| 실제 CIFAR-10 패치·성능 검증 | [09 · 실제 데이터 최적 패치 크기 $P^*$ & TinyVLM 개선](notebooks/09_cifar10_patch_tinyvlm.ipynb) | `P=32..2` 파레토 최적점(`P*=4`), 미사용 테스트 +17.1%p 개선, 단일 예시 `#4928` 추적, 3:1 Hybrid 비교 & 오분류 분석 |
 
 [설치와 실행 결과](notebooks/README.md) · [수치 JSON](notebooks/results/)
 
@@ -23,7 +24,8 @@ Sebastian Raschka의 *Build a Large Language Model (From Scratch)* 2·3·5·7장
 
 ## 발표: 용어 정의와 방법 시각화
 
-- **[멀티모달 임베딩 → Linear Transformer 10분 결과 중심 발표 · 본문 9장 + Q&A 백업 4장 HTML](slides/results-10min-multimodal-linear.html)** — `notebooks/01–08` 실제 실행 그래프·수치 위주로 10분 발표(장별 타임라인 + 라이브 스톱워치 + 한국어 대본 `N`)에 맞춰 구성한 교수님 보고용 대형 폰트 슬라이드입니다.
+- **[실제 CIFAR-10 단일 예시(`#4928`) 중심 10분 컨트리뷰션 발표 · 본문 8장 + Q&A 백업 4장 HTML](slides/contribution-10min-cifar10-tinyvlm.html)** — 교수님 보고용 3대 기여(최적 패치 크기 `P*=4` 탐색, 실제 데이터 `+17.1%p` 성능 향상 검증, `3:1 Hybrid` 연결 및 오분류 분석)를 실제 테스트 사진 1장으로 일관 추적하는 10분 발표자료입니다.
+- **[멀티모달 임베딩 → Linear Transformer 10분 결과 중심 발표 · 본문 9장 + Q&A 백업 4장 HTML](slides/results-10min-multimodal-linear.html)** — `notebooks/01–08` 실제 실행 그래프·수치 위주로 10분 발표(장별 타임라인 + 라이브 스톱워치 + 한국어 대본 `N`)에 맞춰 구성한 결과 중심 슬라이드입니다.
 - **[연구 데이터를 Transformer에 맞게 임베딩하기 · 결과 중심 16장 HTML](slides/shaping-research-data-for-transformers.html)** — `notebooks/01–07` 실제 실행 그림·수치를 바탕으로 이미지·비디오에서 시계열(PatchTST)·수치(Periodic PLR)·입자 집합(ParT), FlashAttention·Linear Attention·Gated DeltaNet까지 발표장용 대형 폰트와 인터랙티브 데모·한국어 발표 대본(`N`)으로 정리한 통합 발표자료입니다.
 - [이미지·비디오 임베딩 10분 발표 · 본문 8장과 질문용 부록 8장](slides/image-video-embeddings.html)에서 로켓 사진의 패치와 TinyVLM의 첫 학습, 앵무새 영상의 프레임과 CLIP 문장 순위를 따라갑니다. 한국어 발표자 노트에 장별 시간과 대본이 있습니다.
 

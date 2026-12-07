@@ -12,6 +12,7 @@
 | 6 | [필터 전체와 처음부터 학습](06_training_development.ipynb) | 전체 32개 필터·출력 맵, 난수 초기화부터 학습, 밝기 개선 실험 |
 | 7 | [로켓 사진으로 첫 업데이트](07_rocket_photo_training.ipynb) | 앞 실습의 576×32 RGB 패치 임베딩으로 예측하고, 원본·반전본의 정답으로 같은 필터를 업데이트한 결과 |
 | 8 | [Linear Transformer 연결 벤치마크](08_linear_transformer_benchmark.ipynb) | TinyVLM 디코더 교체(Softmax·Linear·Gated DeltaNet·Hybrid), 길이 스케일링($O(N^2)$ vs $O(N)$/$O(1)$), 다중 덮어쓰기 3:1 Hybrid 회복 |
+| 9 | [실제 CIFAR-10 최적 패치 크기 $P^*$ & TinyVLM 개선](09_cifar10_patch_tinyvlm.ipynb) | `P=32,16,8,4,2` 학습 스윕(`P*=4`), 단계별 +17.1%p 개선 검증, 단일 예시 `#4928` 추적, 3:1 Hybrid 비교 및 혼동 행렬 오차 분석 |
 
 ## 실습 내용
 
