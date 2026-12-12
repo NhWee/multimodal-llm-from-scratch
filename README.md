@@ -17,6 +17,7 @@ Sebastian Raschka의 *Build a Large Language Model (From Scratch)* 2·3·5·7장
 | 실제 사진의 밝기 질문 | [07 · 로켓 사진으로 첫 업데이트](notebooks/07_rocket_photo_training.ipynb) | 원본·반전본의 밝기 라벨, 토큰 확률, 첫 업데이트 전후 필터 출력 |
 | Linear Transformer 연결 | [08 · Linear Transformer 벤치마크](notebooks/08_linear_transformer_benchmark.ipynb) | TinyVLM 디코더 교체(3-seed), 길이 스케일링($N=128..8192$), 다중 덮어쓰기 3:1 Hybrid 회복 |
 | 실제 CIFAR-10 패치·성능 검증 | [09 · 실제 데이터 최적 패치 크기 $P^*$ & TinyVLM 개선](notebooks/09_cifar10_patch_tinyvlm.ipynb) | `P=32..2` 파레토 최적점(`P*=4`), 미사용 테스트 +17.1%p 개선, 단일 예시 `#4928` 추적, 3:1 Hybrid 비교 & 오분류 분석 |
+| 실제 미디어 E2E 결합 검증 | [10 · 멀티모달 + Linear Attention 실제 미디어 4-레이어 실측](notebooks/10_multimodal_linear_bridge.ipynb) | 저장된 CIFAR·로켓·비디오 텐서(`N=66..9,218`) 4-레이어 지연·메모리·KV-Cache 실측(1장 사진에서 역전) |
 
 [설치와 실행 결과](notebooks/README.md) · [수치 JSON](notebooks/results/)
 
@@ -24,6 +25,7 @@ Sebastian Raschka의 *Build a Large Language Model (From Scratch)* 2·3·5·7장
 
 ## 발표: 용어 정의와 방법 시각화
 
+- **[최종 통합 10분 발표: 멀티모달 + Linear Attention 결합 정당성 · 실측 결과 · 3단계 Future Plan · 본문 9장 + Q&A 백업 4장 HTML](slides/talk-10min-multimodal-linear-plan.html)** — `NB 01–10` 전체 실측 근거로 ① 왜 합쳐야 하는가(정당성 + `NB 10` 실제 미디어 E2E 역전) → ② 최적 패치 `P*=4`·실제 CIFAR-10 `+17.1%p`·`3:1 Hybrid`·오차 분석 → ③ GPU·비디오·물리 데이터 3단계 Future Plan까지 완결 정리한 마스터 슬라이드입니다.
 - **[실제 CIFAR-10 단일 예시(`#4928`) 중심 10분 컨트리뷰션 발표 · 본문 8장 + Q&A 백업 4장 HTML](slides/contribution-10min-cifar10-tinyvlm.html)** — 교수님 보고용 3대 기여(최적 패치 크기 `P*=4` 탐색, 실제 데이터 `+17.1%p` 성능 향상 검증, `3:1 Hybrid` 연결 및 오분류 분석)를 실제 테스트 사진 1장으로 일관 추적하는 10분 발표자료입니다.
 - **[멀티모달 임베딩 → Linear Transformer 10분 결과 중심 발표 · 본문 9장 + Q&A 백업 4장 HTML](slides/results-10min-multimodal-linear.html)** — `notebooks/01–08` 실제 실행 그래프·수치 위주로 10분 발표(장별 타임라인 + 라이브 스톱워치 + 한국어 대본 `N`)에 맞춰 구성한 결과 중심 슬라이드입니다.
 - **[연구 데이터를 Transformer에 맞게 임베딩하기 · 결과 중심 16장 HTML](slides/shaping-research-data-for-transformers.html)** — `notebooks/01–07` 실제 실행 그림·수치를 바탕으로 이미지·비디오에서 시계열(PatchTST)·수치(Periodic PLR)·입자 집합(ParT), FlashAttention·Linear Attention·Gated DeltaNet까지 발표장용 대형 폰트와 인터랙티브 데모·한국어 발표 대본(`N`)으로 정리한 통합 발표자료입니다.

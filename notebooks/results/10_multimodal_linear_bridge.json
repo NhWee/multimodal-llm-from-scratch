@@ -1,0 +1,169 @@
+{
+  "notebook": "10_multimodal_linear_bridge.ipynb",
+  "hardware": {
+    "python": "3.12.13",
+    "torch": "2.15.0+cpu",
+    "device": "cpu",
+    "torch_threads": 2
+  },
+  "model": "4-layer E2EMultimodalDecoder (in_dim=32 -> dim=48, H=4, d_head=12, chunk_size=64)",
+  "workloads": [
+    {
+      "workload": "cifar10_4928",
+      "label": "CIFAR-10 #4928 (32px, P*=4)",
+      "N": 66,
+      "results": {
+        "Softmax (4x)": {
+          "measured": true,
+          "latency_ms": 1.58,
+          "alloc_mb": 0.98,
+          "decode_state_mb": 0.0967
+        },
+        "Hybrid 3:1 (3DN+1SM)": {
+          "measured": true,
+          "latency_ms": 5.61,
+          "alloc_mb": 1.7,
+          "decode_state_mb": 0.0308
+        },
+        "Gated DeltaNet (4x)": {
+          "measured": true,
+          "latency_ms": 6.97,
+          "alloc_mb": 1.85,
+          "decode_state_mb": 0.0088
+        },
+        "Additive Linear (4x)": {
+          "measured": true,
+          "latency_ms": 4.27,
+          "alloc_mb": 0.94,
+          "decode_state_mb": 0.0088
+        }
+      }
+    },
+    {
+      "workload": "rocket_336",
+      "label": "Rocket JPG (336px, P=14)",
+      "N": 578,
+      "results": {
+        "Softmax (4x)": {
+          "measured": true,
+          "latency_ms": 39.37,
+          "alloc_mb": 42.08,
+          "decode_state_mb": 0.8467
+        },
+        "Hybrid 3:1 (3DN+1SM)": {
+          "measured": true,
+          "latency_ms": 30.4,
+          "alloc_mb": 21.67,
+          "decode_state_mb": 0.2183
+        },
+        "Gated DeltaNet (4x)": {
+          "measured": true,
+          "latency_ms": 24.65,
+          "alloc_mb": 16.07,
+          "decode_state_mb": 0.0088
+        },
+        "Additive Linear (4x)": {
+          "measured": true,
+          "latency_ms": 13.73,
+          "alloc_mb": 6.26,
+          "decode_state_mb": 0.0088
+        }
+      }
+    },
+    {
+      "workload": "video_1fps",
+      "label": "Cockatoo 1fps (4 frames)",
+      "N": 2306,
+      "results": {
+        "Softmax (4x)": {
+          "measured": true,
+          "latency_ms": 638.13,
+          "alloc_mb": 287.94,
+          "decode_state_mb": 3.3779
+        },
+        "Hybrid 3:1 (3DN+1SM)": {
+          "measured": true,
+          "latency_ms": 226.56,
+          "alloc_mb": 278.61,
+          "decode_state_mb": 0.8511
+        },
+        "Gated DeltaNet (4x)": {
+          "measured": true,
+          "latency_ms": 96.77,
+          "alloc_mb": 36.23,
+          "decode_state_mb": 0.0088
+        },
+        "Additive Linear (4x)": {
+          "measured": true,
+          "latency_ms": 46.59,
+          "alloc_mb": 30.34,
+          "decode_state_mb": 0.0088
+        }
+      }
+    },
+    {
+      "workload": "video_2fps",
+      "label": "Cockatoo 2fps (8 frames)",
+      "N": 4610,
+      "results": {
+        "Softmax (4x)": {
+          "measured": true,
+          "latency_ms": 3034.44,
+          "alloc_mb": 1105.73,
+          "decode_state_mb": 6.7529
+        },
+        "Hybrid 3:1 (3DN+1SM)": {
+          "measured": true,
+          "latency_ms": 919.19,
+          "alloc_mb": 1060.79,
+          "decode_state_mb": 1.6948
+        },
+        "Gated DeltaNet (4x)": {
+          "measured": true,
+          "latency_ms": 143.53,
+          "alloc_mb": 66.53,
+          "decode_state_mb": 0.0088
+        },
+        "Additive Linear (4x)": {
+          "measured": true,
+          "latency_ms": 84.45,
+          "alloc_mb": 58.86,
+          "decode_state_mb": 0.0088
+        }
+      }
+    },
+    {
+      "workload": "video_4fps",
+      "label": "Cockatoo 4fps (16 frames)",
+      "N": 9218,
+      "results": {
+        "Softmax (4x)": {
+          "measured": false,
+          "latency_ms": null,
+          "alloc_mb": null,
+          "single_score_matrix_mb": 1296.6,
+          "decode_state_mb": 13.5029
+        },
+        "Hybrid 3:1 (3DN+1SM)": {
+          "measured": false,
+          "latency_ms": null,
+          "alloc_mb": null,
+          "single_score_matrix_mb": 1296.6,
+          "decode_state_mb": 3.3823
+        },
+        "Gated DeltaNet (4x)": {
+          "measured": true,
+          "latency_ms": 348.27,
+          "alloc_mb": 125.96,
+          "decode_state_mb": 0.0088
+        },
+        "Additive Linear (4x)": {
+          "measured": true,
+          "latency_ms": 161.92,
+          "alloc_mb": 112.73,
+          "decode_state_mb": 0.0088
+        }
+      }
+    }
+  ]
+}

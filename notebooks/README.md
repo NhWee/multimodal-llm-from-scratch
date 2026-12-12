@@ -13,6 +13,7 @@
 | 7 | [로켓 사진으로 첫 업데이트](07_rocket_photo_training.ipynb) | 앞 실습의 576×32 RGB 패치 임베딩으로 예측하고, 원본·반전본의 정답으로 같은 필터를 업데이트한 결과 |
 | 8 | [Linear Transformer 연결 벤치마크](08_linear_transformer_benchmark.ipynb) | TinyVLM 디코더 교체(Softmax·Linear·Gated DeltaNet·Hybrid), 길이 스케일링($O(N^2)$ vs $O(N)$/$O(1)$), 다중 덮어쓰기 3:1 Hybrid 회복 |
 | 9 | [실제 CIFAR-10 최적 패치 크기 $P^*$ & TinyVLM 개선](09_cifar10_patch_tinyvlm.ipynb) | `P=32,16,8,4,2` 학습 스윕(`P*=4`), 단계별 +17.1%p 개선 검증, 단일 예시 `#4928` 추적, 3:1 Hybrid 비교 및 혼동 행렬 오차 분석 |
+| 10 | [실제 미디어 4-레이어 E2E 결합 정당성 실측](10_multimodal_linear_bridge.ipynb) | 실제 저장된 CIFAR·로켓·비디오 1/2/4fps(`N=66..9,218`) 4-레이어 지연시간·메모리·KV-Cache 비교 |
 
 ## 실습 내용
 
