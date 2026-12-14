@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Multimodal + Linear Attention: Justification, Results &amp; Future Plan (10-Min Talk)</title>
+<title>Multimodal + Linear Attention: Justification, Results &amp; Summary (10-Min Talk)</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=JetBrains+Mono:wght@500;600;700&family=Noto+Sans+KR:wght@400;500;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,600;0,8..60,700;1,8..60,400&display=swap" rel="stylesheet" />
@@ -456,7 +456,7 @@
       ========================================================== -->
       <section class="slide cover-slide active" data-id="01" data-sec="Main" data-pace="0:30"
         data-title="Title: Why Multimodal Transformers Need Linear Attention"
-        data-notes="<strong>[0:00 – 0:30 · 표지]</strong><br/>교수님, 오늘은 <strong>멀티모달 임베딩과 Linear Attention을 왜 합쳐야 하는지</strong>(정당성), <strong>실제 데이터로 무엇을 검증했는지</strong>(결과), 그리고 <strong>앞으로 무엇을 할지</strong>(Future Plan) 3단계로 9분 30초 안에 보고드리겠습니다. 개념·수식·배경 설명은 백업 B1–B8에 모두 분리해 두었으니 질의응답 시 바로 띄워드리겠습니다.">
+        data-notes="<strong>[0:00 – 0:30 · 표지]</strong><br/>교수님, 오늘은 <strong>멀티모달 임베딩과 Linear Attention을 왜 합쳐야 하는지</strong>(정당성), <strong>실제 데이터로 무엇을 검증했는지</strong>(결과), 그리고 <strong>전체 핵심 요약과 다음 단계</strong>(Summary)까지 9분 30초 안에 보고드리겠습니다. 개념·수식·배경 설명은 백업 B1–B8에 모두 분리해 두었으니 질의응답 시 바로 띄워드리겠습니다.">
         <div class="cover-eyebrow">10-Minute Research Report · NB 01 – NB 10</div>
         <h1 class="cover-title">Why Multimodal Transformers Need Linear Attention</h1>
         <p class="cover-thesis">Accurate vision &amp; video inputs <strong>inevitably create long sequences</strong> — our controlled PyTorch benchmarks prove <strong>Optimal Patching + 3:1 Gated DeltaNet Hybrid</strong> solves both accuracy and scaling.</p>
@@ -476,8 +476,8 @@
           <div class="cf-arr">→</div>
           <div class="cf-box b3">
             <div class="cf-num">Part 3 · 1:30</div>
-            <div class="cf-head">Future Plan</div>
-            <div class="cf-sub"><strong>GPU Fusion</strong> → <strong>9k Video VLM</strong> → <strong>Physics Streams</strong>.</div>
+            <div class="cf-head">Summary</div>
+            <div class="cf-sub">Key takeaways, honest scope, &amp; <strong>GPU / Video / Physics</strong> next step.</div>
           </div>
         </div>
 
@@ -491,10 +491,10 @@
            S02: TALK FLOW MAP (NO S-PREFIXES!)
       ========================================================== -->
       <section class="slide" data-id="02" data-sec="Main" data-pace="0:30"
-        data-title="Talk Flow: Motivation → Controlled Results → Future Plan"
-        data-notes="<strong>[0:30 – 1:00 · 발표 진행 순서]</strong><br/>발표는 세 단계로 진행됩니다.<br/>• <strong>1부(2:15)</strong>: 왜 멀티모달과 Linear Attention을 합쳐야 하는가 — 실제 사진·비디오의 토큰 폭증과 4-레이어 역전을 확인합니다.<br/>• <strong>2부(4:45)</strong>: 실제 CIFAR-10 데이터와 단일 사진 예시 #4928 한 장으로 최적 패치 P*=4, 단계별 +17.1%p 향상, 3:1 Hybrid 우위, 정직한 오차 분석을 보고합니다.<br/>• <strong>3부(1:30)</strong>: GPU 융합 → 장기 비디오 → 물리 스트림 3단계 Future Plan으로 마무리합니다.">
-        <div class="slide-top">  <div class="story-rail"><span class="rail-step">1 · Why Combine</span><span class="rail-arrow">→</span><span class="rail-step">2 · Real Results</span><span class="rail-arrow">→</span><span class="rail-step">3 · Future Plan</span></div>  <div class="slide-meta"><span class="pace-pill">0:30</span><span>02 / 09</span></div></div>
-        <h2 class="slide-title">Talk Flow: Three Clear Steps From <span class="accent">Motivation</span> to <span class="accent-indigo">Future Plan</span></h2>
+        data-title="Talk Flow: Motivation → Controlled Results → Summary"
+        data-notes="<strong>[0:30 – 1:00 · 발표 진행 순서]</strong><br/>발표는 세 단계로 진행됩니다.<br/>• <strong>1부(2:15)</strong>: 왜 멀티모달과 Linear Attention을 합쳐야 하는가 — 실제 사진·비디오의 토큰 폭증과 4-레이어 역전을 확인합니다.<br/>• <strong>2부(4:45)</strong>: 실제 CIFAR-10 데이터와 단일 사진 예시 #4928 한 장으로 최적 패치 P*=4, 단계별 +17.1%p 향상, 3:1 Hybrid 우위, 정직한 오차 분석을 보고합니다.<br/>• <strong>3부(1:30)</strong>: 전체 핵심 숫자와 한계·다음 단계를 한눈에 Summary로 정리하고 질의응답으로 넘어가겠습니다.">
+        <div class="slide-top">  <div class="story-rail"><span class="rail-step">1 · Why Combine</span><span class="rail-arrow">→</span><span class="rail-step">2 · Real Results</span><span class="rail-arrow">→</span><span class="rail-step">3 · Summary</span></div>  <div class="slide-meta"><span class="pace-pill">0:30</span><span>02 / 09</span></div></div>
+        <h2 class="slide-title">Talk Flow: Three Clear Steps From <span class="accent">Motivation</span> to <span class="accent-indigo">Summary</span></h2>
 
         <div class="slide-body col">
           <div class="map-grid">
@@ -530,15 +530,15 @@
 
             <div class="map-card m3">
               <div>
-                <div class="map-step">Part 3 · Roadmap</div>
-                <div class="map-title">Where Do We Go Next?</div>
+                <div class="map-step">Part 3 · Summary</div>
+                <div class="map-title">Takeaways &amp; Next Step</div>
                 <ul class="map-list">
-                  <li><strong>Phase 1</strong>: GPU Triton + FlashAttn&#8209;2 (50k / 224px)</li>
-                  <li><strong>Phase 2</strong>: 9k-tok long-video VLM</li>
-                  <li><strong>Phase 3</strong>: Physics / detector streams</li>
+                  <li>One-page recap of <strong>justification + 3 proven gains</strong></li>
+                  <li>Honest CPU/32px scope &amp; <strong>GPU fusion</strong> next step</li>
+                  <li>Full reproducible repo (<strong>NB 01–10</strong>) &amp; Q&amp;A backups</li>
                 </ul>
               </div>
-              <div class="map-time"><span>NB 11 → NB 13</span><span>1:30</span></div>
+              <div class="map-time"><span>Summary · Q&amp;A</span><span>1:30</span></div>
             </div>
           </div>
 
@@ -556,7 +556,7 @@
       <section class="slide" data-id="03" data-sec="Main" data-pace="1:00"
         data-title="Part 1 · Justification: Good Multimodal Input Forces Long N"
         data-notes="<strong>[1:00 – 2:00 · Part 1 정당성: 왜 대충 압축할 수 없는가]</strong><br/>핵심은 하나입니다: <strong>멀티모달 정확도를 지키려면 토큰 수 N이 커질 수밖에 없다</strong>는 점입니다.<br/>• 왼쪽(공간, NB 09 4-레이어 체크포인트 실측): 같은 테스트 사진을 32×32(1토큰)로 압축하면 <strong>#4928(truck→airplane 1.1%), #4544(horse→bird 1.4%), #2138(frog→deer 0.8%)</strong>처럼 오분류하지만, 4×4(64토큰)로 나누면 모두 <strong>92.4–95.1%</strong>로 맞힙니다. 실제로 2,000장 중 <strong>542장</strong>이 이렇게 뒤집힙니다.<br/>• 오른쪽(시간, NB 01): CLIP은 확률이 아닌 <strong>코사인 유사도</strong>로 최고 후보를 고릅니다. 4초 비디오 평균 풀링은 역순 차이가 1.49×10⁻⁸로 시간 순서를 잃어, 순서를 살리려면 4초만으로 2,304→9,216토큰이 됩니다.<div class='qa-box'><strong>[예상 질문 &amp; 1줄 방어]</strong><br/>• Q: 패치 분할이나 비디오 Tubelet은 정확히 어떻게 동작하나요? → 하단 <strong>BG B1 / B2</strong> 버튼으로 바로 보여드립니다.</div>">
-        <div class="slide-top">  <div class="story-rail"><span class="rail-step active">1 · Why Combine</span><span class="rail-arrow">→</span><span class="rail-step">2 · Real Results</span><span class="rail-arrow">→</span><span class="rail-step">3 · Future Plan</span></div>  <div class="slide-meta"><span class="pace-pill">1:00</span><span>03 / 09</span></div></div>
+        <div class="slide-top">  <div class="story-rail"><span class="rail-step active">1 · Why Combine</span><span class="rail-arrow">→</span><span class="rail-step">2 · Real Results</span><span class="rail-arrow">→</span><span class="rail-step">3 · Summary</span></div>  <div class="slide-meta"><span class="pace-pill">1:00</span><span>03 / 09</span></div></div>
         <h2 class="slide-title">Accurate Vision &amp; Video <span class="accent-coral">Cannot</span> Stay Short — <em>N</em> Must Grow</h2>
 
         <div class="slide-body col">
@@ -616,7 +616,7 @@
       <section class="slide" data-id="04" data-sec="Main" data-pace="1:15"
         data-title="Part 1 · Proof: 1 High-Res Photo Already Crosses Over (NB 10)"
         data-notes="<strong>[2:00 – 3:15 · Part 1 정당성 실측: 실제 미디어 4-레이어 E2E (NB 10)]</strong><br/>저장된 실제 사진·비디오 5단계(N=66→9,218)를 4-레이어 TinyVLM 디코더에 직접 통과시켜 세 가지를 측정했습니다.<br/>• <strong>A (속도)</strong>: 로켓 사진 1장(N=578)부터 선형 계열이 Softmax를 역전하고, 2fps 비디오(N=4,610)에서는 Hybrid 3:1이 <strong>3.3배</strong>, DeltaNet이 <strong>21.1배</strong> 빠릅니다.<br/>• <strong>B (Prefill 메모리)</strong>: DeltaNet은 4fps(N=9,218)까지 126MB로 실시간 동작합니다. Hybrid의 남은 Softmax 1층은 아직 미융합이라 메모리가 튀며, 이를 GPU FlashAttn으로 해결하는 것이 Phase 1입니다.<br/>• <strong>C (Decode KV-Cache)</strong>: 생성 시 누적 메모리를 Hybrid 3:1이 <strong>−75%</strong>(13.5→3.4MB) 줄입니다.<div class='qa-box'><strong>[예상 질문 &amp; 1줄 방어]</strong><br/>• Q: CPU 측정인데 GPU FlashAttn-2에서도 역전이 유지되나요? → 절대 교차점 N은 GPU에서 더 길어지지만, <strong>O(N²) vs O(N) 지수(1.87 vs 0.87)와 KV-Cache −75%</strong>는 하드웨어 불변입니다. GPU 실측은 Phase 1 목표입니다. (수식: <strong>BG B5</strong>)</div>">
-        <div class="slide-top">  <div class="story-rail"><span class="rail-step active">1 · Why Combine</span><span class="rail-arrow">→</span><span class="rail-step">2 · Real Results</span><span class="rail-arrow">→</span><span class="rail-step">3 · Future Plan</span></div>  <div class="slide-meta"><span class="pace-pill">1:15</span><span>04 / 09</span></div></div>
+        <div class="slide-top">  <div class="story-rail"><span class="rail-step active">1 · Why Combine</span><span class="rail-arrow">→</span><span class="rail-step">2 · Real Results</span><span class="rail-arrow">→</span><span class="rail-step">3 · Summary</span></div>  <div class="slide-meta"><span class="pace-pill">1:15</span><span>04 / 09</span></div></div>
         <h2 class="slide-title">Why Linear Attention? <span class="accent">1 High-Res Photo</span> Already Breaks Softmax</h2>
         <p class="slide-sub">Live 4-layer TinyVLM benchmark feeding real repo media: <strong>#4928 (66) → Rocket JPG (578) → 4s Video 1/2/4 fps (2.3k–9.2k tok)</strong>.</p>
 
@@ -630,7 +630,7 @@
               </div>
               <div class="abc-card coral">
                 <div class="abc-k">B · PREFILL RAM (LOG SCALE)</div>
-                <div class="abc-v">DeltaNet runs <strong>9.2k tok live in 126 MB</strong> (17× less). Hybrid's 1 SM layer spikes → <strong>needs FlashAttn (Phase 1)</strong>.</div>
+                <div class="abc-v">DeltaNet runs <strong>9.2k tok live in 126 MB</strong> (17× less). Hybrid's 1 SM layer spikes → <strong>needs GPU FlashAttn</strong>.</div>
               </div>
               <div class="abc-card indigo">
                 <div class="abc-k">C · DECODE KV-CACHE</div>
@@ -657,7 +657,7 @@
       <section class="slide" data-id="05" data-sec="Main" data-pace="1:15"
         data-title="Part 2 · Result 1: Optimal Patch Size P* = 4 (NB 09)"
         data-notes="<strong>[3:15 – 4:30 · Part 2 결과 1: 최적 패치 크기 P*=4 실측]</strong><br/>실제 CIFAR-10에서 순수 패치 크기 효과만 분리한 <strong>2-레이어 통제 모델</strong>로 P=32, 16, 8, 4, 2를 직접 학습했습니다(그래서 #4928 확률이 14%→45%로, 다음 장 4-레이어 최종 모델 92.4%와 구분됩니다). 검증(44.7%)·테스트(<strong>48.2%</strong>) 최고점과 최소 파라미터(<strong>68.4k</strong>)가 일치하는 <strong>P*=4</strong>를 찾았고, P=2로 과분할하면 6.4배 느려지면서 정확도는 오히려 −3.6%p 하락합니다.<div class='qa-box'><strong>[예상 질문 &amp; 1줄 방어]</strong><br/>• Q: 수학적 공식으로 최적 P*나 정확도를 미리 보장할 수 없나요? → No Free Lunch와 과매개변수화 때문에 일반화 정확도의 해석 공식은 불가능하며(<strong>BG B5</strong>), Val-only 통제 탐색으로 데이터 누수 없이 도출했습니다. (실시간 데모: <strong>BG B7</strong>)</div>">
-        <div class="slide-top">  <div class="story-rail"><span class="rail-step done">1 · Why Combine</span><span class="rail-arrow">→</span><span class="rail-step active">2 · Real Results</span><span class="rail-arrow">→</span><span class="rail-step">3 · Future Plan</span></div>  <div class="slide-meta"><span class="pace-pill">1:15</span><span>05 / 09</span></div></div>
+        <div class="slide-top">  <div class="story-rail"><span class="rail-step done">1 · Why Combine</span><span class="rail-arrow">→</span><span class="rail-step active">2 · Real Results</span><span class="rail-arrow">→</span><span class="rail-step">3 · Summary</span></div>  <div class="slide-meta"><span class="pace-pill">1:15</span><span>05 / 09</span></div></div>
         <h2 class="slide-title">Result 1: Optimal Patch <span class="accent">P* = 4</span> Wins Accuracy, Params &amp; Speed</h2>
 
         <div class="slide-body col">
@@ -679,7 +679,7 @@
       <section class="slide" data-id="06" data-sec="Main" data-pace="1:15"
         data-title="Part 2 · Result 2: +17.1%p Real Test Gain & #4928 Flip (NB 09)"
         data-notes="<strong>[4:30 – 5:45 · Part 2 결과 2: 단계별 실제 데이터 성능 향상]</strong><br/>4-레이어 TinyVLM에서 Naive P=32(37.4%, 267k) → P*=4(+5.4%p) → 증강+Cosine(+9.9%p) → 동일 64토큰 Early-Conv Stem(+1.8%p)으로 미사용 테스트 2,000장에서 <strong>54.4%(+17.1%p, 155k)</strong>를 달성했고 파라미터는 42% 줄었습니다. 여기에 3:1 Hybrid(156k)를 연결해도 <strong>54.1%</strong>를 유지하며 #4928을 1.1%(airplane)에서 <strong>92.4%(TRUCK)</strong>로 반전시켰습니다.<div class='qa-box'><strong>[예상 질문 &amp; 1줄 방어]</strong><br/>• Q: 절대 정확도 54%가 낮지 않나요? → 4,000장·156k 초소형 CPU from-scratch 조건에서 <strong>설계 변경만의 순수 개선폭(+17.1%p, −42% params)</strong>을 입증한 것이 목적이며, 50k GPU 확장은 Phase 1입니다. (구조: <strong>BG B4</strong>)</div>">
-        <div class="slide-top">  <div class="story-rail"><span class="rail-step done">1 · Why Combine</span><span class="rail-arrow">→</span><span class="rail-step active">2 · Real Results</span><span class="rail-arrow">→</span><span class="rail-step">3 · Future Plan</span></div>  <div class="slide-meta"><span class="pace-pill">1:15</span><span>06 / 09</span></div></div>
+        <div class="slide-top">  <div class="story-rail"><span class="rail-step done">1 · Why Combine</span><span class="rail-arrow">→</span><span class="rail-step active">2 · Real Results</span><span class="rail-arrow">→</span><span class="rail-step">3 · Summary</span></div>  <div class="slide-meta"><span class="pace-pill">1:15</span><span>06 / 09</span></div></div>
         <h2 class="slide-title">Result 2: Stepwise Design Lifts Real Test <span class="accent">+17.1%p</span> (−42% Params)</h2>
 
         <div class="slide-body col">
@@ -704,7 +704,7 @@
       <section class="slide" data-id="07" data-sec="Main" data-pace="1:15"
         data-title="Part 2 · Result 3: Why 3:1 Hybrid Beats Pure Linear (NB 09 + NB 08)"
         data-notes="<strong>[5:45 – 7:00 · Part 2 결과 3: 왜 순수 Linear 대신 3:1 Hybrid인가]</strong><br/>실제 CIFAR-10(왼쪽)에서는 4종 모두 테스트 54.1–55.1% 동등성을 보였고 검증은 DeltaNet(55.1%)·Hybrid(54.5%)가 Softmax(52.4%)를 앞섰습니다. 하지만 오른쪽 다중 덮어쓰기(NB 08)에서 순수 Additive Linear는 <strong>67.9%로 붕괴</strong>하는 반면, <strong>Hybrid 3:1 (75% 선형)</strong>은 #4928 최고 신뢰도(<strong>92.4%</strong>)와 덮어쓰기 <strong>99.3%</strong>를 동시에 달성합니다.<div class='qa-box'><strong>[예상 질문 &amp; 1줄 방어]</strong><br/>• Q: CIFAR-10에서 Additive Linear(55.1%)가 살짝 높은데 왜 Hybrid를 쓰나요? → 단일 이미지(N=67)는 정적 분류라 상태 덮어쓰기가 없기 때문입니다. 비디오·긴 문맥처럼 상태 갱신이 반복되면 Additive는 67.9%로 무너지고 Hybrid 3:1만 99.3%를 지킵니다. (<strong>BG B6</strong>)</div>">
-        <div class="slide-top">  <div class="story-rail"><span class="rail-step done">1 · Why Combine</span><span class="rail-arrow">→</span><span class="rail-step active">2 · Real Results</span><span class="rail-arrow">→</span><span class="rail-step">3 · Future Plan</span></div>  <div class="slide-meta"><span class="pace-pill">1:15</span><span>07 / 09</span></div></div>
+        <div class="slide-top">  <div class="story-rail"><span class="rail-step done">1 · Why Combine</span><span class="rail-arrow">→</span><span class="rail-step active">2 · Real Results</span><span class="rail-arrow">→</span><span class="rail-step">3 · Summary</span></div>  <div class="slide-meta"><span class="pace-pill">1:15</span><span>07 / 09</span></div></div>
         <h2 class="slide-title">Result 3: <span class="accent-indigo">3:1 Hybrid</span> Keeps Real-Image Parity &amp; Fixes Linear's Crash</h2>
 
         <div class="slide-body col">
@@ -726,7 +726,7 @@
       <section class="slide" data-id="08" data-sec="Main" data-pace="1:00"
         data-title="Part 2 · Honest Limits: Where 156k CPU TinyVLM Still Fails"
         data-notes="<strong>[7:00 – 8:00 · Part 2 정직한 오차 분석 → Future Plan 연결]</strong><br/>차량·개구리류는 64–76%로 강하지만 bird(32%)·cat(34%)·deer(36%)는 32×32 저해상도와 배경색 단축키(#9031 바다 위 비행기→ship 94%, #6270 풀밭 위 새→frog 97%)에서 실패합니다. 이 세 가지 한계(4k CPU 스케일, 32px 해상도, Hybrid 내 미융합 Softmax 1층)가 다음 장 Future Plan으로 직결됩니다.<div class='qa-box'><strong>[예상 질문 &amp; 1줄 방어]</strong><br/>• Q: 오분류가 모델 구조 한계인지 데이터 한계인지 어떻게 구분했나요? → 4종 어텐션 모두 54–55%로 수렴했고 혼동 쌍이 배경색 단축키(air→ship 20%, bird→frog 19%)에 집중되어, 병목은 어텐션이 아닌 <strong>4k/32px 입력 스케일</strong>임을 확인했습니다.</div>">
-        <div class="slide-top">  <div class="story-rail"><span class="rail-step done">1 · Why Combine</span><span class="rail-arrow">→</span><span class="rail-step active">2 · Real Results</span><span class="rail-arrow">→</span><span class="rail-step">3 · Future Plan</span></div>  <div class="slide-meta"><span class="pace-pill">1:00</span><span>08 / 09</span></div></div>
+        <div class="slide-top">  <div class="story-rail"><span class="rail-step done">1 · Why Combine</span><span class="rail-arrow">→</span><span class="rail-step active">2 · Real Results</span><span class="rail-arrow">→</span><span class="rail-step">3 · Summary</span></div>  <div class="slide-meta"><span class="pace-pill">1:00</span><span>08 / 09</span></div></div>
         <h2 class="slide-title">Honest Gap Analysis: <span class="accent-coral">32px Blur &amp; Background Bias</span> Define Next Steps</h2>
 
         <div class="slide-body col">
@@ -736,85 +736,85 @@
           </div>
 
           <div class="takeaway-bar">
-            <span class="tk-tag coral">3 Clear Gaps → Plan</span>
+            <span class="tk-tag coral">3 Clear Gaps → Next</span>
             <div class="tk-main">Strong on vehicles/frog (<strong>64–76%</strong>); fails on <strong>32px background shortcuts</strong> (air→ship, bird→frog) + <strong>4k CPU scale</strong> + <strong>unfused 1 SM layer</strong>.</div>
           </div>
         </div>
       </section>
 
       <!-- =========================================================
-           S09: PART 3 — CONCRETE 3-PHASE FUTURE PLAN & CLOSING
+           S09: PART 3 — EXECUTIVE SUMMARY & CLOSING
       ========================================================== -->
       <section class="slide" data-id="09" data-sec="Main" data-pace="1:30"
-        data-title="Part 3 · Future Plan: GPU Fusion → Long Video → Physics Data"
-        data-notes="<strong>[8:00 – 9:30 · Part 3 향후 연구 계획 및 마무리]</strong><br/>• <strong>Phase 1</strong>: NVIDIA GPU에서 3× Triton DeltaNet + 1× CUDA FlashAttn-2를 융합해 Hybrid 메모리 피크를 제거하고, 50k CIFAR-10·224px에서 정확도 54%→80%+ 달성.<br/>• <strong>Phase 2</strong>: 평균 풀링이 50%로 깨지는 9k-토큰 장기 비디오에서 FlashAttn-2 대 3:1 Hybrid 비교(&gt;85%, KV −75%).<br/>• <strong>Phase 3</strong>: 최적 P* + 도메인 스템(PatchTST/PLR/ParT) + 3:1 Hybrid를 실제 물리·검출기 멀티모달 스트림으로 확장하겠습니다. 감사합니다!<div class='qa-box'><strong>[예상 질문 &amp; 1줄 방어]</strong><br/>• Q: 물리 데이터(Phase 3)에 이 구조가 왜 적합한가요? → 검출기·시계열 스트림은 긴 토큰 길이와 상태 덮어쓰기가 동시에 필요합니다. PatchTST·PLR·ParT 문헌 근거와 전체 저장소 맵은 <strong>BG B8</strong>에서 바로 보여드립니다.</div>">
-        <div class="slide-top">  <div class="story-rail"><span class="rail-step done">1 · Why Combine</span><span class="rail-arrow">→</span><span class="rail-step done">2 · Real Results</span><span class="rail-arrow">→</span><span class="rail-step active">3 · Future Plan</span></div>  <div class="slide-meta"><span class="pace-pill">1:30</span><span>09 / 09</span></div></div>
-        <h2 class="slide-title">Future Plan: <span class="accent">GPU Fusion</span> → <span class="accent-indigo">Long Video</span> → Physics Streams</h2>
+        data-title="Part 3 · Summary: Why Combine, Proven Results & Next Step"
+        data-notes="<strong>[8:00 – 9:30 · Part 3 전체 Summary 및 마무리]</strong><br/>오늘 발표의 핵심을 세 가지로 요약하겠습니다.<br/>• <strong>1. 정당성</strong>: 실제 사진(542/2,000장 반전)과 비디오 순서 보존(9,216토큰) 때문에 N이 커질 수밖에 없고, 4-레이어 실측에서 사진 1장(N=578)부터 Softmax가 역전되며 Hybrid 3:1이 2fps 3.3배 속도·KV −75%를 달성했습니다.<br/>• <strong>2. 실측 결과</strong>: CIFAR-10에서 최적 패치 <strong>P*=4</strong>(48.2%, 최소 68k), 단계별 설계로 <strong>+17.1%p(−42% params)</strong>와 #4928 1.1%→92.4% 반전, 그리고 순수 Linear의 덮어쓰기 붕괴(67.9%)를 <strong>3:1 Hybrid가 99.3%</strong>로 해결함을 입증했습니다.<br/>• <strong>3. 한계와 다음 단계</strong>: 현재 4k/32px CPU 규모와 Hybrid 내 미융합 Softmax 1층이 명확한 한계이며, GPU(Triton + FlashAttn-2) 융합 후 장기 비디오·물리 데이터 스트림으로 확장할 계획입니다. 감사합니다!<div class='qa-box'><strong>[예상 질문 &amp; 1줄 방어]</strong><br/>• Q: 물리·과학 데이터 확장 근거와 전체 코드는 어디에 있나요? → 우측 하단 <strong>Backups B1–B8 →</strong> 버튼(B8)에서 PatchTST·PLR·ParT 문헌 수치와 NB 01–10 전체 클릭형 인덱스를 바로 보여드립니다.</div>">
+        <div class="slide-top">  <div class="story-rail"><span class="rail-step done">1 · Why Combine</span><span class="rail-arrow">→</span><span class="rail-step done">2 · Real Results</span><span class="rail-arrow">→</span><span class="rail-step active">3 · Summary</span></div>  <div class="slide-meta"><span class="pace-pill">1:30</span><span>09 / 09</span></div></div>
+        <h2 class="slide-title">Summary: <span class="accent">Why Combine</span>, <span class="accent-indigo">What We Proved</span> &amp; Next Step</h2>
 
         <div class="slide-body col">
           <div class="plan-grid">
             <div class="plan-card">
               <div>
-                <span class="plan-tag">Phase 1 · Near-Term</span>
-                <div class="plan-h">GPU Kernel Fusion &amp; Scale</div>
-                <div class="plan-body">
+                <span class="plan-tag">1 · Justification (NB 01 · 10)</span>
+                <div class="plan-h">Long <em>N</em> Breaks Softmax</div>
+                <div class="plan-body" style="gap:11px; margin:11px 0;">
                   <div>
-                    <div class="plan-row-k">What</div>
-                    <div class="plan-row-v"><strong>3× Triton DeltaNet + 1× CUDA FlashAttn&#8209;2</strong> on full 50k CIFAR&#8209;10 &amp; 224px</div>
+                    <div class="plan-row-k">Fine Spatial &amp; Temporal Input</div>
+                    <div class="plan-row-v"><strong>542 / 2,000</strong> test photos flip with fine patches; keeping 4s video order requires <strong>9,216 tok</strong>.</div>
                   </div>
                   <div>
-                    <div class="plan-row-k">Fixes Gap</div>
-                    <div class="plan-row-v">Removes Hybrid's 1-layer RAM spike (<code class="ic">NB 10</code>) &amp; 4k CPU scratch limit</div>
+                    <div class="plan-row-k">Real 4-Layer E2E Crossover</div>
+                    <div class="plan-row-v">Linear wins from <strong>1 photo (N=578)</strong>; 2fps Hybrid is <strong>3.3× faster</strong> &amp; cuts KV <strong>−75%</strong>.</div>
                   </div>
                 </div>
               </div>
-              <div class="plan-goal">Target: Linear Hybrid VRAM · Test 54% → 80%+</div>
+              <div class="plan-goal">Multimodal accuracy forces long N → O(N)</div>
             </div>
 
             <div class="map-arr">→</div>
 
             <div class="plan-card p2">
               <div>
-                <span class="plan-tag">Phase 2 · Mid-Term</span>
-                <div class="plan-h">Long-Video VLM <span style="white-space:nowrap;">(<em>N</em> ≥ 8k)</span></div>
-                <div class="plan-body">
+                <span class="plan-tag">2 · Key Results (NB 08 · 09)</span>
+                <div class="plan-h">Three Controlled Proofs</div>
+                <div class="plan-body" style="gap:11px; margin:11px 0;">
                   <div>
-                    <div class="plan-row-k">What</div>
-                    <div class="plan-row-v">Temporal-order video tasks (<strong>2.3k–9.2k tok</strong>): FlashAttn vs <strong>3:1 Hybrid</strong></div>
+                    <div class="plan-row-k">Optimal Patch &amp; +17.1%p Gain</div>
+                    <div class="plan-row-v"><strong>P*=4</strong> peaks (<strong>48.2%</strong>, fewest 68k); stepwise design hits <strong>54.4% (+17.1%p, −42% params)</strong> &amp; #4928 <strong>92.4%</strong>.</div>
                   </div>
                   <div>
-                    <div class="plan-row-k">Fixes Gap</div>
-                    <div class="plan-row-v">Beats mean-pooling (<strong>50% chance</strong>, <code class="ic">NB 01</code>) without quadratic OOM</div>
+                    <div class="plan-row-k">Why 3:1 Hybrid Wins</div>
+                    <div class="plan-row-v">Keeps real-image parity (<strong>54.1%</strong>) &amp; fixes Additive Linear's overwrite crash (<strong>67.9% → 99.3%</strong>).</div>
                   </div>
                 </div>
               </div>
-              <div class="plan-goal">Target: &gt;85% Order Acc · −75% KV-Cache</div>
+              <div class="plan-goal">Optimal Patch + 3:1 Hybrid wins both regimes</div>
             </div>
 
             <div class="map-arr">→</div>
 
             <div class="plan-card p3">
               <div>
-                <span class="plan-tag">Phase 3 · Long-Term</span>
-                <div class="plan-h">Physics &amp; Scientific Data</div>
-                <div class="plan-body">
+                <span class="plan-tag">3 · Scope &amp; Next Step</span>
+                <div class="plan-h">Honest Limits → Scale Up</div>
+                <div class="plan-body" style="gap:11px; margin:11px 0;">
                   <div>
-                    <div class="plan-row-k">What</div>
-                    <div class="plan-row-v"><strong>P* Search</strong> + Domain Stem (<strong>PatchTST / PLR / ParT</strong>) + <strong>3:1 Hybrid</strong></div>
+                    <div class="plan-row-k">Current CPU / 32px Limits</div>
+                    <div class="plan-row-v">4k scratch scale, 32px background cues (<strong>air→ship, bird→frog</strong>), &amp; 1 unfused SM layer.</div>
                   </div>
                   <div>
-                    <div class="plan-row-k">Fixes Gap</div>
-                    <div class="plan-row-v">Handles long detector &amp; time-series streams needing state overwrite</div>
+                    <div class="plan-row-k">Immediate Next Direction</div>
+                    <div class="plan-row-v"><strong>GPU Triton + FlashAttn&#8209;2</strong> (50k / 224px) → <strong>9k long video</strong> → <strong>physics streams</strong>.</div>
                   </div>
                 </div>
               </div>
-              <div class="plan-goal">Target: Beat Plain ViT · Scale to Lab Streams</div>
+              <div class="plan-goal">All NB 01–10 code, JSONs &amp; .pt on GitHub</div>
             </div>
           </div>
 
           <div class="takeaway-bar teal">
             <span class="tk-tag">Thank You</span>
-            <div class="tk-main" style="font-size:18.5px; white-space:nowrap;"><strong>1. Why:</strong> N→9k breaks O(N²) &nbsp;·&nbsp; <strong>2. Proof:</strong> P*=4, +17.1%p, 3:1 Hybrid &nbsp;·&nbsp; <strong>3. Next:</strong> GPU → Video → Physics</div>
+            <div class="tk-main" style="font-size:18px; white-space:nowrap;"><strong>Questions?</strong> &nbsp;Reproducible repo: <a href="https://github.com/NhWee/multimodal-llm-from-scratch" target="_blank" rel="noopener" style="color:#5EEAD4; text-decoration:none; font-family:var(--font-mono); font-weight:600;">github.com/NhWee/multimodal-llm-from-scratch</a></div>
             <button type="button" class="qa-jump" data-jump="B8" style="background:rgba(45,212,191,0.2);color:#99F6E4;border-color:rgba(94,234,212,0.45);padding:4px 11px;font-size:12.5px;">Backups B1–B8 →</button>
           </div>
         </div>
