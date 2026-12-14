@@ -327,6 +327,17 @@
   .plan-goal { background: var(--teal-soft); border: 1px solid #99E2D9; border-radius: 8px; padding: 10px 13px; font-size: 16.5px; font-weight: 700; color: var(--navy); line-height: 1.32; }
   .plan-card.p2 .plan-goal { background: var(--indigo-soft); border-color: #BAC8FF; }
   .plan-card.p3 .plan-goal { background: var(--navy-soft); border-color: #B8CBE6; }
+  .sum-stat {
+    font-family: var(--font-mono); font-size: 32px; font-weight: 700; line-height: 1.15;
+    color: var(--teal-dark); margin: 14px 0 18px; letter-spacing: -0.02em;
+  }
+  .plan-card.p2 .sum-stat { color: var(--indigo); }
+  .plan-card.p3 .sum-stat { color: var(--navy); }
+  .sum-list { list-style: none; display: flex; flex-direction: column; gap: 16px; }
+  .sum-list li { font-size: 18.5px; color: var(--ink); line-height: 1.38; padding-left: 18px; position: relative; }
+  .sum-list li::before { content: "•"; position: absolute; left: 0; color: var(--teal); font-weight: 700; font-size: 21px; line-height: 1.1; }
+  .plan-card.p2 .sum-list li::before { color: var(--indigo); }
+  .plan-card.p3 .sum-list li::before { color: var(--navy); }
 
   /* Reusable Backup Components */
   .panel {
@@ -475,14 +486,14 @@
           </div>
           <div class="cf-arr">→</div>
           <div class="cf-box b3">
-            <div class="cf-num">Part 3 · 1:30</div>
+            <div class="cf-num">Part 3 · 0:45</div>
             <div class="cf-head">Summary</div>
-            <div class="cf-sub">Key takeaways, honest scope, &amp; <strong>GPU / Video / Physics</strong> next step.</div>
+            <div class="cf-sub">3 key numbers &amp; <strong>GPU / Video / Physics</strong> next step.</div>
           </div>
         </div>
 
         <div class="cover-foot">
-          <div>9 Main Slides (9:30) + 8 Background Backups (B1–B8) · <code class="ic" style="background:rgba(255,255,255,.15);color:#fff;border-color:rgba(255,255,255,.25)">N</code> script · <code class="ic" style="background:rgba(255,255,255,.15);color:#fff;border-color:rgba(255,255,255,.25)">O</code> overview · <code class="ic" style="background:rgba(255,255,255,.15);color:#fff;border-color:rgba(255,255,255,.25)">Ctrl+P</code> PDF</div>
+          <div>9 Main Slides (8:45) + 8 Background Backups (B1–B8) · <code class="ic" style="background:rgba(255,255,255,.15);color:#fff;border-color:rgba(255,255,255,.25)">N</code> script · <code class="ic" style="background:rgba(255,255,255,.15);color:#fff;border-color:rgba(255,255,255,.25)">O</code> overview · <code class="ic" style="background:rgba(255,255,255,.15);color:#fff;border-color:rgba(255,255,255,.25)">Ctrl+P</code> PDF</div>
           <div><a href="https://github.com/NhWee/multimodal-llm-from-scratch" target="_blank" rel="noopener">github.com/NhWee/multimodal-llm-from-scratch</a></div>
         </div>
       </section>
@@ -492,7 +503,7 @@
       ========================================================== -->
       <section class="slide" data-id="02" data-sec="Main" data-pace="0:30"
         data-title="Talk Flow: Motivation → Controlled Results → Summary"
-        data-notes="<strong>[0:30 – 1:00 · 발표 진행 순서]</strong><br/>발표는 세 단계로 진행됩니다.<br/>• <strong>1부(2:15)</strong>: 왜 멀티모달과 Linear Attention을 합쳐야 하는가 — 실제 사진·비디오의 토큰 폭증과 4-레이어 역전을 확인합니다.<br/>• <strong>2부(4:45)</strong>: 실제 CIFAR-10 데이터와 단일 사진 예시 #4928 한 장으로 최적 패치 P*=4, 단계별 +17.1%p 향상, 3:1 Hybrid 우위, 정직한 오차 분석을 보고합니다.<br/>• <strong>3부(1:30)</strong>: 전체 핵심 숫자와 한계·다음 단계를 한눈에 Summary로 정리하고 질의응답으로 넘어가겠습니다.">
+        data-notes="<strong>[0:30 – 1:00 · 발표 진행 순서]</strong><br/>발표는 세 단계로 진행됩니다.<br/>• <strong>1부(2:15)</strong>: 왜 멀티모달과 Linear Attention을 합쳐야 하는가 — 실제 사진·비디오의 토큰 폭증과 4-레이어 역전을 확인합니다.<br/>• <strong>2부(4:45)</strong>: 실제 CIFAR-10 데이터와 단일 사진 예시 #4928 한 장으로 최적 패치 P*=4, 단계별 +17.1%p 향상, 3:1 Hybrid 우위, 정직한 오차 분석을 보고합니다.<br/>• <strong>3부(0:45)</strong>: 핵심 수치 3가지와 다음 단계를 짧게 Summary로 마무리하고 질의응답으로 넘어가겠습니다.">
         <div class="slide-top">  <div class="story-rail"><span class="rail-step">1 · Why Combine</span><span class="rail-arrow">→</span><span class="rail-step">2 · Real Results</span><span class="rail-arrow">→</span><span class="rail-step">3 · Summary</span></div>  <div class="slide-meta"><span class="pace-pill">0:30</span><span>02 / 09</span></div></div>
         <h2 class="slide-title">Talk Flow: Three Clear Steps From <span class="accent">Motivation</span> to <span class="accent-indigo">Summary</span></h2>
 
@@ -538,7 +549,7 @@
                   <li>Full reproducible repo (<strong>NB 01–10</strong>) &amp; Q&amp;A backups</li>
                 </ul>
               </div>
-              <div class="map-time"><span>Summary · Q&amp;A</span><span>1:30</span></div>
+              <div class="map-time"><span>Summary · Q&amp;A</span><span>0:45</span></div>
             </div>
           </div>
 
@@ -743,78 +754,60 @@
       </section>
 
       <!-- =========================================================
-           S09: PART 3 — EXECUTIVE SUMMARY & CLOSING
+           S09: PART 3 — ULTRA-CONCISE SUMMARY & CLOSING
       ========================================================== -->
-      <section class="slide" data-id="09" data-sec="Main" data-pace="1:30"
+      <section class="slide" data-id="09" data-sec="Main" data-pace="0:45"
         data-title="Part 3 · Summary: Why Combine, Proven Results & Next Step"
-        data-notes="<strong>[8:00 – 9:30 · Part 3 전체 Summary 및 마무리]</strong><br/>오늘 발표의 핵심을 세 가지로 요약하겠습니다.<br/>• <strong>1. 정당성</strong>: 실제 사진(542/2,000장 반전)과 비디오 순서 보존(9,216토큰) 때문에 N이 커질 수밖에 없고, 4-레이어 실측에서 사진 1장(N=578)부터 Softmax가 역전되며 Hybrid 3:1이 2fps 3.3배 속도·KV −75%를 달성했습니다.<br/>• <strong>2. 실측 결과</strong>: CIFAR-10에서 최적 패치 <strong>P*=4</strong>(48.2%, 최소 68k), 단계별 설계로 <strong>+17.1%p(−42% params)</strong>와 #4928 1.1%→92.4% 반전, 그리고 순수 Linear의 덮어쓰기 붕괴(67.9%)를 <strong>3:1 Hybrid가 99.3%</strong>로 해결함을 입증했습니다.<br/>• <strong>3. 한계와 다음 단계</strong>: 현재 4k/32px CPU 규모와 Hybrid 내 미융합 Softmax 1층이 명확한 한계이며, GPU(Triton + FlashAttn-2) 융합 후 장기 비디오·물리 데이터 스트림으로 확장할 계획입니다. 감사합니다!<div class='qa-box'><strong>[예상 질문 &amp; 1줄 방어]</strong><br/>• Q: 물리·과학 데이터 확장 근거와 전체 코드는 어디에 있나요? → 우측 하단 <strong>Backups B1–B8 →</strong> 버튼(B8)에서 PatchTST·PLR·ParT 문헌 수치와 NB 01–10 전체 클릭형 인덱스를 바로 보여드립니다.</div>">
-        <div class="slide-top">  <div class="story-rail"><span class="rail-step done">1 · Why Combine</span><span class="rail-arrow">→</span><span class="rail-step done">2 · Real Results</span><span class="rail-arrow">→</span><span class="rail-step active">3 · Summary</span></div>  <div class="slide-meta"><span class="pace-pill">1:30</span><span>09 / 09</span></div></div>
-        <h2 class="slide-title">Summary: <span class="accent">Why Combine</span>, <span class="accent-indigo">What We Proved</span> &amp; Next Step</h2>
+        data-notes="<strong>[8:00 – 8:45 · Summary &amp; 마무리 (45초)]</strong><br/>세 가지만 요약하고 마치겠습니다.<br/>1. <strong>정당성</strong>: 멀티모달 정확도와 시간 순서를 지키면 토큰이 578→9,218로 커져 사진 1장부터 Softmax가 역전되고, Hybrid 3:1이 KV-Cache를 <strong>75%</strong> 줄입니다.<br/>2. <strong>결과</strong>: 실제 CIFAR-10에서 최적 패치 <strong>P*=4</strong>와 단계별 설계로 <strong>+17.1%p(−42% params)</strong>를 입증했고, <strong>3:1 Hybrid</strong>로 순수 Linear의 덮어쓰기 붕괴(67.9% → 99.3%)를 해결했습니다.<br/>3. <strong>다음 단계</strong>: GPU(Triton + FlashAttn-2)로 50k/224px 및 장기 비디오·물리 스트림으로 확장하겠습니다. 감사합니다! (질의응답은 백업 B1–B8로 바로 답해드리겠습니다.)">
+        <div class="slide-top">  <div class="story-rail"><span class="rail-step done">1 · Why Combine</span><span class="rail-arrow">→</span><span class="rail-step done">2 · Real Results</span><span class="rail-arrow">→</span><span class="rail-step active">3 · Summary</span></div>  <div class="slide-meta"><span class="pace-pill">0:45</span><span>09 / 09</span></div></div>
+        <h2 class="slide-title">Summary: Three Takeaways</h2>
 
         <div class="slide-body col">
           <div class="plan-grid">
-            <div class="plan-card">
+            <div class="plan-card" style="padding:22px 24px 20px;">
               <div>
-                <span class="plan-tag">1 · Justification (NB 01 · 10)</span>
-                <div class="plan-h">Long <em>N</em> Breaks Softmax</div>
-                <div class="plan-body" style="gap:11px; margin:11px 0;">
-                  <div>
-                    <div class="plan-row-k">Fine Spatial &amp; Temporal Input</div>
-                    <div class="plan-row-v"><strong>542 / 2,000</strong> test photos flip with fine patches; keeping 4s video order requires <strong>9,216 tok</strong>.</div>
-                  </div>
-                  <div>
-                    <div class="plan-row-k">Real 4-Layer E2E Crossover</div>
-                    <div class="plan-row-v">Linear wins from <strong>1 photo (N=578)</strong>; 2fps Hybrid is <strong>3.3× faster</strong> &amp; cuts KV <strong>−75%</strong>.</div>
-                  </div>
-                </div>
+                <span class="plan-tag">1 · Why Combine</span>
+                <div class="sum-stat">N = 578 → 9.2k</div>
+                <ul class="sum-list">
+                  <li><strong>542 / 2,000</strong> photos flip (<code class="ic">P*=4</code>) &amp; 4s video order = <strong>9,216 tok</strong></li>
+                  <li>Crossover at <strong>1 photo</strong> · Hybrid <strong>3.3×</strong> faster &amp; <strong>−75% KV</strong></li>
+                </ul>
               </div>
-              <div class="plan-goal">Multimodal accuracy forces long N → O(N)</div>
+              <div class="plan-goal">NB 01 · NB 10 — Long N needs O(N)</div>
             </div>
 
             <div class="map-arr">→</div>
 
-            <div class="plan-card p2">
+            <div class="plan-card p2" style="padding:22px 24px 20px;">
               <div>
-                <span class="plan-tag">2 · Key Results (NB 08 · 09)</span>
-                <div class="plan-h">Three Controlled Proofs</div>
-                <div class="plan-body" style="gap:11px; margin:11px 0;">
-                  <div>
-                    <div class="plan-row-k">Optimal Patch &amp; +17.1%p Gain</div>
-                    <div class="plan-row-v"><strong>P*=4</strong> peaks (<strong>48.2%</strong>, fewest 68k); stepwise design hits <strong>54.4% (+17.1%p, −42% params)</strong> &amp; #4928 <strong>92.4%</strong>.</div>
-                  </div>
-                  <div>
-                    <div class="plan-row-k">Why 3:1 Hybrid Wins</div>
-                    <div class="plan-row-v">Keeps real-image parity (<strong>54.1%</strong>) &amp; fixes Additive Linear's overwrite crash (<strong>67.9% → 99.3%</strong>).</div>
-                  </div>
-                </div>
+                <span class="plan-tag">2 · Key Results</span>
+                <div class="sum-stat">+17.1%p · 99.3%</div>
+                <ul class="sum-list">
+                  <li><strong>P*=4</strong> + Stem lifts Test to <strong>54.4%</strong> (<strong>−42%</strong> params, #4928 <strong>92.4%</strong>)</li>
+                  <li><strong>3:1 Hybrid</strong> keeps <strong>54.1%</strong> &amp; fixes Linear crash (<strong>67.9 → 99.3%</strong>)</li>
+                </ul>
               </div>
-              <div class="plan-goal">Optimal Patch + 3:1 Hybrid wins both regimes</div>
+              <div class="plan-goal">NB 08 · NB 09 — Accuracy + Recall</div>
             </div>
 
             <div class="map-arr">→</div>
 
-            <div class="plan-card p3">
+            <div class="plan-card p3" style="padding:22px 24px 20px;">
               <div>
-                <span class="plan-tag">3 · Scope &amp; Next Step</span>
-                <div class="plan-h">Honest Limits → Scale Up</div>
-                <div class="plan-body" style="gap:11px; margin:11px 0;">
-                  <div>
-                    <div class="plan-row-k">Current CPU / 32px Limits</div>
-                    <div class="plan-row-v">4k scratch scale, 32px background cues (<strong>air→ship, bird→frog</strong>), &amp; 1 unfused SM layer.</div>
-                  </div>
-                  <div>
-                    <div class="plan-row-k">Immediate Next Direction</div>
-                    <div class="plan-row-v"><strong>GPU Triton + FlashAttn&#8209;2</strong> (50k / 224px) → <strong>9k long video</strong> → <strong>physics streams</strong>.</div>
-                  </div>
-                </div>
+                <span class="plan-tag">3 · Limits &amp; Next</span>
+                <div class="sum-stat">GPU · 50k · 224px</div>
+                <ul class="sum-list">
+                  <li><strong>Limits:</strong> 4k/32px CPU blur &amp; 1 unfused Softmax layer</li>
+                  <li><strong>Next:</strong> Triton + FlashAttn&#8209;2 → 9k video &amp; physics streams</li>
+                </ul>
               </div>
-              <div class="plan-goal">All NB 01–10 code, JSONs &amp; .pt on GitHub</div>
+              <div class="plan-goal">All NB 01–10 code &amp; JSONs on GitHub</div>
             </div>
           </div>
 
           <div class="takeaway-bar teal">
             <span class="tk-tag">Thank You</span>
-            <div class="tk-main" style="font-size:18px; white-space:nowrap;"><strong>Questions?</strong> &nbsp;Reproducible repo: <a href="https://github.com/NhWee/multimodal-llm-from-scratch" target="_blank" rel="noopener" style="color:#5EEAD4; text-decoration:none; font-family:var(--font-mono); font-weight:600;">github.com/NhWee/multimodal-llm-from-scratch</a></div>
+            <div class="tk-main" style="font-size:18px; white-space:nowrap;"><strong>Questions?</strong> &nbsp;<a href="https://github.com/NhWee/multimodal-llm-from-scratch" target="_blank" rel="noopener" style="color:#5EEAD4; text-decoration:none; font-family:var(--font-mono); font-weight:600;">github.com/NhWee/multimodal-llm-from-scratch</a></div>
             <button type="button" class="qa-jump" data-jump="B8" style="background:rgba(45,212,191,0.2);color:#99F6E4;border-color:rgba(94,234,212,0.45);padding:4px 11px;font-size:12.5px;">Backups B1–B8 →</button>
           </div>
         </div>
@@ -1217,10 +1210,10 @@ python notebooks/execute.py \
 <!-- Overview Modal -->
 <div class="overview-modal" id="overviewModal">
   <div class="ov-hdr">
-    <h2>Slide Overview — 9 Main Slides (9:30) + 8 Background &amp; Q&amp;A Backups (B1–B8)</h2>
+    <h2>Slide Overview — 9 Main Slides (8:45) + 8 Background &amp; Q&amp;A Backups (B1–B8)</h2>
     <button class="hud-btn" id="btnCloseOv">✕ Close (Esc)</button>
   </div>
-  <div class="ov-sec-title">Main Talk (9:30 Total · 30s Buffer)</div>
+  <div class="ov-sec-title">Main Talk (8:45 Total · 1:15 Buffer)</div>
   <div class="ov-grid" id="ovMainGrid"></div>
   <div class="ov-sec-title">Background &amp; Q&amp;A Backup Vault (B1–B8 · Backspace to Return)</div>
   <div class="ov-grid b-grid" id="ovBackupGrid"></div>
